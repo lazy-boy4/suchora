@@ -2,14 +2,11 @@ import { formatBDT } from "@/lib/utils";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
-  Package,
-  Truck,
-  CheckCircle,
   Printer,
   Mail,
   MapPin,
   CreditCard,
-  Clock,
+  type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,58 +37,22 @@ import {
  * - POST /api/admin/orders/:id/refund - Process refund
  */
 
-const mockOrder = {
-  id: "ZAV-2847",
-  status: "processing",
-  paymentStatus: "paid",
-  createdAt: "2024-12-26T10:30:00Z",
-  updatedAt: "2024-12-26T11:45:00Z",
-  customer: {
-    name: "John Smith",
-    email: "john@example.com",
-    phone: "+1 (555) 123-4567",
-  },
-  shipping: {
-    address: "123 Main Street, Apt 4B",
-    city: "New York",
-    state: "NY",
-    zip: "10001",
-    country: "United States",
-    method: "Standard Shipping",
-  },
-  payment: {
-    method: "Credit Card",
-    last4: "4242",
-    brand: "Visa",
-  },
-  items: [
-    {
-      id: "item_1",
-      name: "Zavira Primal",
-      variant: "50ml",
-      price: 145.00,
-      quantity: 1,
-      image: "/src/assets/product-primal.jpg",
-    },
-    {
-      id: "item_2",
-      name: "Midnight Essence",
-      variant: "100ml",
-      price: 140.00,
-      quantity: 1,
-      image: "/src/assets/product-midnight.jpg",
-    },
-  ],
-  subtotal: 285.00,
-  shipping_cost: 0,
-  tax: 24.50,
-  total: 309.50,
-  timeline: [
-    { event: "Order placed", date: "Dec 26, 2024 10:30 AM", icon: Clock },
-    { event: "Payment confirmed", date: "Dec 26, 2024 10:31 AM", icon: CreditCard },
-    { event: "Processing started", date: "Dec 26, 2024 11:45 AM", icon: Package },
-  ],
-};
+interface OrderDetailData {
+  id: string;
+  status: string;
+  paymentStatus: string;
+  createdAt: string;
+  updatedAt: string;
+  customer: { name: string; email: string; phone: string };
+  shipping: { address: string; city: string; state: string; zip: string; country: string; method: string };
+  payment: { method: string; last4: string; brand: string };
+  items: { id: string; name: string; variant: string; price: number; quantity: number; image: string }[];
+  subtotal: number;
+  shipping_cost: number;
+  tax: number;
+  total: number;
+  timeline: { event: string; date: string; icon: LucideIcon }[];
+}
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-500/10 text-yellow-500",
@@ -104,6 +65,35 @@ const statusColors: Record<string, string> = {
 export default function OrderDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const order: OrderDetailData | null = null;
+
+  if (!order) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate("/admin/orders")}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-display tracking-wider">
+              {id ? `Order #${id}` : "Order Details"}
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              Order details are unavailable until backend order endpoints are connected.
+            </p>
+          </div>
+        </div>
+        <Card>
+          <CardContent className="py-12 text-center space-y-4">
+            <p className="text-muted-foreground">No order loaded.</p>
+            <Button variant="outline" onClick={() => navigate("/admin/orders")}>
+              Back to Orders
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -115,13 +105,13 @@ export default function OrderDetail() {
           </Button>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-display tracking-wider">#{mockOrder.id}</h1>
-              <Badge variant="secondary" className={statusColors[mockOrder.status]}>
-                {mockOrder.status}
+              <h1 className="text-2xl font-display tracking-wider">#{order.id}</h1>
+              <Badge variant="secondary" className={statusColors[order.status]}>
+                {order.status}
               </Badge>
             </div>
             <p className="text-muted-foreground mt-1">
-              Placed on {new Date(mockOrder.createdAt).toLocaleDateString()}
+              Placed on {new Date(order.createdAt).toLocaleDateString()}
             </p>
           </div>
         </div>
@@ -145,7 +135,7 @@ export default function OrderDetail() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockOrder.items.map((item) => (
+                {order.items.map((item) => (
                   <div key={item.id} className="flex gap-4">
                     <div className="h-16 w-16 bg-muted rounded overflow-hidden">
                       <img
@@ -169,20 +159,20 @@ export default function OrderDetail() {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span>{formatBDT(mockOrder.subtotal)}</span>
+                  <span>{formatBDT(order.subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Shipping</span>
-                  <span>{mockOrder.shipping_cost === 0 ? "Free" : formatBDT(mockOrder.shipping_cost)}</span>
+                  <span>{order.shipping_cost === 0 ? "Free" : formatBDT(order.shipping_cost)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Tax</span>
-                  <span>{formatBDT(mockOrder.tax)}</span>
+                  <span>{formatBDT(order.tax)}</span>
                 </div>
                 <Separator className="my-2" />
                 <div className="flex justify-between font-medium text-base">
                   <span>Total</span>
-                  <span>{formatBDT(mockOrder.total)}</span>
+                  <span>{formatBDT(order.total)}</span>
                 </div>
               </div>
             </CardContent>
@@ -195,13 +185,13 @@ export default function OrderDetail() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockOrder.timeline.map((event, index) => (
+                {order.timeline.map((event, index) => (
                   <div key={index} className="flex gap-4">
                     <div className="flex flex-col items-center">
                       <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
                         <event.icon className="h-4 w-4 text-primary" />
                       </div>
-                      {index < mockOrder.timeline.length - 1 && (
+                      {index < order.timeline.length - 1 && (
                         <div className="w-px h-full bg-border flex-1 mt-2" />
                       )}
                     </div>
@@ -224,7 +214,7 @@ export default function OrderDetail() {
               <CardTitle>Update Status</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Select defaultValue={mockOrder.status}>
+              <Select defaultValue={order.status}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -246,9 +236,9 @@ export default function OrderDetail() {
               <CardTitle>Customer</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="font-medium">{mockOrder.customer.name}</p>
-              <p className="text-sm text-muted-foreground">{mockOrder.customer.email}</p>
-              <p className="text-sm text-muted-foreground">{mockOrder.customer.phone}</p>
+              <p className="font-medium">{order.customer.name}</p>
+              <p className="text-sm text-muted-foreground">{order.customer.email}</p>
+              <p className="text-sm text-muted-foreground">{order.customer.phone}</p>
             </CardContent>
           </Card>
 
@@ -259,10 +249,10 @@ export default function OrderDetail() {
               <CardTitle>Shipping Address</CardTitle>
             </CardHeader>
             <CardContent className="text-sm space-y-1">
-              <p>{mockOrder.shipping.address}</p>
-              <p>{mockOrder.shipping.city}, {mockOrder.shipping.state} {mockOrder.shipping.zip}</p>
-              <p>{mockOrder.shipping.country}</p>
-              <p className="text-muted-foreground mt-3">{mockOrder.shipping.method}</p>
+              <p>{order.shipping.address}</p>
+              <p>{order.shipping.city}, {order.shipping.state} {order.shipping.zip}</p>
+              <p>{order.shipping.country}</p>
+              <p className="text-muted-foreground mt-3">{order.shipping.method}</p>
             </CardContent>
           </Card>
 
@@ -273,7 +263,7 @@ export default function OrderDetail() {
               <CardTitle>Payment</CardTitle>
             </CardHeader>
             <CardContent className="text-sm">
-              <p>{mockOrder.payment.brand} ending in {mockOrder.payment.last4}</p>
+              <p>{order.payment.brand} ending in {order.payment.last4}</p>
             </CardContent>
           </Card>
         </div>

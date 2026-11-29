@@ -79,26 +79,20 @@ const initialProviders: PaymentProvider[] = [
     name: "bKash",
     description: "Bangladesh's largest mobile financial service",
     icon: "🔴",
-    enabled: true,
-    configured: true,
-    testMode: true,
-    credentials: {
-      appKey: "••••••••••••",
-      appSecret: "••••••••••••",
-      username: "merchant@zavira.com",
-    },
-    fees: { percentage: 1.5, fixed: 0 },
+    enabled: false,
+    configured: false,
+    testMode: false,
+    credentials: {},
   },
   {
     id: "nagad",
     name: "Nagad",
     description: "Digital Financial Service by Bangladesh Post Office",
     icon: "🟠",
-    enabled: true,
+    enabled: false,
     configured: false,
     testMode: false,
     credentials: {},
-    fees: { percentage: 1.4, fixed: 0 },
   },
   {
     id: "rocket",
@@ -109,7 +103,6 @@ const initialProviders: PaymentProvider[] = [
     configured: false,
     testMode: false,
     credentials: {},
-    fees: { percentage: 1.8, fixed: 0 },
   },
   {
     id: "upay",
@@ -120,7 +113,6 @@ const initialProviders: PaymentProvider[] = [
     configured: false,
     testMode: false,
     credentials: {},
-    fees: { percentage: 1.5, fixed: 0 },
   },
   {
     id: "uddoktapay",
@@ -131,22 +123,29 @@ const initialProviders: PaymentProvider[] = [
     configured: false,
     testMode: false,
     credentials: {},
-    fees: { percentage: 2.0, fixed: 5 },
   },
 ];
 
-const codSettings = {
+interface CodSettingsState {
+  enabled: boolean;
+  additionalFee: number | null;
+  maxOrderAmount: number | null;
+  minOrderAmount: number | null;
+  restrictedAreas: string[];
+}
+
+const initialCodSettings: CodSettingsState = {
   enabled: true,
-  additionalFee: 50,
-  maxOrderAmount: 50000,
-  minOrderAmount: 500,
-  restrictedAreas: ["Remote Areas", "Some Hill Districts"],
+  additionalFee: null,
+  maxOrderAmount: null,
+  minOrderAmount: null,
+  restrictedAreas: [],
 };
 
 export default function PaymentSettings() {
   const { toast } = useToast();
   const [providers, setProviders] = useState(initialProviders);
-  const [cod, setCod] = useState(codSettings);
+  const [cod, setCod] = useState<CodSettingsState>(initialCodSettings);
   const [configureDialog, setConfigureDialog] = useState<PaymentProvider | null>(null);
   
   // Form states for configuration
@@ -409,8 +408,9 @@ export default function PaymentSettings() {
                     <Label>COD Fee (৳)</Label>
                     <Input
                       type="number"
-                      value={cod.additionalFee}
-                      onChange={(e) => setCod({ ...cod, additionalFee: Number(e.target.value) })}
+                      value={cod.additionalFee ?? ""}
+                      placeholder="Unconfigured"
+                      onChange={(e) => setCod({ ...cod, additionalFee: e.target.value === "" ? null : Number(e.target.value) })}
                     />
                     <p className="text-xs text-muted-foreground">
                       Additional fee charged for COD orders
@@ -421,8 +421,9 @@ export default function PaymentSettings() {
                     <Label>Maximum Order Amount (৳)</Label>
                     <Input
                       type="number"
-                      value={cod.maxOrderAmount}
-                      onChange={(e) => setCod({ ...cod, maxOrderAmount: Number(e.target.value) })}
+                      value={cod.maxOrderAmount ?? ""}
+                      placeholder="Unconfigured"
+                      onChange={(e) => setCod({ ...cod, maxOrderAmount: e.target.value === "" ? null : Number(e.target.value) })}
                     />
                     <p className="text-xs text-muted-foreground">
                       COD not available for orders above this amount
@@ -433,8 +434,9 @@ export default function PaymentSettings() {
                     <Label>Minimum Order Amount (৳)</Label>
                     <Input
                       type="number"
-                      value={cod.minOrderAmount}
-                      onChange={(e) => setCod({ ...cod, minOrderAmount: Number(e.target.value) })}
+                      value={cod.minOrderAmount ?? ""}
+                      placeholder="Unconfigured"
+                      onChange={(e) => setCod({ ...cod, minOrderAmount: e.target.value === "" ? null : Number(e.target.value) })}
                     />
                     <p className="text-xs text-muted-foreground">
                       COD only available for orders above this amount
@@ -449,13 +451,17 @@ export default function PaymentSettings() {
                   <p className="text-sm text-muted-foreground">
                     Areas where COD is not available:
                   </p>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    {cod.restrictedAreas.map((area) => (
-                      <Badge key={area} variant="secondary">
-                        {area}
-                      </Badge>
-                    ))}
-                  </div>
+                  {cod.restrictedAreas.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">None configured.</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {cod.restrictedAreas.map((area) => (
+                        <Badge key={area} variant="secondary">
+                          {area}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             )}

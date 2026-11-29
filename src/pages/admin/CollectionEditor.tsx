@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -39,20 +39,6 @@ const collectionSchema = z.object({
 
 type CollectionFormData = z.infer<typeof collectionSchema>;
 
-// Mock collection data
-const mockCollections: Record<string, CollectionFormData & { id: string; image?: string }> = {
-  col_1: {
-    id: "col_1",
-    name: "Signature Collection",
-    slug: "signature",
-    description: "Our most iconic fragrances that define the Zavira experience.",
-    status: "active",
-    seoTitle: "Signature Collection | Zavira",
-    seoDescription: "Discover our most iconic fragrances",
-    image: "/src/assets/product-primal.jpg",
-  },
-};
-
 export default function CollectionEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -72,24 +58,6 @@ export default function CollectionEditor() {
       seoDescription: "",
     },
   });
-
-  // Load collection data if editing
-  useEffect(() => {
-    if (id && mockCollections[id]) {
-      const collection = mockCollections[id];
-      form.reset({
-        name: collection.name,
-        slug: collection.slug,
-        description: collection.description || "",
-        status: collection.status,
-        seoTitle: collection.seoTitle || "",
-        seoDescription: collection.seoDescription || "",
-      });
-      if (collection.image) {
-        setImagePreview(collection.image);
-      }
-    }
-  }, [id, form]);
 
   // Auto-generate slug from name
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {

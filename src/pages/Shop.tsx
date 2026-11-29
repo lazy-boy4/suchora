@@ -5,73 +5,19 @@ import { Footer } from "@/components/layout/Footer";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatBDT } from "@/lib/utils";
-import productPrimal from "@/assets/product-primal.jpg";
-import productMidnight from "@/assets/product-midnight.jpg";
-import productEssence from "@/assets/product-essence.jpg";
-import productVelvet from "@/assets/product-velvet.jpg";
 
-const products = [
-  {
-    id: 1,
-    name: "Zavira Primal",
-    subtitle: "Eau de Parfum",
-    price: 12500,
-    size: "50ml / 1.7 FL OZ",
-    image: productPrimal,
-    slug: "primal",
-    category: "For Him",
-  },
-  {
-    id: 2,
-    name: "Midnight Elixir",
-    subtitle: "Eau de Parfum",
-    price: 18500,
-    size: "100ml / 3.4 FL OZ",
-    image: productMidnight,
-    slug: "midnight-elixir",
-    category: "Unisex",
-  },
-  {
-    id: 3,
-    name: "Rose Noir",
-    subtitle: "Eau de Parfum",
-    price: 14500,
-    size: "75ml / 2.5 FL OZ",
-    image: productEssence,
-    slug: "rose-noir",
-    category: "For Her",
-  },
-  {
-    id: 4,
-    name: "Velvet Amber",
-    subtitle: "Eau de Parfum",
-    price: 16500,
-    size: "100ml / 3.4 FL OZ",
-    image: productVelvet,
-    slug: "velvet-amber",
-    category: "Unisex",
-  },
-  {
-    id: 5,
-    name: "Essence of Noir",
-    subtitle: "Eau de Parfum",
-    price: 19500,
-    size: "100ml / 3.4 FL OZ",
-    image: productPrimal,
-    slug: "essence-noir",
-    category: "For Him",
-  },
-  {
-    id: 6,
-    name: "Blanc de Lune",
-    subtitle: "Eau de Parfum",
-    price: 15500,
-    size: "75ml / 2.5 FL OZ",
-    image: productMidnight,
-    slug: "blanc-de-lune",
-    category: "For Her",
-  },
-];
+interface ShopProduct {
+  id: string | number;
+  name: string;
+  subtitle: string;
+  price: number;
+  size: string;
+  image: string;
+  slug: string;
+  category: string;
+}
+
+const products: ShopProduct[] = [];
 
 const categories = ["All", "For Him", "For Her", "Unisex"];
 const sortOptions = [

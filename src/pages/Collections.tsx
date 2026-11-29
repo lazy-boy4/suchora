@@ -3,41 +3,16 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import productPrimal from "@/assets/product-primal.jpg";
-import productMidnight from "@/assets/product-midnight.jpg";
-import productEssence from "@/assets/product-essence.jpg";
-import productVelvet from "@/assets/product-velvet.jpg";
 
-const collections = [
-  {
-    id: 1,
-    name: "Noir Collection",
-    description: "Bold, dark, and utterly captivating. For those who embrace the night.",
-    image: productPrimal,
-    slug: "noir",
-  },
-  {
-    id: 2,
-    name: "Elixir Collection",
-    description: "Mysterious blends that leave an unforgettable impression.",
-    image: productMidnight,
-    slug: "elixir",
-  },
-  {
-    id: 3,
-    name: "Rose Collection",
-    description: "Timeless elegance reimagined through modern sensibility.",
-    image: productEssence,
-    slug: "rose",
-  },
-  {
-    id: 4,
-    name: "Amber Collection",
-    description: "Warm, enveloping scents that linger long after you've gone.",
-    image: productVelvet,
-    slug: "amber",
-  },
-];
+interface CollectionItem {
+  id: string | number;
+  name: string;
+  description: string;
+  image: string;
+  slug: string;
+}
+
+const collections: CollectionItem[] = [];
 
 const Collections = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -80,7 +55,7 @@ const Collections = () => {
           <div className="container mx-auto px-4 lg:px-8">
             <div className="flex items-center justify-between mb-10 pb-4 border-b border-bronze/15">
               <p className="font-serif-display italic text-sm text-ivory/70">
-                Four compositions
+                {sorted.length} collection{sorted.length === 1 ? "" : "s"}
               </p>
               <div className="flex items-center gap-4">
                 <p className="font-sans-luxury text-[0.65rem] uppercase tracking-[0.3em] text-bronze">Arrange</p>
@@ -96,6 +71,13 @@ const Collections = () => {
                 </Select>
               </div>
             </div>
+            {sorted.length === 0 ? (
+              <div className="text-center py-24 border border-bronze/15 bg-midnight-surface/30">
+                <p className="font-serif-display italic text-2xl text-ivory/80">
+                  No collections published yet.
+                </p>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {sorted.map((collection, index) => (
                 <Link
@@ -123,6 +105,7 @@ const Collections = () => {
                 </Link>
               ))}
             </div>
+            )}
           </div>
         </section>
       </main>

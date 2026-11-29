@@ -1,19 +1,18 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 
 /**
- * Auth Context - Secure authentication state management
- * 
+ * Auth Context - Authentication state management
+ *
  * SECURITY NOTES:
- * - This is a frontend-only mock for UI development
  * - Real auth MUST be validated server-side
  * - Never trust client-side role checks for sensitive operations
  * - All admin actions should be re-verified by the backend
- * 
+ *
  * Backend Integration:
- * - Replace mock functions with actual API calls
+ * - POST /api/auth/login
+ * - POST /api/auth/register
+ * - POST /api/auth/logout
  * - Store JWT in httpOnly cookies (not localStorage)
- * - Implement token refresh mechanism
- * - Validate roles server-side for all protected endpoints
  */
 
 export type UserRole = "owner" | "manager" | "staff" | "customer";
@@ -53,33 +52,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 // Session storage key (more secure than localStorage for auth)
 const AUTH_SESSION_KEY = "zavira_auth_session";
 
-// MOCK: Demo admin accounts for development
-// IMPORTANT: Remove this in production - roles should come from backend
-const DEMO_ACCOUNTS: Record<string, { password: string; user: User }> = {
-  "admin@zavira.com": {
-    password: "Admin123!",
-    user: {
-      id: "usr_admin_001",
-      email: "admin@zavira.com",
-      firstName: "Admin",
-      lastName: "User",
-      role: "owner",
-      createdAt: new Date().toISOString(),
-    },
-  },
-  "manager@zavira.com": {
-    password: "Manager123!",
-    user: {
-      id: "usr_manager_001",
-      email: "manager@zavira.com",
-      firstName: "Manager",
-      lastName: "User",
-      role: "manager",
-      createdAt: new Date().toISOString(),
-    },
-  },
-};
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AuthState>({
     user: null,
@@ -114,94 +86,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     checkSession();
   }, []);
 
-  const login = useCallback(async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+  const login = useCallback(async (_email: string, _password: string): Promise<{ success: boolean; error?: string }> => {
     setState((prev) => ({ ...prev, isLoading: true }));
 
     try {
-      // Simulate API delay
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      // MOCK: Check demo accounts
-      // TODO: Replace with actual API call
-      // const response = await fetch('/api/auth/login', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ email, password }),
-      //   credentials: 'include', // Important for httpOnly cookies
-      // });
-
-      const normalizedEmail = email.toLowerCase().trim();
-      const demoAccount = DEMO_ACCOUNTS[normalizedEmail];
-
-      if (demoAccount && demoAccount.password === password) {
-        const user = demoAccount.user;
-        
-        // Store session
-        sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
-        
-        setState({
-          user,
-          isAuthenticated: true,
-          isLoading: false,
-        });
-
-        return { success: true };
-      }
-
-      // For non-demo accounts, simulate customer login
-      // In production, this would be validated by the backend
+      // TODO: Connect POST /api/auth/login with credentials: "include"
       setState((prev) => ({ ...prev, isLoading: false }));
-      return { success: false, error: "Invalid email or password" };
-      
-    } catch (error) {
+      return { success: false, error: "Authentication service is not connected yet." };
+    } catch {
       setState((prev) => ({ ...prev, isLoading: false }));
       return { success: false, error: "An error occurred. Please try again." };
     }
   }, []);
 
-  const signup = useCallback(async (data: SignupData): Promise<{ success: boolean; error?: string }> => {
+  const signup = useCallback(async (_data: SignupData): Promise<{ success: boolean; error?: string }> => {
     setState((prev) => ({ ...prev, isLoading: true }));
 
     try {
-      // Simulate API delay
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      // TODO: Replace with actual API call
-      // const response = await fetch('/api/auth/register', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(data),
-      //   credentials: 'include',
-      // });
-
-      // Check if email already exists (mock)
-      const normalizedEmail = data.email.toLowerCase().trim();
-      if (DEMO_ACCOUNTS[normalizedEmail]) {
-        setState((prev) => ({ ...prev, isLoading: false }));
-        return { success: false, error: "An account with this email already exists" };
-      }
-
-      // Create new customer user
-      const newUser: User = {
-        id: `usr_${Date.now()}`,
-        email: normalizedEmail,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        role: "customer",
-        createdAt: new Date().toISOString(),
-      };
-
-      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(newUser));
-      
-      setState({
-        user: newUser,
-        isAuthenticated: true,
-        isLoading: false,
-      });
-
-      return { success: true };
-      
-    } catch (error) {
+      // TODO: Connect POST /api/auth/register with credentials: "include"
+      setState((prev) => ({ ...prev, isLoading: false }));
+      return { success: false, error: "Registration service is not connected yet." };
+    } catch {
       setState((prev) => ({ ...prev, isLoading: false }));
       return { success: false, error: "An error occurred. Please try again." };
     }

@@ -10,44 +10,15 @@ import { MapPin, Briefcase, ArrowRight } from "lucide-react";
  * Lists job openings and company culture information.
  */
 
-// Mock job listings - replace with API response
-const jobs = [
-  {
-    id: 1,
-    title: "Senior Perfumer",
-    department: "Creation",
-    location: "Paris, France",
-    type: "Full-time",
-  },
-  {
-    id: 2,
-    title: "E-Commerce Manager",
-    department: "Digital",
-    location: "New York, USA",
-    type: "Full-time",
-  },
-  {
-    id: 3,
-    title: "Boutique Manager",
-    department: "Retail",
-    location: "London, UK",
-    type: "Full-time",
-  },
-  {
-    id: 4,
-    title: "Brand Marketing Specialist",
-    department: "Marketing",
-    location: "Paris, France",
-    type: "Full-time",
-  },
-  {
-    id: 5,
-    title: "Quality Assurance Technician",
-    department: "Production",
-    location: "Grasse, France",
-    type: "Full-time",
-  },
-];
+interface JobListing {
+  id: string | number;
+  title: string;
+  department: string;
+  location: string;
+  type: string;
+}
+
+const jobs: JobListing[] = [];
 
 const values = [
   {

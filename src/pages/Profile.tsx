@@ -1,6 +1,6 @@
 import { formatBDT } from "@/lib/utils";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -8,17 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { User, Package, MapPin, Heart, Settings, LogOut } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 /**
  * Profile Page - User account management
- * 
- * Features:
- * - Profile information editing
- * - Order history (mock data)
- * - Address book
- * - Wishlist placeholder
- * - Account settings
- * 
+ *
  * Backend Integration Notes:
  * - Fetch user data from GET /api/user/profile
  * - Update profile via PUT /api/user/profile
@@ -26,61 +20,38 @@ import { User, Package, MapPin, Heart, Settings, LogOut } from "lucide-react";
  * - Manage addresses via /api/user/addresses endpoints
  */
 
-// Mock user data - replace with API response
-const mockUser = {
-  firstName: "Eleanor",
-  lastName: "Rigby",
-  email: "eleanor@example.com",
-  phone: "+1 (555) 123-4567",
-};
+interface ProfileOrder {
+  id: string;
+  date: string;
+  status: string;
+  total: number;
+  items: { name: string; quantity: number }[];
+}
 
-// Mock orders - replace with API response
-const mockOrders = [
-  {
-    id: "ZAV-8293",
-    date: "2024-12-20",
-    status: "Delivered",
-    total: 157.50,
-    items: [{ name: "Zavira Primal", quantity: 1 }],
-  },
-  {
-    id: "ZAV-7182",
-    date: "2024-11-15",
-    status: "Delivered",
-    total: 330.00,
-    items: [
-      { name: "Midnight Elixir", quantity: 1 },
-      { name: "Rose Noir", quantity: 1 },
-    ],
-  },
-];
+interface ProfileAddress {
+  id: string | number;
+  name: string;
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+  isDefault: boolean;
+}
 
-// Mock addresses - replace with API response
-const mockAddresses = [
-  {
-    id: 1,
-    name: "Home",
-    street: "1200 Luxury Lane, Suite 400",
-    city: "New York",
-    state: "NY",
-    zip: "10012",
-    country: "United States",
-    isDefault: true,
-  },
-  {
-    id: 2,
-    name: "Office",
-    street: "500 Fashion Ave",
-    city: "New York",
-    state: "NY",
-    zip: "10018",
-    country: "United States",
-    isDefault: false,
-  },
-];
+const orders: ProfileOrder[] = [];
+const addresses: ProfileAddress[] = [];
 
 const Profile = () => {
-  const [user, setUser] = useState(mockUser);
+  const { user: authUser, logout } = useAuth();
+  const navigate = useNavigate();
+  const initialProfile = {
+    firstName: authUser?.firstName || "",
+    lastName: authUser?.lastName || "",
+    email: authUser?.email || "",
+    phone: "",
+  };
+  const [user, setUser] = useState(initialProfile);
   const [isEditing, setIsEditing] = useState(false);
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -89,9 +60,9 @@ const Profile = () => {
     setIsEditing(false);
   };
 
-  const handleLogout = () => {
-    // TODO: Clear auth state and redirect
-    window.location.href = "/auth";
+  const handleLogout = async () => {
+    await logout();
+    navigate("/auth");
   };
 
   return (
@@ -107,7 +78,7 @@ const Profile = () => {
                   My Account
                 </h1>
                 <p className="text-muted-foreground">
-                  Welcome back, {user.firstName}
+                  {user.firstName ? `Welcome back, ${user.firstName}` : "Manage your account details"}
                 </p>
               </div>
               <Button 
@@ -230,7 +201,7 @@ const Profile = () => {
                             variant="outline"
                             onClick={() => {
                               setIsEditing(false);
-                              setUser(mockUser);
+                              setUser(initialProfile);
                             }}
                           >
                             Cancel
@@ -247,7 +218,7 @@ const Profile = () => {
                 <div className="space-y-4">
                   <h2 className="font-display text-xl font-medium">Order History</h2>
                   
-                  {mockOrders.length === 0 ? (
+                  {orders.length === 0 ? (
                     <div className="bg-card border border-border p-8 text-center">
                       <p className="text-muted-foreground mb-4">You haven't placed any orders yet</p>
                       <Link to="/shop">
@@ -256,7 +227,7 @@ const Profile = () => {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {mockOrders.map((order) => (
+                      {orders.map((order) => (
                         <div key={order.id} className="bg-card border border-border p-6">
                           <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
                             <div>
@@ -302,8 +273,13 @@ const Profile = () => {
                     <Button variant="outline" size="sm">Add Address</Button>
                   </div>
                   
+                  {addresses.length === 0 ? (
+                    <div className="bg-card border border-border p-8 text-center">
+                      <p className="text-muted-foreground">No saved addresses yet.</p>
+                    </div>
+                  ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {mockAddresses.map((address) => (
+                    {addresses.map((address) => (
                       <div key={address.id} className="bg-card border border-border p-6">
                         <div className="flex items-start justify-between mb-4">
                           <div className="flex items-center gap-2">
@@ -324,6 +300,7 @@ const Profile = () => {
                       </div>
                     ))}
                   </div>
+                  )}
                 </div>
               </TabsContent>
 

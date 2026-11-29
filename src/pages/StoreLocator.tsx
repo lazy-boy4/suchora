@@ -11,61 +11,26 @@ import { MapPin, Phone, Clock, ExternalLink } from "lucide-react";
  * Lists physical store locations and authorized retailers.
  */
 
-// Mock store data - replace with API response
-const stores = [
-  {
-    id: 1,
-    name: "Zavira Paris Flagship",
-    type: "Flagship Store",
-    address: "123 Avenue des Champs-Élysées",
-    city: "Paris",
-    country: "France",
-    phone: "+33 1 42 56 78 90",
-    hours: "Mon-Sat: 10am-8pm, Sun: 11am-7pm",
-    image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800",
-  },
-  {
-    id: 2,
-    name: "Zavira New York",
-    type: "Boutique",
-    address: "500 Fifth Avenue",
-    city: "New York, NY",
-    country: "United States",
-    phone: "+1 212 555 0123",
-    hours: "Mon-Sat: 10am-9pm, Sun: 12pm-6pm",
-    image: "https://images.unsplash.com/photo-1555529771-122e5e357c37?w=800",
-  },
-  {
-    id: 3,
-    name: "Zavira London",
-    type: "Boutique",
-    address: "25 Bond Street",
-    city: "London",
-    country: "United Kingdom",
-    phone: "+44 20 7946 0958",
-    hours: "Mon-Sat: 10am-7pm, Sun: 12pm-6pm",
-    image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800",
-  },
-  {
-    id: 4,
-    name: "Zavira Dubai",
-    type: "Boutique",
-    address: "The Dubai Mall, Level 2",
-    city: "Dubai",
-    country: "UAE",
-    phone: "+971 4 330 8899",
-    hours: "Sun-Wed: 10am-10pm, Thu-Sat: 10am-12am",
-    image: "https://images.unsplash.com/photo-1582037928769-181f2644ecb7?w=800",
-  },
-];
+interface StoreLocation {
+  id: string | number;
+  name: string;
+  type: string;
+  address: string;
+  city: string;
+  country: string;
+  phone: string;
+  hours: string;
+  image: string;
+}
 
-const retailers = [
-  { name: "Neiman Marcus", locations: "US Nationwide" },
-  { name: "Harrods", locations: "London, UK" },
-  { name: "Galeries Lafayette", locations: "Paris, France" },
-  { name: "Lane Crawford", locations: "Hong Kong, China" },
-  { name: "Isetan", locations: "Tokyo, Japan" },
-];
+interface RetailerLocation {
+  name: string;
+  locations: string;
+}
+
+const stores: StoreLocation[] = [];
+
+const retailers: RetailerLocation[] = [];
 
 const StoreLocator = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -166,8 +131,10 @@ const StoreLocator = () => {
             </div>
 
             {filteredStores.length === 0 && (
-              <div className="text-center py-12">
-                <p className="text-muted-foreground">No stores found matching your search.</p>
+              <div className="text-center py-12 border border-border bg-card/40">
+                <p className="text-muted-foreground">
+                  {stores.length === 0 ? "No boutique locations listed yet." : "No stores found matching your search."}
+                </p>
               </div>
             )}
           </div>
@@ -181,14 +148,20 @@ const StoreLocator = () => {
               Zavira is also available at select luxury department stores and specialty retailers worldwide.
             </p>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {retailers.map((retailer, index) => (
-                <div key={index} className="bg-background border border-border p-6">
-                  <h3 className="font-display font-medium mb-1">{retailer.name}</h3>
-                  <p className="text-sm text-muted-foreground">{retailer.locations}</p>
-                </div>
-              ))}
-            </div>
+            {retailers.length === 0 ? (
+              <div className="border border-border bg-background p-8 text-center">
+                <p className="text-sm text-muted-foreground">Authorized retailer locations are not listed yet.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {retailers.map((retailer, index) => (
+                  <div key={index} className="bg-background border border-border p-6">
+                    <h3 className="font-display font-medium mb-1">{retailer.name}</h3>
+                    <p className="text-sm text-muted-foreground">{retailer.locations}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 

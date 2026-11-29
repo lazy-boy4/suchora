@@ -28,43 +28,23 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
  * - GET /api/admin/customers/:id - Customer details
  */
 
-const mockCustomers = [
-  {
-    id: "cust_1",
-    name: "John Smith",
-    email: "john@example.com",
-    phone: "+1 (555) 123-4567",
-    orders: 5,
-    spent: 1245.00,
-    lastOrder: "2024-12-26",
-    createdAt: "2024-06-15",
-  },
-  {
-    id: "cust_2",
-    name: "Emma Wilson",
-    email: "emma@example.com",
-    phone: "+1 (555) 234-5678",
-    orders: 3,
-    spent: 685.00,
-    lastOrder: "2024-12-26",
-    createdAt: "2024-08-20",
-  },
-  {
-    id: "cust_3",
-    name: "Michael Brown",
-    email: "michael@example.com",
-    phone: null,
-    orders: 8,
-    spent: 2340.00,
-    lastOrder: "2024-12-25",
-    createdAt: "2024-03-10",
-  },
-];
+interface AdminCustomer {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  orders: number;
+  spent: number;
+  lastOrder: string;
+  createdAt: string;
+}
+
+const customers: AdminCustomer[] = [];
 
 export default function CustomerList() {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredCustomers = mockCustomers.filter((customer) =>
+  const filteredCustomers = customers.filter((customer) =>
     customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     customer.email.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -105,54 +85,62 @@ export default function CustomerList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredCustomers.map((customer) => (
-                <TableRow key={customer.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar>
-                        <AvatarFallback>
-                          {customer.name.split(" ").map((n) => n[0]).join("")}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="font-medium">{customer.name}</p>
-                        <p className="text-sm text-muted-foreground">{customer.email}</p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {customer.phone ? (
-                      <span className="flex items-center gap-1 text-sm">
-                        <Phone className="h-3 w-3 text-muted-foreground" />
-                        {customer.phone}
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground text-sm">—</span>
-                    )}
-                  </TableCell>
-                  <TableCell>{customer.orders}</TableCell>
-                  <TableCell>{formatBDT(customer.spent)}</TableCell>
-                  <TableCell>{customer.lastOrder}</TableCell>
-                  <TableCell>{customer.createdAt}</TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="gap-2">
-                          <Eye className="h-4 w-4" /> View Details
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2">
-                          <Mail className="h-4 w-4" /> Send Email
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+              {filteredCustomers.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                    No customers found.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                filteredCustomers.map((customer) => (
+                  <TableRow key={customer.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar>
+                          <AvatarFallback>
+                            {customer.name.split(" ").map((n) => n[0]).join("")}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-medium">{customer.name}</p>
+                          <p className="text-sm text-muted-foreground">{customer.email}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {customer.phone ? (
+                        <span className="flex items-center gap-1 text-sm">
+                          <Phone className="h-3 w-3 text-muted-foreground" />
+                          {customer.phone}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground text-sm">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell>{customer.orders}</TableCell>
+                    <TableCell>{formatBDT(customer.spent)}</TableCell>
+                    <TableCell>{customer.lastOrder}</TableCell>
+                    <TableCell>{customer.createdAt}</TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem className="gap-2">
+                            <Eye className="h-4 w-4" /> View Details
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="gap-2">
+                            <Mail className="h-4 w-4" /> Send Email
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

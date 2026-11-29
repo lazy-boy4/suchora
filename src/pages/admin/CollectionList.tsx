@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { Plus, MoreHorizontal, Edit, Trash2, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,44 +26,17 @@ import { Badge } from "@/components/ui/badge";
  * - PATCH /api/admin/collections/reorder - Reorder collections
  */
 
-const mockCollections = [
-  {
-    id: "col_1",
-    name: "Signature Collection",
-    slug: "signature",
-    description: "Our most iconic fragrances",
-    productCount: 6,
-    image: "/src/assets/product-primal.jpg",
-    status: "active",
-  },
-  {
-    id: "col_2",
-    name: "Noir Collection",
-    slug: "noir",
-    description: "Dark and mysterious scents",
-    productCount: 4,
-    image: "/src/assets/product-midnight.jpg",
-    status: "active",
-  },
-  {
-    id: "col_3",
-    name: "Limited Edition",
-    slug: "limited",
-    description: "Exclusive seasonal releases",
-    productCount: 2,
-    image: "/src/assets/product-velvet.jpg",
-    status: "active",
-  },
-  {
-    id: "col_4",
-    name: "Gift Sets",
-    slug: "gifts",
-    description: "Perfect for gifting",
-    productCount: 3,
-    image: "/src/assets/product-essence.jpg",
-    status: "draft",
-  },
-];
+interface AdminCollection {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  productCount: number;
+  image: string;
+  status: string;
+}
+
+const collections: AdminCollection[] = [];
 
 export default function CollectionList() {
   return (
@@ -86,65 +58,73 @@ export default function CollectionList() {
       </div>
 
       {/* Collections grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {mockCollections.map((collection) => (
-          <Card key={collection.id} className="overflow-hidden">
-            <div className="relative h-40">
-              <img
-                src={collection.image}
-                alt={collection.name}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
-              <div className="absolute top-2 left-2">
-                <GripVertical className="h-5 w-5 text-foreground/50 cursor-grab" />
-              </div>
-              <div className="absolute top-2 right-2">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="secondary" size="icon" className="h-8 w-8">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem asChild>
-                      <NavLink to={`/admin/collections/${collection.id}/edit`} className="flex items-center gap-2">
-                        <Edit className="h-4 w-4" /> Edit
-                      </NavLink>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-2 text-destructive">
-                      <Trash2 className="h-4 w-4" /> Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
-            <CardContent className="pt-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="font-display text-lg">{collection.name}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {collection.description}
-                  </p>
+      {collections.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center text-muted-foreground">
+            No collections created yet.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {collections.map((collection) => (
+            <Card key={collection.id} className="overflow-hidden">
+              <div className="relative h-40">
+                <img
+                  src={collection.image}
+                  alt={collection.name}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
+                <div className="absolute top-2 left-2">
+                  <GripVertical className="h-5 w-5 text-foreground/50 cursor-grab" />
                 </div>
-                <Badge
-                  variant="secondary"
-                  className={
-                    collection.status === "active"
-                      ? "bg-green-500/10 text-green-500"
-                      : "bg-muted text-muted-foreground"
-                  }
-                >
-                  {collection.status}
-                </Badge>
+                <div className="absolute top-2 right-2">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="secondary" size="icon" className="h-8 w-8">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem asChild>
+                        <NavLink to={`/admin/collections/${collection.id}/edit`} className="flex items-center gap-2">
+                          <Edit className="h-4 w-4" /> Edit
+                        </NavLink>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="gap-2 text-destructive">
+                        <Trash2 className="h-4 w-4" /> Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </div>
-              <p className="text-sm text-muted-foreground mt-3">
-                {collection.productCount} products
-              </p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+              <CardContent className="pt-4">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="font-display text-lg">{collection.name}</h3>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {collection.description}
+                    </p>
+                  </div>
+                  <Badge
+                    variant="secondary"
+                    className={
+                      collection.status === "active"
+                        ? "bg-green-500/10 text-green-500"
+                        : "bg-muted text-muted-foreground"
+                    }
+                  >
+                    {collection.status}
+                  </Badge>
+                </div>
+                <p className="text-sm text-muted-foreground mt-3">
+                  {collection.productCount} products
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

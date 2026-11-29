@@ -3,23 +3,18 @@ import { Link, useNavigate } from "react-router-dom";
 import { Search, X, ArrowRight } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import productPrimal from "@/assets/product-primal.jpg";
-import productMidnight from "@/assets/product-midnight.jpg";
-import productEssence from "@/assets/product-essence.jpg";
-import productVelvet from "@/assets/product-velvet.jpg";
+import { formatBDT } from "@/lib/utils";
 
-/**
- * Product data for search - this will be replaced with API data
- * when backend is integrated
- */
-const products = [
-  { id: 1, name: "Zavira Primal", category: "For Him", price: 125, slug: "primal", image: productPrimal },
-  { id: 2, name: "Midnight Elixir", category: "Unisex", price: 185, slug: "midnight-elixir", image: productMidnight },
-  { id: 3, name: "Rose Noir", category: "For Her", price: 145, slug: "rose-noir", image: productEssence },
-  { id: 4, name: "Velvet Amber", category: "Unisex", price: 165, slug: "velvet-amber", image: productVelvet },
-  { id: 5, name: "Essence of Noir", category: "For Him", price: 195, slug: "essence-noir", image: productPrimal },
-  { id: 6, name: "Blanc de Lune", category: "For Her", price: 155, slug: "blanc-de-lune", image: productMidnight },
-];
+interface SearchProduct {
+  id: string | number;
+  name: string;
+  category: string;
+  price: number;
+  slug: string;
+  image: string;
+}
+
+const products: SearchProduct[] = [];
 
 interface SearchDialogProps {
   open: boolean;
@@ -173,7 +168,7 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
                         {product.category}
                       </p>
                       <p className="text-sm font-medium mt-1">
-                        ${product.price}.00
+                        {formatBDT(product.price)}
                       </p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />

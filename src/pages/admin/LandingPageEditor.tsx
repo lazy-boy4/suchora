@@ -30,6 +30,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
+import { defaultSiteConfig } from "@/lib/siteConfig";
 
 /**
  * LandingPageEditor - Full customization of landing page sections
@@ -91,54 +92,7 @@ const newsletterSchema = z.object({
   disclaimer: z.string().max(200),
 });
 
-// Mock initial data
-const initialData = {
-  hero: {
-    enabled: true,
-    tagline: "Eau de Parfum",
-    heading: "Essence of the Noir",
-    subheading: "L'âme de la Nuit",
-    description: "A captivating journey through darkness and elegance. Experience the soul of the night, crafted with the finest ingredients from France.",
-    primaryButtonText: "Discover Collection",
-    primaryButtonLink: "/shop",
-    secondaryButtonText: "Our Story",
-    secondaryButtonLink: "/story",
-    backgroundImage: "/src/assets/hero-perfume.jpg",
-  },
-  featuredProducts: {
-    enabled: true,
-    tagline: "Our Collection",
-    heading: "Signature Fragrances",
-    description: "Each scent is a masterpiece, meticulously crafted to evoke emotion and leave an unforgettable impression.",
-    ctaButtonText: "View All Fragrances",
-    ctaButtonLink: "/shop",
-    showPrices: true,
-    productsToShow: 4,
-    selectedProducts: [] as string[],
-  },
-  brandStory: {
-    enabled: true,
-    tagline: "Our Heritage",
-    heading: "Crafted in France",
-    paragraphs: [
-      "Born from a passion for the extraordinary, Zavira represents the pinnacle of French perfumery. Each fragrance is a testament to centuries of artisanal tradition, reimagined for the modern connoisseur.",
-      "We source only the finest raw materials from around the world, blending them with precision and care in our atelier in Grasse, the heart of the perfume world.",
-      "The result? Fragrances that transcend time, designed for those who refuse to blend in.",
-    ],
-    ctaButtonText: "Discover Our Story",
-    ctaButtonLink: "/story",
-    image: "/src/assets/product-box.png",
-  },
-  newsletter: {
-    enabled: true,
-    tagline: "Stay Connected",
-    heading: "Join the Inner Circle",
-    description: "Be the first to discover new fragrances, exclusive offers, and behind-the-scenes access to the world of Zavira.",
-    buttonText: "Subscribe",
-    disclaimer: "By subscribing, you agree to receive marketing emails from Zavira. Unsubscribe anytime.",
-  },
-  sectionOrder: ["hero", "featuredProducts", "brandStory", "newsletter"],
-};
+const initialData = defaultSiteConfig.homepage;
 
 export default function LandingPageEditor() {
   const { toast } = useToast();

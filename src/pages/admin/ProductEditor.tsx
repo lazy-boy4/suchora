@@ -58,9 +58,7 @@ interface ProductFormData {
   notes: string[];
 }
 
-const defaultVariants: ProductVariant[] = [
-  { id: "v1", size: "50ml", price: 145, sku: "", stock: 0 },
-];
+const defaultVariants: ProductVariant[] = [];
 
 let variantIdCounter = 1;
 

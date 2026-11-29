@@ -53,53 +53,17 @@ import { Checkbox } from "@/components/ui/checkbox";
  * - GET /api/admin/orders/export - Export orders CSV
  */
 
-const mockOrders = [
-  {
-    id: "ZAV-2847",
-    customer: { name: "John Smith", email: "john@example.com" },
-    items: 2,
-    total: 285.00,
-    status: "processing",
-    payment: "paid",
-    date: "2024-12-26",
-  },
-  {
-    id: "ZAV-2846",
-    customer: { name: "Emma Wilson", email: "emma@example.com" },
-    items: 1,
-    total: 145.00,
-    status: "shipped",
-    payment: "paid",
-    date: "2024-12-26",
-  },
-  {
-    id: "ZAV-2845",
-    customer: { name: "Michael Brown", email: "michael@example.com" },
-    items: 3,
-    total: 430.00,
-    status: "delivered",
-    payment: "paid",
-    date: "2024-12-25",
-  },
-  {
-    id: "ZAV-2844",
-    customer: { name: "Sarah Davis", email: "sarah@example.com" },
-    items: 1,
-    total: 95.00,
-    status: "pending",
-    payment: "pending",
-    date: "2024-12-25",
-  },
-  {
-    id: "ZAV-2843",
-    customer: { name: "James Johnson", email: "james@example.com" },
-    items: 2,
-    total: 210.00,
-    status: "cancelled",
-    payment: "refunded",
-    date: "2024-12-24",
-  },
-];
+interface AdminOrder {
+  id: string;
+  customer: { name: string; email: string };
+  items: number;
+  total: number;
+  status: string;
+  payment: string;
+  date: string;
+}
+
+const orders: AdminOrder[] = [];
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-500/10 text-yellow-500",
@@ -121,10 +85,10 @@ export default function OrderList() {
   const [statusFilter, setStatusFilter] = useState("all");
 
   const toggleSelectAll = () => {
-    if (selectedOrders.length === mockOrders.length) {
+    if (selectedOrders.length === orders.length) {
       setSelectedOrders([]);
     } else {
-      setSelectedOrders(mockOrders.map((o) => o.id));
+      setSelectedOrders(orders.map((o) => o.id));
     }
   };
 
@@ -162,7 +126,7 @@ export default function OrderList() {
     URL.revokeObjectURL(link.href);
   };
 
-  const filteredOrders = mockOrders.filter((order) => {
+  const filteredOrders = orders.filter((order) => {
     const matchesSearch =
       order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.customer.name.toLowerCase().includes(searchQuery.toLowerCase());
@@ -240,7 +204,7 @@ export default function OrderList() {
               <TableRow>
                 <TableHead className="w-12">
                   <Checkbox
-                    checked={selectedOrders.length === mockOrders.length}
+                    checked={orders.length > 0 && selectedOrders.length === orders.length}
                     onCheckedChange={toggleSelectAll}
                   />
                 </TableHead>
@@ -267,65 +231,73 @@ export default function OrderList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredOrders.map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell>
-                    <Checkbox
-                      checked={selectedOrders.includes(order.id)}
-                      onCheckedChange={() => toggleSelect(order.id)}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <NavLink
-                      to={`/admin/orders/${order.id}`}
-                      className="font-medium hover:underline"
-                    >
-                      #{order.id}
-                    </NavLink>
-                  </TableCell>
-                  <TableCell>
-                    <div>
-                      <p className="font-medium">{order.customer.name}</p>
-                      <p className="text-sm text-muted-foreground">{order.customer.email}</p>
-                    </div>
-                  </TableCell>
-                  <TableCell>{order.items}</TableCell>
-                  <TableCell>{formatBDT(order.total)}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={statusColors[order.status]}>
-                      {order.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={paymentColors[order.payment]}>
-                      {order.payment}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{order.date}</TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem asChild>
-                          <NavLink to={`/admin/orders/${order.id}`} className="flex items-center gap-2">
-                            <Eye className="h-4 w-4" /> View Details
-                          </NavLink>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2">
-                          <Package className="h-4 w-4" /> Update Status
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2">
-                          <Printer className="h-4 w-4" /> Print Invoice
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+              {filteredOrders.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
+                    No orders found.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                filteredOrders.map((order) => (
+                  <TableRow key={order.id}>
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedOrders.includes(order.id)}
+                        onCheckedChange={() => toggleSelect(order.id)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <NavLink
+                        to={`/admin/orders/${order.id}`}
+                        className="font-medium hover:underline"
+                      >
+                        #{order.id}
+                      </NavLink>
+                    </TableCell>
+                    <TableCell>
+                      <div>
+                        <p className="font-medium">{order.customer.name}</p>
+                        <p className="text-sm text-muted-foreground">{order.customer.email}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell>{order.items}</TableCell>
+                    <TableCell>{formatBDT(order.total)}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className={statusColors[order.status]}>
+                        {order.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className={paymentColors[order.payment]}>
+                        {order.payment}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{order.date}</TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem asChild>
+                            <NavLink to={`/admin/orders/${order.id}`} className="flex items-center gap-2">
+                              <Eye className="h-4 w-4" /> View Details
+                            </NavLink>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="gap-2">
+                            <Package className="h-4 w-4" /> Update Status
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="gap-2">
+                            <Printer className="h-4 w-4" /> Print Invoice
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

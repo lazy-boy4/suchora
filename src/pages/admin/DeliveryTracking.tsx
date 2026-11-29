@@ -94,66 +94,29 @@ const initialProviders: DeliveryProvider[] = [
     name: "Steadfast Courier",
     logo: "🚚",
     description: "Fast & reliable delivery across Bangladesh with real-time tracking",
-    enabled: true,
-    configured: true,
+    enabled: false,
+    configured: false,
     credentials: {
-      apiKey: "••••••••••••••••",
-      secretKey: "••••••••••••••••",
       baseUrl: "https://portal.steadfast.com.bd/api/v1",
     },
-    webhookUrl: "https://your-domain.com/webhooks/steadfast",
   },
   {
     id: "pathao",
     name: "Pathao Courier",
     logo: "🛵",
     description: "On-demand delivery with extensive coverage in major cities",
-    enabled: true,
+    enabled: false,
     configured: false,
     credentials: {},
   },
 ];
 
-const mockShipments: Shipment[] = [
-  {
-    id: "ship_1",
-    orderId: "ZAV-2024-0047",
-    trackingNumber: "STD1234567890",
-    provider: "steadfast",
-    status: "in_transit",
-    customerName: "Ahmed Rahman",
-    destination: "Dhaka",
-    createdAt: "2024-01-09T10:00:00Z",
-    updatedAt: "2024-01-10T14:30:00Z",
-  },
-  {
-    id: "ship_2",
-    orderId: "ZAV-2024-0048",
-    trackingNumber: "STD1234567891",
-    provider: "steadfast",
-    status: "delivered",
-    customerName: "Fatima Begum",
-    destination: "Chittagong",
-    createdAt: "2024-01-08T09:00:00Z",
-    updatedAt: "2024-01-10T11:00:00Z",
-  },
-  {
-    id: "ship_3",
-    orderId: "ZAV-2024-0049",
-    trackingNumber: "PTH9876543210",
-    provider: "pathao",
-    status: "pending",
-    customerName: "Karim Uddin",
-    destination: "Sylhet",
-    createdAt: "2024-01-10T08:00:00Z",
-    updatedAt: "2024-01-10T08:00:00Z",
-  },
-];
+const initialShipments: Shipment[] = [];
 
 export default function DeliveryTracking() {
   const { toast } = useToast();
   const [providers, setProviders] = useState(initialProviders);
-  const [shipments] = useState(mockShipments);
+  const [shipments] = useState(initialShipments);
   const [configDialog, setConfigDialog] = useState<DeliveryProvider | null>(null);
   const [trackingSearch, setTrackingSearch] = useState("");
   const [showSecrets, setShowSecrets] = useState(false);

@@ -56,49 +56,18 @@ import { Checkbox } from "@/components/ui/checkbox";
  * - POST /api/admin/products/:id/duplicate - Duplicate product
  */
 
-// Mock data - replace with API call
-const mockProducts = [
-  {
-    id: "prod_1",
-    name: "Zavira Primal",
-    sku: "ZAV-PRM-50",
-    price: 145.00,
-    stock: 24,
-    category: "For Him",
-    status: "active",
-    image: "/src/assets/product-primal.jpg",
-  },
-  {
-    id: "prod_2",
-    name: "Midnight Essence",
-    sku: "ZAV-MNE-50",
-    price: 165.00,
-    stock: 18,
-    category: "Unisex",
-    status: "active",
-    image: "/src/assets/product-midnight.jpg",
-  },
-  {
-    id: "prod_3",
-    name: "Velvet Rose",
-    sku: "ZAV-VLR-50",
-    price: 185.00,
-    stock: 5,
-    category: "For Her",
-    status: "low_stock",
-    image: "/src/assets/product-velvet.jpg",
-  },
-  {
-    id: "prod_4",
-    name: "Pure Essence",
-    sku: "ZAV-PES-50",
-    price: 125.00,
-    stock: 0,
-    category: "Unisex",
-    status: "out_of_stock",
-    image: "/src/assets/product-essence.jpg",
-  },
-];
+interface AdminProduct {
+  id: string;
+  name: string;
+  sku: string;
+  price: number;
+  stock: number;
+  category: string;
+  status: string;
+  image: string;
+}
+
+const initialProducts: AdminProduct[] = [];
 
 const statusColors: Record<string, string> = {
   active: "bg-green-500/10 text-green-500",
@@ -118,7 +87,7 @@ export default function ProductList() {
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const [products, setProducts] = useState(mockProducts);
+  const [products, setProducts] = useState<AdminProduct[]>(initialProducts);
 
   const toggleSelectAll = () => {
     if (selectedProducts.length === products.length) {
@@ -134,7 +103,7 @@ export default function ProductList() {
     );
   };
 
-  const handleDuplicate = (product: typeof mockProducts[0]) => {
+  const handleDuplicate = (product: AdminProduct) => {
     const duplicated = {
       ...product,
       id: `prod_${Date.now()}`,
@@ -245,65 +214,73 @@ export default function ProductList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredProducts.map((product) => (
-                <TableRow key={product.id}>
-                  <TableCell>
-                    <Checkbox
-                      checked={selectedProducts.includes(product.id)}
-                      onCheckedChange={() => toggleSelect(product.id)}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="h-12 w-12 bg-muted rounded overflow-hidden">
-                        <img
-                          src={product.image}
-                          alt={product.name}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <div>
-                        <p className="font-medium">{product.name}</p>
-                        <p className="text-sm text-muted-foreground">{product.sku}</p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>{formatBDT(product.price)}</TableCell>
-                  <TableCell>{product.stock}</TableCell>
-                  <TableCell>{product.category}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={statusColors[product.status]}>
-                      {statusLabels[product.status]}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem asChild>
-                          <NavLink to={`/admin/products/${product.id}`} className="flex items-center gap-2">
-                            <Edit className="h-4 w-4" /> Edit
-                          </NavLink>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2">
-                          <Eye className="h-4 w-4" /> View on Store
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2" onClick={() => handleDuplicate(product)}>
-                          <Copy className="h-4 w-4" /> Duplicate
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="gap-2 text-destructive">
-                          <Trash2 className="h-4 w-4" /> Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+              {filteredProducts.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                    No products found.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                filteredProducts.map((product) => (
+                  <TableRow key={product.id}>
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedProducts.includes(product.id)}
+                        onCheckedChange={() => toggleSelect(product.id)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="h-12 w-12 bg-muted rounded overflow-hidden">
+                          <img
+                            src={product.image}
+                            alt={product.name}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div>
+                          <p className="font-medium">{product.name}</p>
+                          <p className="text-sm text-muted-foreground">{product.sku}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>{formatBDT(product.price)}</TableCell>
+                    <TableCell>{product.stock}</TableCell>
+                    <TableCell>{product.category}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className={statusColors[product.status]}>
+                        {statusLabels[product.status]}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem asChild>
+                            <NavLink to={`/admin/products/${product.id}`} className="flex items-center gap-2">
+                              <Edit className="h-4 w-4" /> Edit
+                            </NavLink>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="gap-2">
+                            <Eye className="h-4 w-4" /> View on Store
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="gap-2" onClick={() => handleDuplicate(product)}>
+                            <Copy className="h-4 w-4" /> Duplicate
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className="gap-2 text-destructive">
+                            <Trash2 className="h-4 w-4" /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

@@ -30,38 +30,18 @@ import { useToast } from "@/hooks/use-toast";
  * - DELETE /api/admin/discounts/:id - Delete discount
  */
 
-const mockDiscounts = [
-  {
-    id: "disc_1",
-    code: "WELCOME20",
-    type: "percentage",
-    value: 20,
-    usageCount: 45,
-    usageLimit: 100,
-    status: "active",
-    expiresAt: "2025-01-31",
-  },
-  {
-    id: "disc_2",
-    code: "FREESHIP",
-    type: "shipping",
-    value: 0,
-    usageCount: 120,
-    usageLimit: null,
-    status: "active",
-    expiresAt: null,
-  },
-  {
-    id: "disc_3",
-    code: "HOLIDAY15",
-    type: "percentage",
-    value: 15,
-    usageCount: 78,
-    usageLimit: 200,
-    status: "expired",
-    expiresAt: "2024-12-25",
-  },
-];
+interface AdminDiscount {
+  id: string;
+  code: string;
+  type: "percentage" | "fixed" | "shipping";
+  value: number;
+  usageCount: number;
+  usageLimit: number | null;
+  status: string;
+  expiresAt: string | null;
+}
+
+const discounts: AdminDiscount[] = [];
 
 export default function DiscountList() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -108,58 +88,66 @@ export default function DiscountList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockDiscounts.map((discount) => (
-                <TableRow key={discount.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <code className="bg-muted px-2 py-1 rounded text-sm font-mono">
-                        {discount.code}
-                      </code>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
-                        onClick={() => handleCopyCode(discount.code)}
-                      >
-                        <Copy className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                  <TableCell className="capitalize">{discount.type}</TableCell>
-                  <TableCell>
-                    {discount.type === "percentage" && `${discount.value}%`}
-                    {discount.type === "fixed" && `$${discount.value}`}
-                    {discount.type === "shipping" && "Free Shipping"}
-                  </TableCell>
-                  <TableCell>
-                    {discount.usageCount}
-                    {discount.usageLimit && ` / ${discount.usageLimit}`}
-                  </TableCell>
-                  <TableCell>
-                    {discount.expiresAt || "No expiry"}
-                  </TableCell>
-                  <TableCell>
-                    <Switch checked={discount.status === "active"} />
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem className="gap-2">
-                          <Edit className="h-4 w-4" /> Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="gap-2 text-destructive">
-                          <Trash2 className="h-4 w-4" /> Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+              {discounts.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                    No discount codes created yet.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                discounts.map((discount) => (
+                  <TableRow key={discount.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <code className="bg-muted px-2 py-1 rounded text-sm font-mono">
+                          {discount.code}
+                        </code>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6"
+                          onClick={() => handleCopyCode(discount.code)}
+                        >
+                          <Copy className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell className="capitalize">{discount.type}</TableCell>
+                    <TableCell>
+                      {discount.type === "percentage" && `${discount.value}%`}
+                      {discount.type === "fixed" && `$${discount.value}`}
+                      {discount.type === "shipping" && "Free Shipping"}
+                    </TableCell>
+                    <TableCell>
+                      {discount.usageCount}
+                      {discount.usageLimit && ` / ${discount.usageLimit}`}
+                    </TableCell>
+                    <TableCell>
+                      {discount.expiresAt || "No expiry"}
+                    </TableCell>
+                    <TableCell>
+                      <Switch checked={discount.status === "active"} />
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem className="gap-2">
+                            <Edit className="h-4 w-4" /> Edit
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="gap-2 text-destructive">
+                            <Trash2 className="h-4 w-4" /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

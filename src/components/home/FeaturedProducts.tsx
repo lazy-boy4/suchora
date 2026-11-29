@@ -1,7 +1,4 @@
 import { Link } from "react-router-dom";
-import productPrimal from "@/assets/product-primal.jpg";
-import productMidnight from "@/assets/product-midnight.jpg";
-import productEssence from "@/assets/product-essence.jpg";
 import { useReveal } from "@/hooks/useReveal";
 
 type Band = {
@@ -15,41 +12,7 @@ type Band = {
   imageSide: "left" | "right";
 };
 
-const bands: Band[] = [
-  {
-    index: "01",
-    eyebrow: "Collection I",
-    title: "The Architecture of Scent",
-    body:
-      "A testament to heritage. The raw intensity of oud tempered by the refined precision of European perfumery — sculpted, not sprayed.",
-    cta: "Discover Primal",
-    slug: "primal",
-    image: productPrimal,
-    imageSide: "left",
-  },
-  {
-    index: "02",
-    eyebrow: "The Process",
-    title: "Midnight Alchemy",
-    body:
-      "Rare botanicals harvested under the lunar cycle, aged 180 days in charred oak, distilled to a nectar that lingers on the skin like a whispered secret.",
-    cta: "Discover Midnight Elixir",
-    slug: "midnight-elixir",
-    image: productMidnight,
-    imageSide: "right",
-  },
-  {
-    index: "03",
-    eyebrow: "Signature III",
-    title: "The Bloom of Noir",
-    body:
-      "Damask rose crushed at dawn, folded into black amber and smoke. A composition that shifts across the hour, never twice the same.",
-    cta: "Discover Rose Noir",
-    slug: "rose-noir",
-    image: productEssence,
-    imageSide: "left",
-  },
-];
+const bands: Band[] = [];
 
 /**
  * FeaturedProducts — zigzag gallery of signature fragrances.
@@ -69,9 +32,15 @@ export const FeaturedProducts = () => {
       </div>
 
       <div className="max-w-7xl mx-auto flex flex-col space-y-24 md:space-y-32">
-        {bands.map((b) => (
-          <Band key={b.index} band={b} />
-        ))}
+        {bands.length === 0 ? (
+          <div className="border border-bronze/15 bg-midnight-surface/30 py-16 px-6 text-center">
+            <p className="font-serif-display italic text-2xl text-ivory/80">
+              Featured fragrances will appear once catalog data is connected.
+            </p>
+          </div>
+        ) : (
+          bands.map((b) => <Band key={b.index} band={b} />)
+        )}
       </div>
 
       {/* Footer CTA */}

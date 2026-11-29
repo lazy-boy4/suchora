@@ -23,12 +23,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
  * - DELETE /api/admin/team/:id - Remove member
  */
 
-const mockTeam = [
-  { id: "usr_1", name: "Admin User", email: "admin@zavira.com", role: "owner", status: "active", lastActive: "Now" },
-  { id: "usr_2", name: "Jane Manager", email: "jane@zavira.com", role: "manager", status: "active", lastActive: "2 hours ago" },
-  { id: "usr_3", name: "Bob Staff", email: "bob@zavira.com", role: "staff", status: "active", lastActive: "1 day ago" },
-  { id: "usr_4", name: "Pending User", email: "pending@example.com", role: "manager", status: "pending", lastActive: "Never" },
-];
+interface TeamMember {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  status: string;
+  lastActive: string;
+}
+
+const teamMembers: TeamMember[] = [];
 
 const roleColors: Record<string, string> = {
   owner: "bg-primary text-primary-foreground",
@@ -103,37 +107,45 @@ export default function TeamManagement() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockTeam.map((member) => (
-                <TableRow key={member.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar><AvatarFallback>{member.name.split(" ").map(n => n[0]).join("")}</AvatarFallback></Avatar>
-                      <div>
-                        <p className="font-medium">{member.name}</p>
-                        <p className="text-sm text-muted-foreground">{member.email}</p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell><Badge className={roleColors[member.role]}>{member.role}</Badge></TableCell>
-                  <TableCell>
-                    <Badge variant={member.status === "active" ? "default" : "secondary"}>
-                      {member.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{member.lastActive}</TableCell>
-                  <TableCell>
-                    {member.role !== "owner" && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem className="gap-2"><Edit className="h-4 w-4" /> Change Role</DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2 text-destructive"><Trash2 className="h-4 w-4" /> Remove</DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
+              {teamMembers.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
+                    No team members loaded.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                teamMembers.map((member) => (
+                  <TableRow key={member.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar><AvatarFallback>{member.name.split(" ").map(n => n[0]).join("")}</AvatarFallback></Avatar>
+                        <div>
+                          <p className="font-medium">{member.name}</p>
+                          <p className="text-sm text-muted-foreground">{member.email}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell><Badge className={roleColors[member.role]}>{member.role}</Badge></TableCell>
+                    <TableCell>
+                      <Badge variant={member.status === "active" ? "default" : "secondary"}>
+                        {member.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{member.lastActive}</TableCell>
+                    <TableCell>
+                      {member.role !== "owner" && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem className="gap-2"><Edit className="h-4 w-4" /> Change Role</DropdownMenuItem>
+                            <DropdownMenuItem className="gap-2 text-destructive"><Trash2 className="h-4 w-4" /> Remove</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

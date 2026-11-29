@@ -6,12 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Minus, Plus, Heart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { formatBDT } from "@/lib/utils";
-import productPrimal from "@/assets/product-primal.jpg";
-import productMidnight from "@/assets/product-midnight.jpg";
-import productEssence from "@/assets/product-essence.jpg";
-import productVelvet from "@/assets/product-velvet.jpg";
 
-const productsData: Record<string, {
+interface ProductDetailData {
   name: string;
   subtitle: string;
   price: number;
@@ -19,80 +15,43 @@ const productsData: Record<string, {
   description: string;
   notes: { top: string[]; heart: string[]; base: string[] };
   image: string;
-}> = {
-  primal: {
-    name: "Zavira Primal",
-    subtitle: "Eau de Parfum",
-    price: 12500,
-    sizes: [
-      { size: "30ml", price: 8500 },
-      { size: "50ml", price: 12500 },
-      { size: "100ml", price: 18500 },
-    ],
-    description: "A bold and commanding fragrance that captures the essence of raw masculinity. Primal opens with invigorating citrus notes, evolving into a rich heart of leather and spice, before settling into a deep, sensual base of oud and amber.",
-    notes: {
-      top: ["Bergamot", "Black Pepper", "Cardamom"],
-      heart: ["Leather", "Iris", "Rose"],
-      base: ["Oud", "Amber", "Sandalwood"],
-    },
-    image: productPrimal,
-  },
-  "midnight-elixir": {
-    name: "Midnight Elixir",
-    subtitle: "Eau de Parfum",
-    price: 18500,
-    sizes: [
-      { size: "50ml", price: 12500 },
-      { size: "100ml", price: 18500 },
-    ],
-    description: "An enigmatic blend that captures the mystery of the midnight hour. This intoxicating elixir weaves together rare ingredients to create an unforgettable olfactory experience.",
-    notes: {
-      top: ["Saffron", "Pink Pepper", "Cinnamon"],
-      heart: ["Dark Rose", "Jasmine", "Orris"],
-      base: ["Musk", "Vetiver", "Benzoin"],
-    },
-    image: productMidnight,
-  },
-  "rose-noir": {
-    name: "Rose Noir",
-    subtitle: "Eau de Parfum",
-    price: 14500,
-    sizes: [
-      { size: "30ml", price: 9500 },
-      { size: "75ml", price: 14500 },
-    ],
-    description: "A sophisticated interpretation of the classic rose, reimagined through a lens of darkness and mystery. Rose Noir is for the woman who commands attention without saying a word.",
-    notes: {
-      top: ["Turkish Rose", "Raspberry", "Saffron"],
-      heart: ["Bulgarian Rose", "Oud", "Patchouli"],
-      base: ["Amber", "Vanilla", "Musk"],
-    },
-    image: productEssence,
-  },
-  "velvet-amber": {
-    name: "Velvet Amber",
-    subtitle: "Eau de Parfum",
-    price: 16500,
-    sizes: [
-      { size: "50ml", price: 11500 },
-      { size: "100ml", price: 16500 },
-    ],
-    description: "Warm, enveloping, and utterly luxurious. Velvet Amber wraps you in a cocoon of precious resins and exotic woods, creating a scent that lingers long after you've left the room.",
-    notes: {
-      top: ["Bergamot", "Mandarin", "Pink Pepper"],
-      heart: ["Amber", "Labdanum", "Jasmine"],
-      base: ["Benzoin", "Vanilla", "Cedarwood"],
-    },
-    image: productVelvet,
-  },
-};
+}
+
+const productsData: Record<string, ProductDetailData> = {};
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
-  const product = productsData[slug || ""] || productsData.primal;
+  const product = slug ? productsData[slug] : undefined;
   const [selectedSize, setSelectedSize] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const { toast } = useToast();
+
+  if (!product) {
+    return (
+      <div className="min-h-screen dark">
+        <Header />
+        <main className="pt-20">
+          <section className="py-24 bg-background">
+            <div className="container mx-auto px-4 lg:px-8 text-center">
+              <p className="font-sans-luxury text-xs uppercase tracking-[0.35em] text-bronze mb-4">
+                The Archive
+              </p>
+              <h1 className="text-4xl md:text-5xl font-display mb-4">
+                Fragrance Not Found
+              </h1>
+              <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+                This fragrance is currently unavailable or awaiting catalog integration.
+              </p>
+              <Link to="/shop">
+                <Button variant="luxury">Return to Shop</Button>
+              </Link>
+            </div>
+          </section>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   const handleAddToCart = () => {
     toast({

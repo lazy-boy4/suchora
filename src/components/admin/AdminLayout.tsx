@@ -3,6 +3,7 @@ import { useState } from "react";
 import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
 
 /**
  * AdminLayout - Main layout wrapper for admin dashboard
@@ -19,9 +20,12 @@ import { cn } from "@/lib/utils";
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user } = useAuth();
 
-  // TODO: Replace with actual user role from auth context
-  const userRole: "owner" | "manager" | "staff" = "owner";
+  const userRole: "owner" | "manager" | "staff" =
+    user?.role === "owner" || user?.role === "manager" || user?.role === "staff"
+      ? user.role
+      : "staff";
 
   return (
     <div className="dark min-h-screen bg-midnight text-ivory">

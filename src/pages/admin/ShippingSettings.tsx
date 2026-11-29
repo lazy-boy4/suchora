@@ -81,107 +81,36 @@ const shippingZoneSchema = z.object({
 
 type ShippingZoneFormData = z.infer<typeof shippingZoneSchema>;
 
-// Mock data
-// Bangladesh-focused shipping zones
-const mockShippingZones = [
-  {
-    id: "zone_1",
-    name: "Dhaka Metro",
-    countries: ["Dhaka City", "Dhaka North", "Dhaka South"],
-    baseRate: 60,
-    freeShippingThreshold: 2000,
-    estimatedDays: "1-2",
-    isActive: true,
-  },
-  {
-    id: "zone_2",
-    name: "Dhaka Suburbs",
-    countries: ["Gazipur", "Narayanganj", "Savar", "Tongi", "Keraniganj"],
-    baseRate: 80,
-    freeShippingThreshold: 2500,
-    estimatedDays: "2-3",
-    isActive: true,
-  },
-  {
-    id: "zone_3",
-    name: "Major Cities",
-    countries: ["Chittagong", "Sylhet", "Rajshahi", "Khulna", "Comilla"],
-    baseRate: 120,
-    freeShippingThreshold: 3000,
-    estimatedDays: "3-5",
-    isActive: true,
-  },
-  {
-    id: "zone_4",
-    name: "All Bangladesh",
-    countries: ["All other districts"],
-    baseRate: 150,
-    freeShippingThreshold: 4000,
-    estimatedDays: "5-7",
-    isActive: true,
-  },
-];
+interface ShippingZone {
+  id: string;
+  name: string;
+  countries: string[];
+  baseRate: number;
+  freeShippingThreshold: number | null;
+  estimatedDays: string;
+  isActive: boolean;
+}
 
-// Bangladesh delivery partners
-const mockCarriers = [
-  { 
-    id: "steadfast", 
-    name: "Steadfast Courier", 
-    enabled: true, 
-    trackingUrl: "https://steadfast.com.bd/tracking/",
-    logo: "🚚",
-    description: "Fast & reliable delivery across Bangladesh"
-  },
-  { 
-    id: "pathao", 
-    name: "Pathao Courier", 
-    enabled: true, 
-    trackingUrl: "https://courier.pathao.com/track/",
-    logo: "🛵",
-    description: "On-demand delivery with real-time tracking"
-  },
-  { 
-    id: "redx", 
-    name: "RedX", 
-    enabled: false, 
-    trackingUrl: "https://redx.com.bd/track/",
-    logo: "📦",
-    description: "Nationwide logistics network"
-  },
-  { 
-    id: "sundarban", 
-    name: "Sundarban Courier", 
-    enabled: false, 
-    trackingUrl: "https://sundarbancourier.com/tracking/",
-    logo: "🚛",
-    description: "Traditional courier with wide coverage"
-  },
-  { 
-    id: "ecourier", 
-    name: "eCourier", 
-    enabled: false, 
-    trackingUrl: "https://ecourier.com.bd/track/",
-    logo: "📬",
-    description: "E-commerce focused logistics"
-  },
-  { 
-    id: "paperfly", 
-    name: "Paperfly", 
-    enabled: false, 
-    trackingUrl: "https://paperfly.com.bd/tracking/",
-    logo: "✈️",
-    description: "Express delivery service"
-  },
-];
+interface ShippingCarrier {
+  id: string;
+  name: string;
+  enabled: boolean;
+  trackingUrl: string;
+  logo: string;
+  description: string;
+}
+
+const initialShippingZones: ShippingZone[] = [];
+const initialCarriers: ShippingCarrier[] = [];
 
 export default function ShippingSettings() {
   const { toast } = useToast();
-  const [zones, setZones] = useState(mockShippingZones);
-  const [carriers, setCarriers] = useState(mockCarriers);
+  const [zones, setZones] = useState<ShippingZone[]>(initialShippingZones);
+  const [carriers, setCarriers] = useState<ShippingCarrier[]>(initialCarriers);
   const [isZoneDialogOpen, setIsZoneDialogOpen] = useState(false);
-  const [editingZone, setEditingZone] = useState<typeof mockShippingZones[0] | null>(null);
+  const [editingZone, setEditingZone] = useState<ShippingZone | null>(null);
   const [globalFreeShipping, setGlobalFreeShipping] = useState(false);
-  const [globalFreeShippingThreshold, setGlobalFreeShippingThreshold] = useState("100");
+  const [globalFreeShippingThreshold, setGlobalFreeShippingThreshold] = useState("");
 
   const form = useForm<ShippingZoneFormData>({
     resolver: zodResolver(shippingZoneSchema),
@@ -206,7 +135,7 @@ export default function ShippingSettings() {
     setIsZoneDialogOpen(true);
   };
 
-  const openEditZoneDialog = (zone: typeof mockShippingZones[0]) => {
+  const openEditZoneDialog = (zone: ShippingZone) => {
     setEditingZone(zone);
     form.reset({
       name: zone.name,
@@ -397,51 +326,59 @@ export default function ShippingSettings() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {zones.map((zone) => (
-                <TableRow key={zone.id}>
-                  <TableCell className="font-medium">{zone.name}</TableCell>
-                  <TableCell>
-                    <span className="text-sm text-muted-foreground">
-                      {zone.countries.slice(0, 2).join(", ")}
-                      {zone.countries.length > 2 && ` +${zone.countries.length - 2} more`}
-                    </span>
-                  </TableCell>
-                  <TableCell>{formatBDT(zone.baseRate)}</TableCell>
-                  <TableCell>
-                    {zone.freeShippingThreshold 
-                      ? `$${zone.freeShippingThreshold}+` 
-                      : <span className="text-muted-foreground">—</span>
-                    }
-                  </TableCell>
-                  <TableCell>{zone.estimatedDays} days</TableCell>
-                  <TableCell>
-                    <Switch 
-                      checked={zone.isActive} 
-                      onCheckedChange={() => toggleZoneActive(zone.id)}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => openEditZoneDialog(zone)} className="gap-2">
-                          <Edit className="h-4 w-4" /> Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem 
-                          onClick={() => deleteZone(zone.id)} 
-                          className="gap-2 text-destructive"
-                        >
-                          <Trash2 className="h-4 w-4" /> Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+              {zones.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                    No shipping zones configured yet.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                zones.map((zone) => (
+                  <TableRow key={zone.id}>
+                    <TableCell className="font-medium">{zone.name}</TableCell>
+                    <TableCell>
+                      <span className="text-sm text-muted-foreground">
+                        {zone.countries.slice(0, 2).join(", ")}
+                        {zone.countries.length > 2 && ` +${zone.countries.length - 2} more`}
+                      </span>
+                    </TableCell>
+                    <TableCell>{formatBDT(zone.baseRate)}</TableCell>
+                    <TableCell>
+                      {zone.freeShippingThreshold 
+                        ? formatBDT(zone.freeShippingThreshold) 
+                        : <span className="text-muted-foreground">—</span>
+                      }
+                    </TableCell>
+                    <TableCell>{zone.estimatedDays} days</TableCell>
+                    <TableCell>
+                      <Switch 
+                        checked={zone.isActive} 
+                        onCheckedChange={() => toggleZoneActive(zone.id)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => openEditZoneDialog(zone)} className="gap-2">
+                            <Edit className="h-4 w-4" /> Edit
+                          </DropdownMenuItem>
+                          <DropdownMenuItem 
+                            onClick={() => deleteZone(zone.id)} 
+                            className="gap-2 text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>
@@ -460,25 +397,31 @@ export default function ShippingSettings() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {carriers.map((carrier) => (
-              <div key={carrier.id} className="flex flex-wrap items-center justify-between gap-3 p-4 border border-border rounded-lg">
-                <div className="flex items-center gap-4">
-                  <Switch 
-                    checked={carrier.enabled} 
-                    onCheckedChange={() => toggleCarrier(carrier.id)}
-                  />
-                  <div>
-                    <p className="font-medium">{carrier.name}</p>
-                    <p className="text-sm text-muted-foreground truncate max-w-md">
-                      {carrier.trackingUrl}
-                    </p>
+            {carriers.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                No shipping carriers configured yet.
+              </p>
+            ) : (
+              carriers.map((carrier) => (
+                <div key={carrier.id} className="flex flex-wrap items-center justify-between gap-3 p-4 border border-border rounded-lg">
+                  <div className="flex items-center gap-4">
+                    <Switch 
+                      checked={carrier.enabled} 
+                      onCheckedChange={() => toggleCarrier(carrier.id)}
+                    />
+                    <div>
+                      <p className="font-medium">{carrier.name}</p>
+                      <p className="text-sm text-muted-foreground truncate max-w-md">
+                        {carrier.trackingUrl}
+                      </p>
+                    </div>
                   </div>
+                  <Badge variant={carrier.enabled ? "default" : "secondary"}>
+                    {carrier.enabled ? "Active" : "Disabled"}
+                  </Badge>
                 </div>
-                <Badge variant={carrier.enabled ? "default" : "secondary"}>
-                  {carrier.enabled ? "Active" : "Disabled"}
-                </Badge>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </CardContent>
       </Card>

@@ -28,45 +28,54 @@ import { DiscountFormModal } from "@/components/admin/DiscountFormModal";
  * - GET /api/admin/analytics/sales - Sales data for chart
  */
 
-// Mock data - replace with API calls
-const stats = [
+interface DashboardStat {
+  title: string;
+  value: string;
+  change: string;
+  trend: "up" | "down";
+  icon: typeof Banknote;
+}
+
+interface RecentOrder {
+  id: string;
+  customer: string;
+  total: string;
+  status: string;
+  date: string;
+}
+
+const stats: DashboardStat[] = [
   {
     title: "Total Revenue",
-    value: "৳5,427,800",
-    change: "+20.1%",
-    trend: "up" as const,
+    value: "৳0",
+    change: "—",
+    trend: "up",
     icon: Banknote,
   },
   {
     title: "Orders",
-    value: "356",
-    change: "+12.5%",
-    trend: "up" as const,
+    value: "0",
+    change: "—",
+    trend: "up",
     icon: ShoppingCart,
   },
   {
     title: "Products",
-    value: "24",
-    change: "+3",
-    trend: "up" as const,
+    value: "0",
+    change: "—",
+    trend: "up",
     icon: Package,
   },
   {
     title: "Customers",
-    value: "1,234",
-    change: "+8.2%",
-    trend: "up" as const,
+    value: "0",
+    change: "—",
+    trend: "up",
     icon: Users,
   },
 ];
 
-const recentOrders = [
-  { id: "ZAV-2847", customer: "John Smith", total: "৳285", status: "Processing", date: "Today" },
-  { id: "ZAV-2846", customer: "Emma Wilson", total: "৳145", status: "Shipped", date: "Today" },
-  { id: "ZAV-2845", customer: "Michael Brown", total: "৳430", status: "Delivered", date: "Yesterday" },
-  { id: "ZAV-2844", customer: "Sarah Davis", total: "৳95", status: "Processing", date: "Yesterday" },
-  { id: "ZAV-2843", customer: "James Johnson", total: "৳210", status: "Delivered", date: "Dec 24" },
-];
+const recentOrders: RecentOrder[] = [];
 
 const quickActions = [
   { label: "Add Product", path: "/admin/products/new", isModal: false },
@@ -134,32 +143,38 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {recentOrders.map((order) => (
-                <div
-                  key={order.id}
-                  className="flex items-center justify-between py-2 border-b border-border last:border-0"
-                >
-                  <div>
-                    <p className="font-medium">{order.id}</p>
-                    <p className="text-sm text-muted-foreground">{order.customer}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-medium">{order.total}</p>
-                    <p className="text-sm text-muted-foreground">{order.date}</p>
-                  </div>
-                  <span
-                    className={`px-2 py-1 text-xs rounded ${
-                      order.status === "Delivered"
-                        ? "bg-green-500/10 text-green-500"
-                        : order.status === "Shipped"
-                        ? "bg-blue-500/10 text-blue-500"
-                        : "bg-yellow-500/10 text-yellow-500"
-                    }`}
+              {recentOrders.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  No recent orders yet.
+                </p>
+              ) : (
+                recentOrders.map((order) => (
+                  <div
+                    key={order.id}
+                    className="flex items-center justify-between py-2 border-b border-border last:border-0"
                   >
-                    {order.status}
-                  </span>
-                </div>
-              ))}
+                    <div>
+                      <p className="font-medium">{order.id}</p>
+                      <p className="text-sm text-muted-foreground">{order.customer}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-medium">{order.total}</p>
+                      <p className="text-sm text-muted-foreground">{order.date}</p>
+                    </div>
+                    <span
+                      className={`px-2 py-1 text-xs rounded ${
+                        order.status === "Delivered"
+                          ? "bg-green-500/10 text-green-500"
+                          : order.status === "Shipped"
+                          ? "bg-blue-500/10 text-blue-500"
+                          : "bg-yellow-500/10 text-yellow-500"
+                      }`}
+                    >
+                      {order.status}
+                    </span>
+                  </div>
+                ))
+              )}
             </div>
           </CardContent>
         </Card>
