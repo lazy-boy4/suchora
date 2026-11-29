@@ -1,29 +1,17 @@
-import { useState, useRef, useCallback } from "react";
-import { Upload, X, ZoomIn, ZoomOut, RotateCw, Check, Image as ImageIcon } from "lucide-react";
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+import { Check, Image as ImageIcon, RotateCw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
+import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
-
-/**
- * ImageUploader - Reusable image upload component with preview and crop
- * 
- * Features:
- * - Drag and drop support
- * - File browser support
- * - Image preview
- * - Basic crop/zoom controls
- * - Aspect ratio control
- * 
- * Backend Integration:
- * - POST /api/admin/upload - Upload image to storage
- */
 
 interface ImageUploaderProps {
   value?: string;
@@ -52,10 +40,25 @@ export function ImageUploader({
   const [isDragging, setIsDragging] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(value || null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [tempImage, setTempImage] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = (file: File) => {
+    if (!file.type.startsWith("image/")) return;
+    setPendingFile(file);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setTempImage(e.target?.result as string);
+      setZoom(1);
+      setRotation(0);
+      setIsEditorOpen(true);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -70,52 +73,50 @@ export function ImageUploader({
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    
     const files = e.dataTransfer.files;
-    if (files.length > 0) {
-      handleFile(files[0]);
-    }
+    if (files.length > 0) handleFile(files[0]);
   }, []);
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (files && files.length > 0) {
-      handleFile(files[0]);
-    }
+    if (files && files.length > 0) handleFile(files[0]);
   };
 
-  const handleFile = (file: File) => {
-    if (!file.type.startsWith("image/")) {
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const result = e.target?.result as string;
-      setTempImage(result);
-      setZoom(1);
-      setRotation(0);
-      setIsEditorOpen(true);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleSave = () => {
-    if (tempImage) {
-      // In production, this would upload to storage and return URL
-      // For now, we'll use the data URL
+  const handleSave = async () => {
+    if (!tempImage) return;
+    setIsUploading(true);
+    try {
+      if (pendingFile) {
+        const fd = new FormData();
+        fd.append("file", pendingFile);
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          credentials: "include",
+          body: fd,
+        });
+        if (res.ok) {
+          const body = (await res.json()) as { data?: { url?: string } };
+          if (body.data?.url) {
+            setPreviewUrl(body.data.url);
+            onChange(body.data.url);
+            setIsEditorOpen(false);
+            return;
+          }
+        }
+      }
       setPreviewUrl(tempImage);
       onChange(tempImage);
       setIsEditorOpen(false);
+    } finally {
+      setIsUploading(false);
     }
   };
 
   const handleRemove = () => {
     setPreviewUrl(null);
+    setPendingFile(null);
     onChange("");
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const ratio = aspectRatios[aspectRatio];
@@ -129,10 +130,10 @@ export function ImageUploader({
             {label}
           </label>
         )}
-        
+
         {previewUrl ? (
           <div className="relative group">
-            <div 
+            <div
               className="relative overflow-hidden rounded-lg border border-border bg-muted"
               style={{ paddingBottom: `${paddingBottom}%` }}
             >
@@ -143,17 +144,14 @@ export function ImageUploader({
               />
               <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                 <Button
+                  type="button"
                   variant="secondary"
                   size="sm"
                   onClick={() => fileInputRef.current?.click()}
                 >
                   Replace
                 </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={handleRemove}
-                >
+                <Button type="button" variant="destructive" size="sm" onClick={handleRemove}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -167,10 +165,8 @@ export function ImageUploader({
             onClick={() => fileInputRef.current?.click()}
             className={cn(
               "relative cursor-pointer rounded-lg border-2 border-dashed transition-colors",
-              isDragging
-                ? "border-primary bg-primary/5"
-                : "border-border hover:border-primary/50",
-              "flex flex-col items-center justify-center text-center"
+              isDragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50",
+              "flex flex-col items-center justify-center text-center",
             )}
             style={{ paddingBottom: `${paddingBottom}%` }}
           >
@@ -179,19 +175,13 @@ export function ImageUploader({
               <p className="text-sm font-medium text-foreground mb-1">
                 {isDragging ? "Drop image here" : "Click to upload"}
               </p>
-              <p className="text-xs text-muted-foreground">
-                or drag and drop
-              </p>
-              <p className="text-xs text-muted-foreground mt-2">
-                Recommended: {ratio.label}
-              </p>
+              <p className="text-xs text-muted-foreground">or drag and drop</p>
+              <p className="text-xs text-muted-foreground mt-2">Recommended: {ratio.label}</p>
             </div>
           </div>
         )}
 
-        {hint && (
-          <p className="text-xs text-muted-foreground">{hint}</p>
-        )}
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
 
         <input
           ref={fileInputRef}
@@ -202,7 +192,6 @@ export function ImageUploader({
         />
       </div>
 
-      {/* Image Editor Dialog */}
       <Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
@@ -210,8 +199,7 @@ export function ImageUploader({
           </DialogHeader>
 
           <div className="space-y-6">
-            {/* Preview Area */}
-            <div 
+            <div
               className="relative overflow-hidden rounded-lg border border-border bg-muted"
               style={{ paddingBottom: `${Math.min(paddingBottom, 60)}%` }}
             >
@@ -220,21 +208,17 @@ export function ImageUploader({
                   src={tempImage}
                   alt="Preview"
                   className="absolute inset-0 w-full h-full object-contain transition-transform"
-                  style={{
-                    transform: `scale(${zoom}) rotate(${rotation}deg)`,
-                  }}
+                  style={{ transform: `scale(${zoom}) rotate(${rotation}deg)` }}
                 />
               )}
             </div>
 
-            {/* Controls */}
             <div className="space-y-4">
-              {/* Zoom Control */}
               <div className="flex items-center gap-4">
                 <ZoomOut className="h-4 w-4 text-muted-foreground" />
                 <Slider
                   value={[zoom]}
-                  onValueChange={([value]) => setZoom(value)}
+                  onValueChange={([val]) => setZoom(val)}
                   min={0.5}
                   max={2}
                   step={0.1}
@@ -246,31 +230,28 @@ export function ImageUploader({
                 </span>
               </div>
 
-              {/* Rotation Control */}
               <div className="flex items-center gap-4">
                 <RotateCw className="h-4 w-4 text-muted-foreground" />
                 <Slider
                   value={[rotation]}
-                  onValueChange={([value]) => setRotation(value)}
+                  onValueChange={([val]) => setRotation(val)}
                   min={0}
                   max={360}
                   step={1}
                   className="flex-1"
                 />
-                <span className="text-sm text-muted-foreground w-12 text-right">
-                  {rotation}°
-                </span>
+                <span className="text-sm text-muted-foreground w-12 text-right">{rotation}°</span>
               </div>
             </div>
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditorOpen(false)}>
+            <Button type="button" variant="outline" onClick={() => setIsEditorOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleSave} className="gap-2">
+            <Button type="button" onClick={handleSave} disabled={isUploading} className="gap-2">
               <Check className="h-4 w-4" />
-              Apply
+              {isUploading ? "Uploading..." : "Apply"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,19 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+"use client";
 
-/**
- * Auth Context - Authentication state management
- *
- * SECURITY NOTES:
- * - Real auth MUST be validated server-side
- * - Never trust client-side role checks for sensitive operations
- * - All admin actions should be re-verified by the backend
- *
- * Backend Integration:
- * - POST /api/auth/login
- * - POST /api/auth/register
- * - POST /api/auth/logout
- * - Store JWT in httpOnly cookies (not localStorage)
- */
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export type UserRole = "owner" | "manager" | "staff" | "customer";
 
@@ -22,6 +9,7 @@ export interface User {
   email: string;
   firstName: string;
   lastName: string;
+  phone?: string | null;
   role: UserRole;
   createdAt: string;
 }
@@ -32,25 +20,44 @@ interface AuthState {
   isAuthenticated: boolean;
 }
 
-interface AuthContextType extends AuthState {
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  signup: (data: SignupData) => Promise<{ success: boolean; error?: string }>;
-  logout: () => Promise<void>;
-  hasRole: (roles: UserRole[]) => boolean;
-  isAdmin: () => boolean;
-}
-
 interface SignupData {
   firstName: string;
   lastName: string;
   email: string;
   password: string;
+  newsletter?: boolean;
+}
+
+interface AuthContextType extends AuthState {
+  login: (
+    email: string,
+    password: string,
+    remember?: boolean,
+  ) => Promise<{ success: boolean; user?: User; error?: string }>;
+  signup: (data: SignupData) => Promise<{ success: boolean; user?: User; error?: string }>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  hasRole: (roles: UserRole[]) => boolean;
+  isAdmin: () => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Session storage key (more secure than localStorage for auth)
-const AUTH_SESSION_KEY = "zavira_auth_session";
+async function parseApiJson<T>(res: Response): Promise<{
+  success?: boolean;
+  data?: T;
+  error?: { message?: string };
+}> {
+  try {
+    return (await res.json()) as {
+      success?: boolean;
+      data?: T;
+      error?: { message?: string };
+    };
+  } catch {
+    return {};
+  }
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AuthState>({
@@ -59,100 +66,130 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     isAuthenticated: false,
   });
 
-  // Check for existing session on mount
-  useEffect(() => {
-    const checkSession = () => {
-      try {
-        // Using sessionStorage for better security (clears on tab close)
-        const stored = sessionStorage.getItem(AUTH_SESSION_KEY);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          // Validate user structure
-          if (parsed && typeof parsed.id === "string" && typeof parsed.email === "string") {
-            setState({
-              user: parsed,
-              isAuthenticated: true,
-              isLoading: false,
-            });
-            return;
-          }
+  const refreshUser = useCallback(async () => {
+    try {
+      let res = await fetch("/api/auth/me", { credentials: "include" });
+      if (res.status === 401) {
+        const refreshed = await fetch("/api/auth/refresh", {
+          method: "POST",
+          credentials: "include",
+        });
+        if (refreshed.ok) {
+          res = refreshed;
         }
-      } catch {
-        sessionStorage.removeItem(AUTH_SESSION_KEY);
       }
-      setState((prev) => ({ ...prev, isLoading: false }));
-    };
 
-    checkSession();
-  }, []);
+      if (!res.ok) {
+        setState({ user: null, isAuthenticated: false, isLoading: false });
+        return;
+      }
 
-  const login = useCallback(async (_email: string, _password: string): Promise<{ success: boolean; error?: string }> => {
-    setState((prev) => ({ ...prev, isLoading: true }));
-
-    try {
-      // TODO: Connect POST /api/auth/login with credentials: "include"
-      setState((prev) => ({ ...prev, isLoading: false }));
-      return { success: false, error: "Authentication service is not connected yet." };
+      const payload = await parseApiJson<{ user?: User }>(res);
+      const user = payload.data?.user ?? null;
+      setState({
+        user,
+        isAuthenticated: Boolean(user),
+        isLoading: false,
+      });
     } catch {
-      setState((prev) => ({ ...prev, isLoading: false }));
-      return { success: false, error: "An error occurred. Please try again." };
+      setState({ user: null, isAuthenticated: false, isLoading: false });
     }
   }, []);
 
-  const signup = useCallback(async (_data: SignupData): Promise<{ success: boolean; error?: string }> => {
-    setState((prev) => ({ ...prev, isLoading: true }));
+  useEffect(() => {
+    void refreshUser();
+  }, [refreshUser]);
 
-    try {
-      // TODO: Connect POST /api/auth/register with credentials: "include"
-      setState((prev) => ({ ...prev, isLoading: false }));
-      return { success: false, error: "Registration service is not connected yet." };
-    } catch {
-      setState((prev) => ({ ...prev, isLoading: false }));
-      return { success: false, error: "An error occurred. Please try again." };
-    }
-  }, []);
+  const login = useCallback(
+    async (
+      email: string,
+      password: string,
+      remember = false,
+    ): Promise<{ success: boolean; user?: User; error?: string }> => {
+      setState((prev) => ({ ...prev, isLoading: true }));
+
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ email, password, remember }),
+        });
+
+        const payload = await parseApiJson<{ user?: User }>(res);
+        if (!res.ok || !payload.success || !payload.data?.user) {
+          setState((prev) => ({ ...prev, isLoading: false }));
+          return {
+            success: false,
+            error: payload.error?.message || "Invalid email or password.",
+          };
+        }
+
+        const user = payload.data.user;
+        setState({ user, isAuthenticated: true, isLoading: false });
+        return { success: true, user };
+      } catch {
+        setState((prev) => ({ ...prev, isLoading: false }));
+        return { success: false, error: "An error occurred. Please try again." };
+      }
+    },
+    [],
+  );
+
+  const signup = useCallback(
+    async (data: SignupData): Promise<{ success: boolean; user?: User; error?: string }> => {
+      setState((prev) => ({ ...prev, isLoading: true }));
+
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(data),
+        });
+
+        const payload = await parseApiJson<{ user?: User }>(res);
+        if (!res.ok || !payload.success || !payload.data?.user) {
+          setState((prev) => ({ ...prev, isLoading: false }));
+          return {
+            success: false,
+            error: payload.error?.message || "Could not create account.",
+          };
+        }
+
+        const user = payload.data.user;
+        setState({ user, isAuthenticated: true, isLoading: false });
+        return { success: true, user };
+      } catch {
+        setState((prev) => ({ ...prev, isLoading: false }));
+        return { success: false, error: "An error occurred. Please try again." };
+      }
+    },
+    [],
+  );
 
   const logout = useCallback(async () => {
     setState((prev) => ({ ...prev, isLoading: true }));
 
     try {
-      // TODO: Call logout API to invalidate server-side session
-      // await fetch('/api/auth/logout', {
-      //   method: 'POST',
-      //   credentials: 'include',
-      // });
-
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
-      
-      setState({
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
       });
-    } catch (error) {
-      // Still clear local state even if API fails
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
-      setState({
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-      });
+    } finally {
+      setState({ user: null, isAuthenticated: false, isLoading: false });
     }
   }, []);
 
-  /**
-   * Check if user has one of the specified roles
-   * IMPORTANT: This is for UI purposes only - always verify roles server-side
-   */
-  const hasRole = useCallback((roles: UserRole[]): boolean => {
-    if (!state.user) return false;
-    return roles.includes(state.user.role);
-  }, [state.user]);
+  /** UI display helper only — server routes enforce authorization authoritatively. */
+  const hasRole = useCallback(
+    (roles: UserRole[]): boolean => {
+      if (!state.user) return false;
+      return roles.includes(state.user.role);
+    },
+    [state.user],
+  );
 
-  /**
-   * Check if user has admin access (owner, manager, or staff)
-   * IMPORTANT: This is for UI purposes only - always verify roles server-side
-   */
   const isAdmin = useCallback((): boolean => {
     return hasRole(["owner", "manager", "staff"]);
   }, [hasRole]);
@@ -162,6 +199,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     login,
     signup,
     logout,
+    refreshUser,
     hasRole,
     isAdmin,
   };

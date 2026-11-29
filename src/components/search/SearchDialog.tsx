@@ -1,12 +1,15 @@
-import { useState, useEffect, useCallback } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Search, X, ArrowRight } from "lucide-react";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Search, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { formatBDT } from "@/lib/utils";
 
 interface SearchProduct {
-  id: string | number;
+  id: string;
   name: string;
   category: string;
   price: number;
@@ -14,63 +17,53 @@ interface SearchProduct {
   image: string;
 }
 
-const products: SearchProduct[] = [];
-
 interface SearchDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-/**
- * SearchDialog - Full-screen search modal with live filtering
- * 
- * Features:
- * - Live search filtering as user types
- * - Keyboard navigation (Escape to close)
- * - Product preview with images
- * - Quick links to collections
- * 
- * @param open - Whether the dialog is open
- * @param onOpenChange - Callback when open state changes
- */
 export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState(products);
-  const navigate = useNavigate();
+  const [results, setResults] = useState<SearchProduct[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
-  // Filter products based on search query
-  const filterProducts = useCallback((searchQuery: string) => {
-    if (!searchQuery.trim()) {
-      setResults(products);
-      return;
-    }
-    
-    const filtered = products.filter((product) =>
-      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.category.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    setResults(filtered);
-  }, []);
-
-  // Debounce search for performance
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      filterProducts(query);
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [query, filterProducts]);
-
-  // Reset search when dialog closes
   useEffect(() => {
     if (!open) {
       setQuery("");
-      setResults(products);
+      return;
     }
-  }, [open]);
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setIsLoading(true);
+      try {
+        const res = await fetch(
+          `/api/search?q=${encodeURIComponent(query)}&type=products&limit=8`,
+          { signal: controller.signal },
+        );
+        if (res.ok) {
+          const body = (await res.json()) as {
+            data?: { products?: SearchProduct[] };
+          };
+          setResults(body.data?.products ?? []);
+        }
+      } catch {
+        // Ignore aborted search requests
+      } finally {
+        setIsLoading(false);
+      }
+    }, 180);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, open]);
 
   const handleProductClick = (slug: string) => {
     onOpenChange(false);
-    navigate(`/product/${slug}`);
+    router.push(`/product/${slug}`);
   };
 
   return (
@@ -90,8 +83,10 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
             />
             {query && (
               <button
+                type="button"
                 onClick={() => setQuery("")}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Clear search"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -100,7 +95,6 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
         </DialogHeader>
 
         <div className="p-6 max-h-[60vh] overflow-y-auto">
-          {/* Quick Links */}
           {!query && (
             <div className="mb-8">
               <h3 className="text-xs font-medium tracking-widest text-muted-foreground uppercase mb-4">
@@ -108,21 +102,21 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
               </h3>
               <div className="flex flex-wrap gap-2">
                 <Link
-                  to="/shop?category=new"
+                  href="/shop?category=new"
                   onClick={() => onOpenChange(false)}
                   className="px-4 py-2 bg-card border border-border text-sm hover:bg-accent transition-colors"
                 >
                   New Arrivals
                 </Link>
                 <Link
-                  to="/collections"
+                  href="/collections"
                   onClick={() => onOpenChange(false)}
                   className="px-4 py-2 bg-card border border-border text-sm hover:bg-accent transition-colors"
                 >
                   Collections
                 </Link>
                 <Link
-                  to="/shop?category=bestsellers"
+                  href="/shop?category=bestsellers"
                   onClick={() => onOpenChange(false)}
                   className="px-4 py-2 bg-card border border-border text-sm hover:bg-accent transition-colors"
                 >
@@ -132,17 +126,18 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
             </div>
           )}
 
-          {/* Search Results */}
           <div>
             <h3 className="text-xs font-medium tracking-widest text-muted-foreground uppercase mb-4">
               {query ? `Results (${results.length})` : "Popular Fragrances"}
             </h3>
-            
-            {results.length === 0 ? (
+
+            {isLoading ? (
+              <p className="text-center py-8 text-sm text-muted-foreground">Searching...</p>
+            ) : results.length === 0 ? (
               <div className="text-center py-8">
                 <p className="text-muted-foreground mb-2">No fragrances found</p>
                 <p className="text-sm text-muted-foreground">
-                  Try searching for "Primal" or "Rose"
+                  Try searching for &ldquo;Primal&rdquo; or &ldquo;Oud&rdquo;
                 </p>
               </div>
             ) : (
@@ -150,6 +145,7 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
                 {results.map((product) => (
                   <button
                     key={product.id}
+                    type="button"
                     onClick={() => handleProductClick(product.slug)}
                     className="w-full flex items-center gap-4 p-3 hover:bg-card transition-colors group text-left"
                   >
@@ -161,15 +157,9 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-display text-sm font-medium truncate">
-                        {product.name}
-                      </h4>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {product.category}
-                      </p>
-                      <p className="text-sm font-medium mt-1">
-                        {formatBDT(product.price)}
-                      </p>
+                      <h4 className="font-display text-sm font-medium truncate">{product.name}</h4>
+                      <p className="text-xs text-muted-foreground mt-1">{product.category}</p>
+                      <p className="text-sm font-medium mt-1">{formatBDT(product.price)}</p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
                   </button>
@@ -179,11 +169,10 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
           </div>
         </div>
 
-        {/* Footer */}
         <div className="p-4 border-t border-border flex justify-between items-center text-xs text-muted-foreground">
           <span>Press ESC to close</span>
           <Link
-            to="/shop"
+            href="/shop"
             onClick={() => onOpenChange(false)}
             className="flex items-center gap-1 hover:text-foreground transition-colors"
           >

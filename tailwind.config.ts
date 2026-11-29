@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -18,10 +19,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Playfair Display", "serif"],
-        body: ["Inter", "sans-serif"],
-        "serif-display": ["Cormorant Garamond", "serif"],
-        "sans-luxury": ["Karla", "sans-serif"],
+        display: ["var(--font-display)", "Playfair Display", "serif"],
+        body: ["var(--font-body)", "Inter", "sans-serif"],
+        "serif-display": ["var(--font-serif-display)", "Cormorant Garamond", "serif"],
+        "sans-luxury": ["var(--font-sans-luxury)", "Karla", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -115,5 +116,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;

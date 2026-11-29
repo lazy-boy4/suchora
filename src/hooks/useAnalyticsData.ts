@@ -1,9 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+"use client";
 
-/**
- * Analytics data types and fetching hooks
- * Using React Query for caching, refetching, and loading states
- */
+import { useQuery } from "@tanstack/react-query";
 
 export interface RevenueData {
   month: string;
@@ -41,79 +38,80 @@ export interface KPIData {
   aovChange: number;
 }
 
-// Empty fallback fetchers until backend analytics endpoints are connected
-const fetchRevenueData = async (): Promise<RevenueData[]> => [];
+interface AnalyticsApiPayload {
+  kpi: KPIData;
+  revenueData: RevenueData[];
+  topProducts: TopProduct[];
+  demographics: DemographicData[];
+  trafficSources: DemographicData[];
+  dailyOrders: DailyOrderData[];
+}
 
-const fetchTopProducts = async (): Promise<TopProduct[]> => [];
+const emptyAnalytics: AnalyticsApiPayload = {
+  kpi: {
+    totalRevenue: 0,
+    revenueChange: 0,
+    totalOrders: 0,
+    ordersChange: 0,
+    newCustomers: 0,
+    customersChange: 0,
+    avgOrderValue: 0,
+    aovChange: 0,
+  },
+  revenueData: [],
+  topProducts: [],
+  demographics: [],
+  trafficSources: [],
+  dailyOrders: [],
+};
 
-const fetchCustomerDemographics = async (): Promise<DemographicData[]> => [];
+async function fetchAdminAnalytics(timeRange: string): Promise<AnalyticsApiPayload> {
+  try {
+    const res = await fetch(`/api/admin/analytics?range=${encodeURIComponent(timeRange)}`, {
+      credentials: "include",
+    });
+    if (!res.ok) return emptyAnalytics;
+    const body = (await res.json()) as { success?: boolean; data?: AnalyticsApiPayload };
+    return body.data ?? emptyAnalytics;
+  } catch {
+    return emptyAnalytics;
+  }
+}
 
-const fetchTrafficSources = async (): Promise<DemographicData[]> => [];
-
-const fetchDailyOrders = async (): Promise<DailyOrderData[]> => [];
-
-const fetchKPIData = async (): Promise<KPIData> => ({
-  totalRevenue: 0,
-  revenueChange: 0,
-  totalOrders: 0,
-  ordersChange: 0,
-  newCustomers: 0,
-  customersChange: 0,
-  avgOrderValue: 0,
-  aovChange: 0,
-});
-
-// React Query hooks with auto-refresh
-export const useRevenueData = (timeRange: string) => {
-  return useQuery({
-    queryKey: ["analytics", "revenue", timeRange],
-    queryFn: fetchRevenueData,
-    staleTime: 30 * 1000, // 30 seconds
-    refetchInterval: 60 * 1000, // Refetch every minute
+export const useAnalyticsOverview = (timeRange: string) =>
+  useQuery({
+    queryKey: ["analytics", "overview", timeRange],
+    queryFn: () => fetchAdminAnalytics(timeRange),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
   });
+
+export const useRevenueData = (timeRange: string) => {
+  const q = useAnalyticsOverview(timeRange);
+  return { ...q, data: q.data?.revenueData ?? [] };
 };
 
 export const useTopProducts = (timeRange: string) => {
-  return useQuery({
-    queryKey: ["analytics", "topProducts", timeRange],
-    queryFn: fetchTopProducts,
-    staleTime: 30 * 1000,
-    refetchInterval: 60 * 1000,
-  });
+  const q = useAnalyticsOverview(timeRange);
+  return { ...q, data: q.data?.topProducts ?? [] };
 };
 
 export const useCustomerDemographics = () => {
-  return useQuery({
-    queryKey: ["analytics", "demographics"],
-    queryFn: fetchCustomerDemographics,
-    staleTime: 5 * 60 * 1000, // 5 minutes - demographics change less frequently
-    refetchInterval: 5 * 60 * 1000,
-  });
+  const q = useAnalyticsOverview("12m");
+  return { ...q, data: q.data?.demographics ?? [] };
 };
 
 export const useTrafficSources = () => {
-  return useQuery({
-    queryKey: ["analytics", "trafficSources"],
-    queryFn: fetchTrafficSources,
-    staleTime: 5 * 60 * 1000,
-    refetchInterval: 5 * 60 * 1000,
-  });
+  const q = useAnalyticsOverview("12m");
+  return { ...q, data: q.data?.trafficSources ?? [] };
 };
 
 export const useDailyOrders = () => {
-  return useQuery({
-    queryKey: ["analytics", "dailyOrders"],
-    queryFn: fetchDailyOrders,
-    staleTime: 30 * 1000,
-    refetchInterval: 60 * 1000,
-  });
+  const q = useAnalyticsOverview("30d");
+  return { ...q, data: q.data?.dailyOrders ?? [] };
 };
 
 export const useKPIData = (timeRange: string) => {
-  return useQuery({
-    queryKey: ["analytics", "kpi", timeRange],
-    queryFn: fetchKPIData,
-    staleTime: 30 * 1000,
-    refetchInterval: 60 * 1000,
-  });
+  const q = useAnalyticsOverview(timeRange);
+  return { ...q, data: q.data?.kpi ?? emptyAnalytics.kpi };
 };

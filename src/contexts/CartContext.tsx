@@ -1,17 +1,22 @@
-import React, { createContext, useContext, useReducer, useEffect, useCallback } from "react";
+"use client";
 
-/**
- * Cart Context - Secure cart state management
- * 
- * Features:
- * - Persistent state via localStorage
- * - Type-safe actions with reducer pattern
- * - Maximum quantity limits for security
- * - Price validation (prices should come from backend)
- */
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+} from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useSiteConfig } from "@/contexts/SiteConfigContext";
+import { calculateOrderTotals } from "@/lib/commerce";
 
 export interface CartItem {
   id: string;
+  productId?: string;
+  variantId?: string | null;
   name: string;
   subtitle: string;
   size: string;
@@ -37,15 +42,15 @@ type CartAction =
 interface CartContextType {
   items: CartItem[];
   isLoading: boolean;
-  addItem: (item: Omit<CartItem, "quantity">) => void;
+  addItem: (item: Omit<CartItem, "quantity"> & { quantity?: number }) => void;
   updateQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
   clearCart: () => void;
   getItemCount: () => number;
   getSubtotal: () => number;
-  getShipping: () => number;
+  getShipping: (zoneId?: string | null) => number;
   getTax: () => number;
-  getTotal: () => number;
+  getTotal: (zoneId?: string | null) => number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -53,12 +58,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 const CART_STORAGE_KEY = "zavira_cart";
 const MAX_QUANTITY_PER_ITEM = 10;
 const MAX_ITEMS_IN_CART = 20;
-// All amounts in BDT: free delivery over ৳15,000, ৳150 standard courier, 15% VAT.
-const FREE_SHIPPING_THRESHOLD = 15000;
-const SHIPPING_COST = 150;
-const TAX_RATE = 0.15;
 
-// Validate cart item structure for security
 const isValidCartItem = (item: unknown): item is CartItem => {
   if (typeof item !== "object" || item === null) return false;
   const obj = item as Record<string, unknown>;
@@ -67,38 +67,42 @@ const isValidCartItem = (item: unknown): item is CartItem => {
     typeof obj.name === "string" &&
     typeof obj.price === "number" &&
     obj.price >= 0 &&
-    obj.price <= 100000 && // Maximum reasonable BDT price
+    obj.price <= 500000 &&
     typeof obj.quantity === "number" &&
     obj.quantity >= 1 &&
     obj.quantity <= MAX_QUANTITY_PER_ITEM
   );
 };
 
-// Safely load cart from localStorage
-const loadCartFromStorage = (): CartItem[] => {
+const loadGuestCart = (): CartItem[] => {
+  if (typeof window === "undefined") return [];
   try {
     const stored = localStorage.getItem(CART_STORAGE_KEY);
     if (!stored) return [];
-    
-    const parsed = JSON.parse(stored);
+    const parsed: unknown = JSON.parse(stored);
     if (!Array.isArray(parsed)) return [];
-    
-    // Validate each item
     return parsed.filter(isValidCartItem).slice(0, MAX_ITEMS_IN_CART);
   } catch {
-    // Clear corrupted data
     localStorage.removeItem(CART_STORAGE_KEY);
     return [];
   }
 };
 
-// Safely save cart to localStorage
-const saveCartToStorage = (items: CartItem[]): void => {
+const saveGuestCart = (items: CartItem[]): void => {
+  if (typeof window === "undefined") return;
   try {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   } catch {
-    // Storage might be full or disabled
-    console.warn("Failed to save cart to localStorage");
+    // Ignore storage quota errors
+  }
+};
+
+const clearGuestCart = (): void => {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(CART_STORAGE_KEY);
+  } catch {
+    // Ignore
   }
 };
 
@@ -106,104 +110,257 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
   switch (action.type) {
     case "SET_ITEMS":
       return { ...state, items: action.payload, isLoading: false };
-      
+
     case "ADD_ITEM": {
       const existingIndex = state.items.findIndex((item) => item.id === action.payload.id);
-      
       if (existingIndex >= 0) {
-        // Update quantity of existing item
         const newItems = state.items.map((item, index) =>
           index === existingIndex
-            ? { ...item, quantity: Math.min(item.quantity + 1, MAX_QUANTITY_PER_ITEM) }
-            : item
+            ? {
+                ...item,
+                quantity: Math.min(
+                  item.quantity + action.payload.quantity,
+                  MAX_QUANTITY_PER_ITEM,
+                ),
+              }
+            : item,
         );
         return { ...state, items: newItems };
       }
-      
-      // Add new item (with quantity limit check)
-      if (state.items.length >= MAX_ITEMS_IN_CART) {
-        return state;
-      }
-      
-      return { ...state, items: [...state.items, { ...action.payload, quantity: 1 }] };
+
+      if (state.items.length >= MAX_ITEMS_IN_CART) return state;
+      return {
+        ...state,
+        items: [
+          ...state.items,
+          {
+            ...action.payload,
+            quantity: Math.max(1, Math.min(action.payload.quantity, MAX_QUANTITY_PER_ITEM)),
+          },
+        ],
+      };
     }
-    
+
     case "UPDATE_QUANTITY": {
-      const { id, quantity } = action.payload;
-      const validQuantity = Math.max(1, Math.min(quantity, MAX_QUANTITY_PER_ITEM));
-      
-      const newItems = state.items.map((item) =>
-        item.id === id ? { ...item, quantity: validQuantity } : item
-      );
-      return { ...state, items: newItems };
+      const validQuantity = Math.max(1, Math.min(action.payload.quantity, MAX_QUANTITY_PER_ITEM));
+      return {
+        ...state,
+        items: state.items.map((item) =>
+          item.id === action.payload.id ? { ...item, quantity: validQuantity } : item,
+        ),
+      };
     }
-    
+
     case "REMOVE_ITEM":
-      return { ...state, items: state.items.filter((item) => item.id !== action.payload) };
-      
+      return {
+        ...state,
+        items: state.items.filter((item) => item.id !== action.payload),
+      };
+
     case "CLEAR_CART":
       return { ...state, items: [] };
-      
+
     case "SET_LOADING":
       return { ...state, isLoading: action.payload };
-      
+
     default:
       return state;
   }
 };
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { config: siteConfig } = useSiteConfig();
   const [state, dispatch] = useReducer(cartReducer, { items: [], isLoading: true });
+  const syncedAuthRef = useRef(false);
 
-  // Load cart from storage on mount
   useEffect(() => {
-    const items = loadCartFromStorage();
-    dispatch({ type: "SET_ITEMS", payload: items });
-  }, []);
+    if (authLoading) return;
 
-  // Save cart to storage when items change
-  useEffect(() => {
-    if (!state.isLoading) {
-      saveCartToStorage(state.items);
+    if (!isAuthenticated) {
+      syncedAuthRef.current = false;
+      dispatch({ type: "SET_ITEMS", payload: loadGuestCart() });
+      return;
     }
-  }, [state.items, state.isLoading]);
 
-  const addItem = useCallback((item: Omit<CartItem, "quantity">) => {
-    dispatch({ type: "ADD_ITEM", payload: { ...item, quantity: 1 } });
-  }, []);
+    if (syncedAuthRef.current) return;
+    syncedAuthRef.current = true;
 
-  const updateQuantity = useCallback((id: string, quantity: number) => {
-    dispatch({ type: "UPDATE_QUANTITY", payload: { id, quantity } });
-  }, []);
+    const syncServerCart = async () => {
+      const guestItems = loadGuestCart();
+      const uuidItems = guestItems
+        .filter((i) => i.productId)
+        .map((i) => ({
+          productId: i.productId!,
+          variantId: i.variantId ?? null,
+          quantity: i.quantity,
+        }));
 
-  const removeItem = useCallback((id: string) => {
-    dispatch({ type: "REMOVE_ITEM", payload: id });
-  }, []);
+      try {
+        let res: Response;
+        if (uuidItems.length > 0) {
+          res = await fetch("/api/cart", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ items: uuidItems }),
+          });
+          clearGuestCart();
+        } else {
+          res = await fetch("/api/cart", { credentials: "include" });
+        }
+
+        if (res.ok) {
+          const body = (await res.json()) as { data?: { items?: CartItem[] } };
+          dispatch({ type: "SET_ITEMS", payload: body.data?.items ?? [] });
+          return;
+        }
+      } catch {
+        // Fallback to empty/local items if DB unavailable
+      }
+      dispatch({ type: "SET_ITEMS", payload: guestItems });
+    };
+
+    void syncServerCart();
+  }, [authLoading, isAuthenticated]);
+
+  useEffect(() => {
+    if (!state.isLoading && !isAuthenticated) {
+      saveGuestCart(state.items);
+    }
+  }, [state.items, state.isLoading, isAuthenticated]);
+
+  const addItem = useCallback(
+    (item: Omit<CartItem, "quantity"> & { quantity?: number }) => {
+      const quantity = Math.max(1, Math.min(item.quantity ?? 1, MAX_QUANTITY_PER_ITEM));
+      dispatch({ type: "ADD_ITEM", payload: { ...item, quantity } });
+
+      if (isAuthenticated && item.productId) {
+        void fetch("/api/cart/items", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            productId: item.productId,
+            variantId: item.variantId ?? null,
+            quantity,
+          }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((body: { data?: { items?: CartItem[] } } | null) => {
+            if (body?.data?.items) {
+              dispatch({ type: "SET_ITEMS", payload: body.data.items });
+            }
+          })
+          .catch(() => undefined);
+      }
+    },
+    [isAuthenticated],
+  );
+
+  const updateQuantity = useCallback(
+    (id: string, quantity: number) => {
+      const validQty = Math.max(1, Math.min(quantity, MAX_QUANTITY_PER_ITEM));
+      const target = state.items.find((i) => i.id === id);
+      dispatch({ type: "UPDATE_QUANTITY", payload: { id, quantity: validQty } });
+
+      if (isAuthenticated && target?.productId) {
+        void fetch("/api/cart/items", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            productId: target.productId,
+            variantId: target.variantId ?? null,
+            quantity: validQty,
+          }),
+        }).catch(() => undefined);
+      }
+    },
+    [isAuthenticated, state.items],
+  );
+
+  const removeItem = useCallback(
+    (id: string) => {
+      const target = state.items.find((i) => i.id === id);
+      dispatch({ type: "REMOVE_ITEM", payload: id });
+
+      if (isAuthenticated && target?.productId) {
+        void fetch("/api/cart/items", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            productId: target.productId,
+            variantId: target.variantId ?? null,
+          }),
+        }).catch(() => undefined);
+      }
+    },
+    [isAuthenticated, state.items],
+  );
 
   const clearCart = useCallback(() => {
     dispatch({ type: "CLEAR_CART" });
-  }, []);
+    clearGuestCart();
+    if (isAuthenticated) {
+      void fetch("/api/cart", { method: "DELETE", credentials: "include" }).catch(() => undefined);
+    }
+  }, [isAuthenticated]);
 
-  const getItemCount = useCallback(() => {
-    return state.items.reduce((sum, item) => sum + item.quantity, 0);
-  }, [state.items]);
+  const totals = useMemo(
+    () =>
+      calculateOrderTotals({
+        items: state.items.map((item) => ({
+          unitPrice: item.price,
+          quantity: item.quantity,
+          productId: item.productId,
+        })),
+        siteConfig,
+      }),
+    [state.items, siteConfig],
+  );
 
-  const getSubtotal = useCallback(() => {
-    return state.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  }, [state.items]);
+  const getItemCount = useCallback(
+    () => state.items.reduce((sum, item) => sum + item.quantity, 0),
+    [state.items],
+  );
 
-  const getShipping = useCallback(() => {
-    const subtotal = getSubtotal();
-    return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
-  }, [getSubtotal]);
+  const getSubtotal = useCallback(() => totals.subtotal, [totals.subtotal]);
 
-  const getTax = useCallback(() => {
-    return getSubtotal() * TAX_RATE;
-  }, [getSubtotal]);
+  const getShipping = useCallback(
+    (zoneId?: string | null) => {
+      if (!zoneId) return totals.shippingCost;
+      return calculateOrderTotals({
+        items: state.items.map((item) => ({
+          unitPrice: item.price,
+          quantity: item.quantity,
+          productId: item.productId,
+        })),
+        siteConfig,
+        shippingZoneId: zoneId,
+      }).shippingCost;
+    },
+    [state.items, siteConfig, totals.shippingCost],
+  );
 
-  const getTotal = useCallback(() => {
-    return getSubtotal() + getShipping() + getTax();
-  }, [getSubtotal, getShipping, getTax]);
+  const getTax = useCallback(() => totals.taxAmount, [totals.taxAmount]);
+
+  const getTotal = useCallback(
+    (zoneId?: string | null) => {
+      if (!zoneId) return totals.total;
+      return calculateOrderTotals({
+        items: state.items.map((item) => ({
+          unitPrice: item.price,
+          quantity: item.quantity,
+          productId: item.productId,
+        })),
+        siteConfig,
+        shippingZoneId: zoneId,
+      }).total;
+    },
+    [state.items, siteConfig, totals.total],
+  );
 
   const value: CartContextType = {
     items: state.items,

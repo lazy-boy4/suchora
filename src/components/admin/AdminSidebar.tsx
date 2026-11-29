@@ -1,53 +1,41 @@
-import { NavLink, useLocation } from "react-router-dom";
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Users,
-  FileText,
-  Settings,
-  FolderOpen,
-  UserCog,
   BarChart3,
-  Tag,
-  Truck,
-  HelpCircle,
-  LogOut,
   ChevronLeft,
   ChevronRight,
+  FileText,
+  FolderOpen,
+  HelpCircle,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  Settings,
+  ShoppingCart,
+  Tag,
+  Truck,
+  UserCog,
+  Users,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import zaviraLogo from "@/assets/zavira-logo.png";
-
-/**
- * AdminSidebar - Main navigation for admin dashboard
- * 
- * Features:
- * - Collapsible sidebar with icon-only mode
- * - Active route highlighting
- * - Role-based menu visibility (handled by parent)
- * 
- * Backend Integration:
- * - User role determines visible menu items
- * - Permissions fetched from /api/admin/me endpoint
- */
+import { cn } from "@/lib/utils";
 
 interface NavItem {
   label: string;
   path: string;
   icon: React.ElementType;
-  /** Roles that can see this item: 'owner' | 'manager' | 'staff' */
   roles: string[];
 }
 
 const navItems: NavItem[] = [
   { label: "Dashboard", path: "/admin", icon: LayoutDashboard, roles: ["owner", "manager", "staff"] },
-  { label: "Products", path: "/admin/products", icon: Package, roles: ["owner", "manager"] },
+  { label: "Products", path: "/admin/products", icon: Package, roles: ["owner", "manager", "staff"] },
   { label: "Collections", path: "/admin/collections", icon: FolderOpen, roles: ["owner", "manager"] },
   { label: "Orders", path: "/admin/orders", icon: ShoppingCart, roles: ["owner", "manager", "staff"] },
-  { label: "Customers", path: "/admin/customers", icon: Users, roles: ["owner", "manager"] },
+  { label: "Customers", path: "/admin/customers", icon: Users, roles: ["owner", "manager", "staff"] },
   { label: "Discounts", path: "/admin/discounts", icon: Tag, roles: ["owner", "manager"] },
   { label: "Analytics", path: "/admin/analytics", icon: BarChart3, roles: ["owner", "manager"] },
   { label: "Landing Page", path: "/admin/landing-page", icon: FileText, roles: ["owner", "manager"] },
@@ -61,77 +49,80 @@ const navItems: NavItem[] = [
 ];
 
 interface AdminSidebarProps {
-  /** Current user's role for filtering menu items */
   userRole?: "owner" | "manager" | "staff";
+  mobileOpen?: boolean;
+  onNavigate?: () => void;
 }
 
-export default function AdminSidebar({ userRole = "owner" }: AdminSidebarProps) {
+export default function AdminSidebar({
+  userRole = "staff",
+  mobileOpen = false,
+  onNavigate,
+}: AdminSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
-  const location = useLocation();
+  const pathname = usePathname();
 
-  // Filter nav items based on user role
   const visibleItems = navItems.filter((item) => item.roles.includes(userRole));
 
   const isActive = (path: string) => {
-    if (path === "/admin") {
-      return location.pathname === "/admin";
-    }
-    return location.pathname.startsWith(path);
+    if (path === "/admin") return pathname === "/admin";
+    return pathname.startsWith(path);
   };
 
   return (
     <aside
       className={cn(
         "fixed left-0 top-0 z-40 h-screen bg-midnight-surface border-r border-bronze/20 transition-all duration-300 flex flex-col",
-        collapsed ? "w-16" : "w-64"
+        collapsed ? "w-16" : "w-64",
+        mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
       )}
     >
-      {/* Logo */}
       <div className="flex h-16 items-center justify-between px-4 border-b border-bronze/20">
         {!collapsed && (
-          <NavLink to="/admin" className="flex items-center gap-2">
-            <img src={zaviraLogo} alt="Zavira" className="h-8 w-auto" />
+          <Link href="/admin" onClick={onNavigate} className="flex items-center gap-2">
+            <img src="/images/zavira-logo.png" alt="Zavira" className="h-8 w-auto" />
             <span className="font-serif-display italic text-lg text-bronze">Atelier</span>
-          </NavLink>
+          </Link>
         )}
         <Button
           variant="ghost"
           size="icon"
           onClick={() => setCollapsed(!collapsed)}
-          className="ml-auto text-bronze hover:text-bronze hover:bg-bronze/10"
+          className="ml-auto text-bronze hover:text-bronze hover:bg-bronze/10 hidden lg:flex"
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </Button>
       </div>
 
-      {/* Navigation - Scrollable area */}
       <nav className="flex flex-col gap-1 p-2 mt-2 flex-1 overflow-y-auto">
         {visibleItems.map((item) => (
-          <NavLink
+          <Link
             key={item.path}
-            to={item.path}
+            href={item.path}
+            onClick={onNavigate}
             className={cn(
               "relative flex items-center gap-3 px-3 py-2 text-sm font-sans-luxury transition-colors",
               isActive(item.path)
                 ? "text-bronze before:absolute before:left-0 before:top-2 before:bottom-2 before:w-px before:bg-bronze"
-                : "text-ivory/60 hover:text-bronze"
+                : "text-ivory/60 hover:text-bronze",
             )}
           >
             <item.icon className="h-4 w-4 flex-shrink-0" />
             {!collapsed && <span>{item.label}</span>}
-          </NavLink>
+          </Link>
         ))}
       </nav>
 
-      {/* Footer - Fix for overlap on smaller screens */}
       <div className="mt-auto p-2 border-t border-bronze/20">
-        <NavLink
-          to="/"
+        <Link
+          href="/"
+          onClick={onNavigate}
           className="flex items-center gap-3 px-3 py-2 text-sm font-sans-luxury text-ivory/60 hover:text-bronze transition-colors"
         >
           <LogOut className="h-4 w-4 flex-shrink-0" />
           {!collapsed && <span>Back to Store</span>}
-        </NavLink>
+        </Link>
       </div>
     </aside>
   );

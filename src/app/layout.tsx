@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+import { Cormorant_Garamond, Inter, Karla, Playfair_Display } from "next/font/google";
+import "./globals.css";
+import { Providers } from "./providers";
+import { getServerSiteConfig } from "@/lib/siteConfigServer";
+
+export const dynamic = "force-dynamic";
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-serif-display",
+  display: "swap",
+});
+
+const karla = Karla({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  variable: "--font-sans-luxury",
+  display: "swap",
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getServerSiteConfig();
+  return {
+    title: {
+      default: config.seo.defaultTitle || "Zavira - Luxury Fragrances | Essence of the Noir",
+      template: config.seo.titleTemplate || "%s | Zavira",
+    },
+    description:
+      config.seo.defaultDescription ||
+      "Zavira - Essence of the Noir. Luxury fragrances crafted for those who dare to stand apart.",
+    keywords: ["Zavira", "luxury perfume", "eau de parfum", "fragrance", "noir collection"],
+    authors: [{ name: config.brand.name || "Zavira Parfums" }],
+    openGraph: {
+      title: config.seo.defaultTitle || "Zavira - Luxury Fragrances | Essence of the Noir",
+      description:
+        config.seo.defaultDescription ||
+        "Discover Zavira's signature collection of luxury fragrances.",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      site: "@ZaviraParfums",
+    },
+  };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const siteConfig = await getServerSiteConfig();
+
+  return (
+    <html
+      lang="en"
+      className={`dark ${inter.variable} ${playfair.variable} ${cormorant.variable} ${karla.variable}`}
+      suppressHydrationWarning
+    >
+      <body>
+        <Providers initialSiteConfig={siteConfig}>{children}</Providers>
+      </body>
+    </html>
+  );
+}

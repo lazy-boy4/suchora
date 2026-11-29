@@ -1,45 +1,77 @@
+"use client";
+
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useReveal } from "@/hooks/useReveal";
+import type { SiteConfig } from "@/lib/siteConfig";
 
-/**
- * Newsletter — dark surface panel with hairline bronze frame and
- * underline-only email input matching the gallery aesthetic.
- */
-export const Newsletter = () => {
+interface NewsletterProps {
+  config?: SiteConfig["homepage"]["newsletter"];
+}
+
+export const Newsletter = ({ config }: NewsletterProps) => {
   const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const { ref, cls } = useReveal(0.2);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  if (config && !config.enabled) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
-    toast({
-      title: "Welcome to Zavira",
-      description:
-        "You are now part of the inner circle. Watch your inbox for the next dispatch.",
-    });
-    setEmail("");
+    if (!email || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as {
+          error?: { message?: string };
+        };
+        toast({
+          title: "Subscription failed",
+          description: body.error?.message || "Please check your email and try again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      toast({
+        title: "Welcome to Zavira",
+        description:
+          "You are now part of the inner circle. Watch your inbox for the next dispatch.",
+      });
+      setEmail("");
+    } catch {
+      toast({
+        title: "Network error",
+        description: "Could not subscribe right now. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <section className="relative bg-midnight text-ivory py-32 md:py-40 px-6 md:px-12 overflow-hidden">
-      <div
-        ref={ref}
-        className={`relative max-w-3xl mx-auto ${cls}`}
-      >
-        {/* Hairline frame */}
+      <div ref={ref} className={`relative max-w-3xl mx-auto ${cls}`}>
         <div className="relative border border-bronze-deep/50 bg-midnight-surface/50 px-8 py-16 md:px-16 md:py-20">
           <div className="text-center">
             <span className="font-sans-luxury text-[10px] uppercase tracking-[0.4em] text-bronze mb-6 block">
-              Correspondence
+              {config?.tagline || "Correspondence"}
             </span>
             <h2 className="font-serif-display text-4xl md:text-5xl font-light leading-tight text-ivory mb-6">
-              Join the Inner Circle
+              {config?.heading || "Join the Inner Circle"}
             </h2>
             <p className="font-sans-luxury text-base font-light text-ivory/60 max-w-md mx-auto mb-12">
-              Private dispatches on new compositions, atelier notes, and
-              invitations to intimate scent salons.
+              {config?.description ||
+                "Private dispatches on new compositions, atelier notes, and invitations to intimate scent salons."}
             </p>
 
             <form
@@ -56,10 +88,11 @@ export const Newsletter = () => {
               />
               <button
                 type="submit"
-                className="group relative sm:ml-4 overflow-hidden border border-bronze px-8 py-3 transition-colors duration-500"
+                disabled={isSubmitting}
+                className="group relative sm:ml-4 overflow-hidden border border-bronze px-8 py-3 transition-colors duration-500 disabled:opacity-60"
               >
                 <span className="relative z-10 font-sans-luxury uppercase tracking-[0.3em] text-[11px] text-ivory group-hover:text-midnight transition-colors duration-500">
-                  Subscribe
+                  {config?.buttonText || "Subscribe"}
                 </span>
                 <span
                   aria-hidden
@@ -69,7 +102,7 @@ export const Newsletter = () => {
             </form>
 
             <p className="text-[10px] uppercase tracking-[0.3em] text-bronze-deep mt-10">
-              Unsubscribe at any time · No perfume left behind
+              {config?.disclaimer || "Unsubscribe at any time · No perfume left behind"}
             </p>
           </div>
         </div>

@@ -87,7 +87,7 @@ export const shippingSchema = z.object({
 });
 
 export const paymentSchema = z.object({
-  paymentMethod: z.enum(["card", "mobile", "cod"]),
+  paymentMethod: z.enum(["card", "mobile", "cod", "bkash", "nagad", "rocket", "upay", "uddoktaPay"]),
   cardNumber: z
     .string()
     .regex(/^[\d\s]{13,19}$/, "Please enter a valid card number")
@@ -154,3 +154,81 @@ export const sanitizeInput = (input: string): string => {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#x27;");
 };
+
+export const adminProductSchema = z.object({
+  name: z.string().trim().min(1, "Product name is required").max(255),
+  slug: z
+    .string()
+    .trim()
+    .min(1, "Slug is required")
+    .max(255)
+    .regex(/^[a-z0-9-]+$/, "Slug must be lowercase with hyphens"),
+  subtitle: z.string().trim().max(255).optional().nullable(),
+  description: z.string().optional().nullable(),
+  shortDescription: z.string().max(500).optional().nullable(),
+  price: z.coerce.number().min(0).optional(),
+  compareAtPrice: z.coerce.number().min(0).optional().nullable(),
+  costPerItem: z.coerce.number().min(0).optional().nullable(),
+  sku: z.string().max(100).optional().nullable(),
+  barcode: z.string().max(100).optional().nullable(),
+  trackQuantity: z.boolean().default(true),
+  quantity: z.coerce.number().int().min(0).default(0),
+  lowStockThreshold: z.coerce.number().int().min(0).default(5),
+  category: z.string().max(100).optional().nullable(),
+  fragranceFamily: z.string().max(100).optional().nullable(),
+  collectionSlug: z.string().max(255).optional().nullable(),
+  topNotes: z.array(z.string()).optional(),
+  heartNotes: z.array(z.string()).optional(),
+  baseNotes: z.array(z.string()).optional(),
+  notes: z.array(z.string()).optional(),
+  concentration: z.string().max(100).optional().nullable(),
+  volumeMl: z.coerce.number().int().min(1).optional().nullable(),
+  seoTitle: z.string().max(60).optional().nullable(),
+  seoDescription: z.string().max(160).optional().nullable(),
+  status: z.enum(["draft", "active", "archived"]).default("draft"),
+  featured: z.boolean().default(false),
+  images: z.array(z.string().min(1)).optional(),
+  variants: z
+    .array(
+      z.object({
+        size: z.string().trim().min(1).max(100),
+        price: z.coerce.number().min(0),
+        sku: z.string().max(100).optional().nullable(),
+        stock: z.coerce.number().int().min(0).default(0),
+        volumeMl: z.coerce.number().int().min(1).optional().nullable(),
+      }),
+    )
+    .optional(),
+});
+
+export const collectionBodySchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(100),
+  slug: z
+    .string()
+    .trim()
+    .min(1, "Slug is required")
+    .max(100)
+    .regex(/^[a-z0-9-]+$/, "Slug must be lowercase with hyphens"),
+  description: z.string().max(500).optional().nullable(),
+  imageUrl: z.string().optional().nullable(),
+  status: z.enum(["active", "draft"]).default("draft"),
+  isFeatured: z.boolean().default(false),
+  seoTitle: z.string().max(60).optional().nullable(),
+  seoDescription: z.string().max(160).optional().nullable(),
+});
+
+export const addressBodySchema = z.object({
+  label: z.string().trim().max(50).optional(),
+  firstName: z.string().trim().max(100).optional(),
+  lastName: z.string().trim().max(100).optional(),
+  company: z.string().trim().max(255).optional(),
+  addressLine1: z.string().trim().min(3).max(255),
+  addressLine2: z.string().trim().max(255).optional(),
+  city: z.string().trim().min(2).max(100),
+  state: z.string().trim().max(100).optional(),
+  postalCode: z.string().trim().min(2).max(20),
+  country: z.string().trim().min(2).max(100).default("Bangladesh"),
+  phone: z.string().trim().max(20).optional(),
+  isDefaultShipping: z.boolean().optional(),
+  isDefaultBilling: z.boolean().optional(),
+});

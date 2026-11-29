@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,14 +32,6 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-
-/**
- * DiscountFormModal - Modal for creating/editing discounts
- * 
- * Backend Integration:
- * - POST /api/admin/discounts - Create discount
- * - PUT /api/admin/discounts/:id - Update discount
- */
 
 const discountSchema = z.object({
   code: z
@@ -88,18 +82,40 @@ export function DiscountFormModal({
   const handleSubmit = async (data: DiscountFormData) => {
     setIsSubmitting(true);
     try {
-      // TODO: API call to create discount
-      console.log("Creating discount:", data);
-      
+      const res = await fetch("/api/admin/discounts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          code: data.code,
+          type: data.type,
+          value: data.type === "shipping" ? 0 : data.value,
+          usageLimit: data.usageLimit || null,
+          minOrderAmount: data.minOrderAmount || null,
+          expiresAt: data.expiresAt || null,
+          isActive: data.isActive,
+        }),
+      });
+
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+        toast({
+          title: "Error",
+          description: body.error?.message || "Failed to create discount.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       toast({
         title: "Discount created",
         description: `Discount code ${data.code} has been created successfully.`,
       });
-      
+
       form.reset();
       onOpenChange(false);
       onSuccess?.();
-    } catch (error) {
+    } catch {
       toast({
         title: "Error",
         description: "Failed to create discount. Please try again.",
@@ -124,14 +140,11 @@ export function DiscountFormModal({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Create Discount</DialogTitle>
-          <DialogDescription>
-            Create a new discount code for your customers.
-          </DialogDescription>
+          <DialogDescription>Create a new discount code for your customers.</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-            {/* Discount Code */}
             <FormField
               control={form.control}
               name="code"
@@ -142,15 +155,11 @@ export function DiscountFormModal({
                     <div className="flex gap-2">
                       <Input
                         {...field}
-                        placeholder="SUMMER20"
+                        placeholder="EID20"
                         className="uppercase font-mono"
                         onChange={(e) => field.onChange(e.target.value.toUpperCase())}
                       />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={generateRandomCode}
-                      >
+                      <Button type="button" variant="outline" onClick={generateRandomCode}>
                         Generate
                       </Button>
                     </div>
@@ -160,7 +169,6 @@ export function DiscountFormModal({
               )}
             />
 
-            {/* Discount Type */}
             <FormField
               control={form.control}
               name="type"
@@ -175,7 +183,7 @@ export function DiscountFormModal({
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="percentage">Percentage (%)</SelectItem>
-                      <SelectItem value="fixed">Fixed Amount ($)</SelectItem>
+                      <SelectItem value="fixed">Fixed Amount (৳)</SelectItem>
                       <SelectItem value="shipping">Free Shipping</SelectItem>
                     </SelectContent>
                   </Select>
@@ -184,7 +192,6 @@ export function DiscountFormModal({
               )}
             />
 
-            {/* Value (hidden for shipping type) */}
             {discountType !== "shipping" && (
               <FormField
                 control={form.control}
@@ -192,18 +199,18 @@ export function DiscountFormModal({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      {discountType === "percentage" ? "Percentage Off" : "Amount Off"}
+                      {discountType === "percentage" ? "Percentage Off" : "Amount Off (BDT)"}
                     </FormLabel>
                     <FormControl>
                       <div className="relative">
                         <Input
                           type="number"
                           {...field}
-                          placeholder={discountType === "percentage" ? "20" : "10"}
+                          placeholder={discountType === "percentage" ? "20" : "500"}
                           className="pr-8"
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                          {discountType === "percentage" ? "%" : "$"}
+                          {discountType === "percentage" ? "%" : "৳"}
                         </span>
                       </div>
                     </FormControl>
@@ -213,7 +220,6 @@ export function DiscountFormModal({
               />
             )}
 
-            {/* Minimum Order Amount */}
             <FormField
               control={form.control}
               name="minOrderAmount"
@@ -223,7 +229,7 @@ export function DiscountFormModal({
                   <FormControl>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                        $
+                        ৳
                       </span>
                       <Input
                         type="number"
@@ -234,15 +240,12 @@ export function DiscountFormModal({
                       />
                     </div>
                   </FormControl>
-                  <FormDescription>
-                    Leave empty for no minimum
-                  </FormDescription>
+                  <FormDescription>Leave empty for no minimum</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Usage Limit */}
             <FormField
               control={form.control}
               name="usageLimit"
@@ -257,15 +260,12 @@ export function DiscountFormModal({
                       placeholder="Unlimited"
                     />
                   </FormControl>
-                  <FormDescription>
-                    Maximum number of times this code can be used
-                  </FormDescription>
+                  <FormDescription>Maximum number of times this code can be used</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Expiry Date */}
             <FormField
               control={form.control}
               name="expiresAt"
@@ -273,18 +273,13 @@ export function DiscountFormModal({
                 <FormItem>
                   <FormLabel>Expiry Date (Optional)</FormLabel>
                   <FormControl>
-                    <Input
-                      type="date"
-                      {...field}
-                      value={field.value ?? ""}
-                    />
+                    <Input type="date" {...field} value={field.value ?? ""} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            {/* Active Toggle */}
             <FormField
               control={form.control}
               name="isActive"
@@ -292,26 +287,17 @@ export function DiscountFormModal({
                 <FormItem className="flex items-center justify-between rounded-lg border border-border p-3">
                   <div className="space-y-0.5">
                     <FormLabel>Active</FormLabel>
-                    <FormDescription>
-                      Enable this discount immediately
-                    </FormDescription>
+                    <FormDescription>Enable this discount immediately</FormDescription>
                   </div>
                   <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
                 </FormItem>
               )}
             />
 
             <DialogFooter className="pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-              >
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
               <Button type="submit" disabled={isSubmitting}>
