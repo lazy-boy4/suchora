@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Search,
   MoreHorizontal,
@@ -12,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { AdminErrorBanner } from "@/components/admin/AdminErrorBanner";
 import {
   Table,
   TableBody,
@@ -66,31 +68,48 @@ const paymentColors: Record<string, string> = {
   refunded: "bg-muted text-muted-foreground",
 };
 
-export default function AdminOrdersPage() {
+function AdminOrdersContent() {
   const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const urlSearch = searchParams.get("search") ?? "";
   const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(urlSearch);
   const [statusFilter, setStatusFilter] = useState("all");
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"date" | "total">("date");
   const [sortAsc, setSortAsc] = useState(false);
 
+  useEffect(() => {
+    setSearchQuery(urlSearch);
+  }, [urlSearch]);
+
   const loadOrders = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
-      const res = await fetch("/api/admin/orders?perPage=100");
-      const payload = await res.json().catch(() => null);
-      if (res.ok && payload?.data?.orders) {
-        setOrders(payload.data.orders);
+      const res = await fetch("/api/admin/orders?perPage=100", {
+        credentials: "include",
+      });
+      const payload = (await res.json().catch(() => null)) as {
+        data?: { orders?: AdminOrder[] };
+        error?: { message?: string };
+      } | null;
+      if (!res.ok || !payload?.data?.orders) {
+        setError(payload?.error?.message || "Could not load orders.");
+        return;
       }
+      setOrders(payload.data.orders);
+    } catch {
+      setError("Network error while loading orders.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadOrders();
+    void loadOrders();
   }, [loadOrders]);
 
   const filteredOrders = orders
@@ -99,7 +118,8 @@ export default function AdminOrdersPage() {
         order.orderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
         order.customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         order.customer.email.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesStatus = statusFilter === "all" || order.status === statusFilter;
+      const matchesStatus =
+        statusFilter === "all" || order.status === statusFilter;
       return matchesSearch && matchesStatus;
     })
     .sort((a, b) => {
@@ -189,6 +209,10 @@ export default function AdminOrdersPage() {
         </Button>
       </div>
 
+      {error && (
+        <AdminErrorBanner message={error} onRetry={() => void loadOrders()} />
+      )}
+
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
@@ -222,13 +246,25 @@ export default function AdminOrdersPage() {
           {selectedOrders.length > 0 && (
             <div className="flex flex-wrap items-center gap-3 mt-4 p-3 bg-muted rounded">
               <span className="text-sm">{selectedOrders.length} selected</span>
-              <Button variant="outline" size="sm" onClick={() => handleBulkStatus("processing")}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleBulkStatus("processing")}
+              >
                 Mark Processing
               </Button>
-              <Button variant="outline" size="sm" onClick={() => handleBulkStatus("shipped")}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleBulkStatus("shipped")}
+              >
                 Mark Shipped
               </Button>
-              <Button variant="outline" size="sm" onClick={() => handleBulkStatus("delivered")}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleBulkStatus("delivered")}
+              >
                 Mark Delivered
               </Button>
             </div>
@@ -239,11 +275,12 @@ export default function AdminOrdersPage() {
       {/* Orders table */}
       <Card>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Orders">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-12">
                   <Checkbox
+                    aria-label="Select all orders"
                     checked={
                       filteredOrders.length > 0 &&
                       selectedOrders.length === filteredOrders.length
@@ -261,7 +298,9 @@ export default function AdminOrdersPage() {
                     className="gap-1 -ml-3"
                     onClick={() => {
                       setSortBy("total");
-                      setSortAsc((prev) => (sortBy === "total" ? !prev : false));
+                      setSortAsc((prev) =>
+                        sortBy === "total" ? !prev : false
+                      );
                     }}
                   >
                     Total <ArrowUpDown className="h-3 w-3" />
@@ -288,13 +327,28 @@ export default function AdminOrdersPage() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={9}
+                    className="py-10 text-center text-muted-foreground"
+                  >
                     Loading orders...
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={9}
+                    className="py-10 text-center text-muted-foreground"
+                  >
+                    Unable to display orders until the request succeeds.
                   </TableCell>
                 </TableRow>
               ) : filteredOrders.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={9}
+                    className="py-10 text-center text-muted-foreground"
+                  >
                     No orders found.
                   </TableCell>
                 </TableRow>
@@ -303,6 +357,7 @@ export default function AdminOrdersPage() {
                   <TableRow key={order.id}>
                     <TableCell>
                       <Checkbox
+                        aria-label={`Select order ${order.orderNumber}`}
                         checked={selectedOrders.includes(order.id)}
                         onCheckedChange={() => toggleSelect(order.id)}
                       />
@@ -318,7 +373,9 @@ export default function AdminOrdersPage() {
                     <TableCell>
                       <div>
                         <p className="font-medium">{order.customer.name}</p>
-                        <p className="text-sm text-muted-foreground">{order.customer.email}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {order.customer.email}
+                        </p>
                       </div>
                     </TableCell>
                     <TableCell>{order.items}</TableCell>
@@ -339,11 +396,17 @@ export default function AdminOrdersPage() {
                         {order.payment}
                       </Badge>
                     </TableCell>
-                    <TableCell>{new Date(order.date).toLocaleDateString()}</TableCell>
+                    <TableCell>
+                      {new Date(order.date).toLocaleDateString()}
+                    </TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Actions for order ${order.orderNumber}`}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -367,5 +430,19 @@ export default function AdminOrdersPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function AdminOrdersPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-12 text-center text-muted-foreground">
+          Loading...
+        </div>
+      }
+    >
+      <AdminOrdersContent />
+    </Suspense>
   );
 }

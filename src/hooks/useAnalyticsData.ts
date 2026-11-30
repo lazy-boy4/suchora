@@ -65,17 +65,26 @@ const emptyAnalytics: AnalyticsApiPayload = {
   dailyOrders: [],
 };
 
-async function fetchAdminAnalytics(timeRange: string): Promise<AnalyticsApiPayload> {
-  try {
-    const res = await fetch(`/api/admin/analytics?range=${encodeURIComponent(timeRange)}`, {
+async function fetchAdminAnalytics(
+  timeRange: string
+): Promise<AnalyticsApiPayload> {
+  const res = await fetch(
+    `/api/admin/analytics?range=${encodeURIComponent(timeRange)}`,
+    {
       credentials: "include",
-    });
-    if (!res.ok) return emptyAnalytics;
-    const body = (await res.json()) as { success?: boolean; data?: AnalyticsApiPayload };
-    return body.data ?? emptyAnalytics;
-  } catch {
-    return emptyAnalytics;
+    }
+  );
+  const body = (await res.json().catch(() => null)) as {
+    success?: boolean;
+    data?: AnalyticsApiPayload;
+    error?: { message?: string };
+  } | null;
+
+  if (!res.ok || !body?.data) {
+    throw new Error(body?.error?.message || "Could not load analytics data.");
   }
+
+  return body.data;
 }
 
 export const useAnalyticsOverview = (timeRange: string) =>
@@ -84,6 +93,7 @@ export const useAnalyticsOverview = (timeRange: string) =>
     queryFn: () => fetchAdminAnalytics(timeRange),
     staleTime: 30_000,
     refetchInterval: 60_000,
+    retry: 1,
   });
 
 export const useRevenueData = (timeRange: string) => {

@@ -17,7 +17,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -73,9 +79,8 @@ export default function AdminShippingPage() {
   const { refreshConfig } = useSiteConfig();
   const [zones, setZones] = useState<ShippingZone[]>([]);
   const [carriers, setCarriers] = useState<string[]>([]);
-  const [globalFreeShippingThreshold, setGlobalFreeShippingThreshold] = useState<number | null>(
-    null
-  );
+  const [globalFreeShippingThreshold, setGlobalFreeShippingThreshold] =
+    useState<number | null>(null);
   const [globalFreeShipping, setGlobalFreeShipping] = useState(false);
   const [defaultPackaging, setDefaultPackaging] = useState("box");
   const [processingTime, setProcessingTime] = useState("1-2");
@@ -102,7 +107,8 @@ export default function AdminShippingPage() {
       .then((res) => res.json())
       .then((payload) => {
         if (!active || !payload?.data?.shipping) return;
-        const shipping = payload.data.shipping as SiteConfig["commerce"]["shipping"];
+        const shipping = payload.data
+          .shipping as SiteConfig["commerce"]["shipping"];
         setZones(shipping.zones ?? []);
         setCarriers(shipping.carriers ?? []);
         setGlobalFreeShippingThreshold(shipping.freeShippingThreshold ?? null);
@@ -144,7 +150,8 @@ export default function AdminShippingPage() {
       if (!res.ok) {
         toast({
           title: "Failed to save shipping settings",
-          description: payload?.error?.message || "Owner access required or invalid data.",
+          description:
+            payload?.error?.message || "Owner access required or invalid data.",
           variant: "destructive",
         });
         return;
@@ -175,7 +182,9 @@ export default function AdminShippingPage() {
       regions: zone.regions.join(", "),
       deliveryFee: zone.deliveryFee !== null ? String(zone.deliveryFee) : "",
       freeShippingThreshold:
-        zone.freeShippingThreshold !== null ? String(zone.freeShippingThreshold) : "",
+        zone.freeShippingThreshold !== null
+          ? String(zone.freeShippingThreshold)
+          : "",
       estimatedDays: zone.estimatedDays,
     });
     setIsZoneDialogOpen(true);
@@ -257,7 +266,11 @@ export default function AdminShippingPage() {
             Configure Bangladesh delivery zones, rates (৳), and carriers
           </p>
         </div>
-        <Button onClick={() => persistShipping()} disabled={saving} className="gap-2">
+        <Button
+          onClick={() => persistShipping()}
+          disabled={saving}
+          className="gap-2"
+        >
           <Save className="h-4 w-4" />
           {saving ? "Saving..." : "Save Settings"}
         </Button>
@@ -299,7 +312,9 @@ export default function AdminShippingPage() {
                 type="number"
                 value={globalFreeShippingThreshold ?? ""}
                 onChange={(e) =>
-                  setGlobalFreeShippingThreshold(parseNullableNumber(e.target.value))
+                  setGlobalFreeShippingThreshold(
+                    parseNullableNumber(e.target.value)
+                  )
                 }
                 className="mt-2 max-w-[200px]"
                 placeholder="Unset"
@@ -317,7 +332,10 @@ export default function AdminShippingPage() {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Default Packaging</Label>
-              <Select value={defaultPackaging} onValueChange={setDefaultPackaging}>
+              <Select
+                value={defaultPackaging}
+                onValueChange={setDefaultPackaging}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Select packaging" />
                 </SelectTrigger>
@@ -364,7 +382,7 @@ export default function AdminShippingPage() {
           </Button>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Shipping zones">
             <TableHeader>
               <TableRow>
                 <TableHead>Zone Name</TableHead>
@@ -379,7 +397,10 @@ export default function AdminShippingPage() {
             <TableBody>
               {zones.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={7}
+                    className="py-10 text-center text-muted-foreground"
+                  >
                     No shipping zones configured yet.
                   </TableCell>
                 </TableRow>
@@ -390,7 +411,8 @@ export default function AdminShippingPage() {
                     <TableCell>
                       <span className="text-sm text-muted-foreground">
                         {zone.regions.slice(0, 2).join(", ")}
-                        {zone.regions.length > 2 && ` +${zone.regions.length - 2} more`}
+                        {zone.regions.length > 2 &&
+                          ` +${zone.regions.length - 2} more`}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -404,10 +426,10 @@ export default function AdminShippingPage() {
                       {zone.freeShippingThreshold !== null ? (
                         formatBDT(zone.freeShippingThreshold)
                       ) : (
-                        <span className="text-muted-foreground">—</span>
+                        <span className="text-muted-foreground">-</span>
                       )}
                     </TableCell>
-                    <TableCell>{zone.estimatedDays || "—"}</TableCell>
+                    <TableCell>{zone.estimatedDays || "-"}</TableCell>
                     <TableCell>
                       <Switch
                         checked={zone.enabled}
@@ -417,7 +439,11 @@ export default function AdminShippingPage() {
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Actions for ${zone.name}`}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -452,19 +478,29 @@ export default function AdminShippingPage() {
             <Truck className="h-5 w-5" />
             Delivery Partners
           </CardTitle>
-          <CardDescription>Carriers available in checkout &amp; dispatch</CardDescription>
+          <CardDescription>
+            Carriers available in checkout &amp; dispatch
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap gap-2">
             {carriers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No carriers configured yet.</p>
+              <p className="text-sm text-muted-foreground">
+                No carriers configured yet.
+              </p>
             ) : (
               carriers.map((carrier) => (
-                <Badge key={carrier} variant="secondary" className="gap-2 py-1 px-3">
+                <Badge
+                  key={carrier}
+                  variant="secondary"
+                  className="gap-2 py-1 px-3"
+                >
                   {carrier}
                   <button
                     type="button"
-                    onClick={() => setCarriers(carriers.filter((c) => c !== carrier))}
+                    onClick={() =>
+                      setCarriers(carriers.filter((c) => c !== carrier))
+                    }
                     className="text-muted-foreground hover:text-destructive"
                     aria-label={`Remove ${carrier}`}
                   >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Banknote,
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { AdminErrorBanner } from "@/components/admin/AdminErrorBanner";
 import { DiscountFormModal } from "@/components/admin/DiscountFormModal";
 import { formatBDT } from "@/lib/utils";
 
@@ -41,6 +42,7 @@ const quickActions = [
 export default function AdminDashboardPage() {
   const [isDiscountModalOpen, setIsDiscountModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<DashboardStatsPayload>({
     stats: {
       totalRevenue: 0,
@@ -51,23 +53,34 @@ export default function AdminDashboardPage() {
     recentOrders: [],
   });
 
-  useEffect(() => {
-    let active = true;
-    fetch("/api/admin/dashboard/stats")
-      .then((res) => res.json())
-      .then((payload) => {
-        if (active && payload?.data) {
-          setData(payload.data);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoading(false);
+  const loadStats = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/dashboard/stats", {
+        credentials: "include",
       });
-    return () => {
-      active = false;
-    };
+      const payload = (await res.json().catch(() => null)) as {
+        data?: DashboardStatsPayload;
+        error?: { message?: string };
+      } | null;
+      if (!res.ok || !payload?.data) {
+        setError(
+          payload?.error?.message || "Could not load store overview metrics."
+        );
+        return;
+      }
+      setData(payload.data);
+    } catch {
+      setError("Network error while loading store overview metrics.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadStats();
+  }, [loadStats]);
 
   const statCards = [
     {
@@ -94,10 +107,9 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page header */}
       <div>
         <p className="font-sans-luxury text-[0.65rem] uppercase tracking-[0.35em] text-bronze mb-2">
-          Volume — Commerce
+          Volume · Commerce
         </p>
         <h1 className="font-serif-display text-3xl md:text-4xl">Overview</h1>
         <p className="text-muted-foreground mt-4 font-sans-luxury">
@@ -105,7 +117,10 @@ export default function AdminDashboardPage() {
         </p>
       </div>
 
-      {/* Stats grid */}
+      {error && (
+        <AdminErrorBanner message={error} onRetry={() => void loadStats()} />
+      )}
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat) => (
           <Card key={stat.title}>
@@ -117,9 +132,11 @@ export default function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-semibold">
-                {loading ? "—" : stat.value}
+                {loading ? "..." : error ? "Unavailable" : stat.value}
               </div>
-              <p className="text-xs text-muted-foreground mt-1">Live store total</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Live store total
+              </p>
             </CardContent>
           </Card>
         ))}
@@ -129,7 +146,9 @@ export default function AdminDashboardPage() {
         {/* Recent orders */}
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="font-display tracking-wider">Recent Orders</CardTitle>
+            <CardTitle className="font-display tracking-wider">
+              Recent Orders
+            </CardTitle>
             <Link href="/admin/orders">
               <Button variant="ghost" size="sm" className="gap-1">
                 View All <ArrowUpRight className="h-4 w-4" />
@@ -155,7 +174,9 @@ export default function AdminDashboardPage() {
                   >
                     <div>
                       <p className="font-medium">{order.orderNumber}</p>
-                      <p className="text-sm text-muted-foreground">{order.customer}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {order.customer}
+                      </p>
                     </div>
                     <div className="text-right">
                       <p className="font-medium">{formatBDT(order.total)}</p>
@@ -176,7 +197,9 @@ export default function AdminDashboardPage() {
         {/* Quick actions */}
         <Card>
           <CardHeader>
-            <CardTitle className="font-display tracking-wider">Quick Actions</CardTitle>
+            <CardTitle className="font-display tracking-wider">
+              Quick Actions
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {quickActions.map((action) =>

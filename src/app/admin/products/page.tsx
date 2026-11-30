@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Plus,
   Search,
@@ -15,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { AdminErrorBanner } from "@/components/admin/AdminErrorBanner";
 import {
   Table,
   TableBody,
@@ -72,31 +74,48 @@ const statusLabels: Record<string, string> = {
   archived: "Archived",
 };
 
-export default function AdminProductsPage() {
+function AdminProductsContent() {
   const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const urlSearch = searchParams.get("search") ?? "";
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(urlSearch);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"name" | "price" | "stock">("name");
   const [sortAsc, setSortAsc] = useState(true);
 
+  useEffect(() => {
+    setSearchQuery(urlSearch);
+  }, [urlSearch]);
+
   const loadProducts = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
-      const res = await fetch("/api/admin/products?perPage=100");
-      const payload = await res.json().catch(() => null);
-      if (res.ok && payload?.data?.products) {
-        setProducts(payload.data.products);
+      const res = await fetch("/api/admin/products?perPage=100", {
+        credentials: "include",
+      });
+      const payload = (await res.json().catch(() => null)) as {
+        data?: { products?: AdminProduct[] };
+        error?: { message?: string };
+      } | null;
+      if (!res.ok || !payload?.data?.products) {
+        setError(payload?.error?.message || "Could not load product catalog.");
+        return;
       }
+      setProducts(payload.data.products);
+    } catch {
+      setError("Network error while loading product catalog.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadProducts();
+    void loadProducts();
   }, [loadProducts]);
 
   const toggleSelectAll = () => {
@@ -126,7 +145,10 @@ export default function AdminProductsPage() {
       });
       return;
     }
-    toast({ title: "Product duplicated", description: `${product.name} copied as draft.` });
+    toast({
+      title: "Product duplicated",
+      description: `${product.name} copied as draft.`,
+    });
     loadProducts();
   };
 
@@ -136,7 +158,8 @@ export default function AdminProductsPage() {
     if (!res.ok) {
       toast({
         title: "Failed to delete product",
-        description: payload?.error?.message || "Permission denied or error occurred.",
+        description:
+          payload?.error?.message || "Permission denied or error occurred.",
         variant: "destructive",
       });
       return;
@@ -147,7 +170,11 @@ export default function AdminProductsPage() {
   };
 
   const handleBulkDelete = async () => {
-    await Promise.all(selectedProducts.map((id) => fetch(`/api/admin/products/${id}`, { method: "DELETE" })));
+    await Promise.all(
+      selectedProducts.map((id) =>
+        fetch(`/api/admin/products/${id}`, { method: "DELETE" })
+      )
+    );
     setSelectedProducts([]);
     toast({ title: "Selected products deleted" });
     loadProducts();
@@ -200,7 +227,9 @@ export default function AdminProductsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-display tracking-wider">Products</h1>
-          <p className="text-muted-foreground mt-1">Manage your perfume collection</p>
+          <p className="text-muted-foreground mt-1">
+            Manage your perfume collection
+          </p>
         </div>
         <Link href="/admin/products/new">
           <Button className="gap-2">
@@ -209,6 +238,10 @@ export default function AdminProductsPage() {
           </Button>
         </Link>
       </div>
+
+      {error && (
+        <AdminErrorBanner message={error} onRetry={() => void loadProducts()} />
+      )}
 
       {/* Filters */}
       <Card>
@@ -238,11 +271,17 @@ export default function AdminProductsPage() {
 
           {selectedProducts.length > 0 && (
             <div className="flex items-center gap-4 mt-4 p-3 bg-muted rounded">
-              <span className="text-sm">{selectedProducts.length} selected</span>
+              <span className="text-sm">
+                {selectedProducts.length} selected
+              </span>
               <Button variant="outline" size="sm" onClick={handleBulkActivate}>
                 Set Active
               </Button>
-              <Button variant="destructive" size="sm" onClick={handleBulkDelete}>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleBulkDelete}
+              >
                 Delete
               </Button>
             </div>
@@ -253,11 +292,12 @@ export default function AdminProductsPage() {
       {/* Products table */}
       <Card>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Products">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-12">
                   <Checkbox
+                    aria-label="Select all products"
                     checked={
                       filteredProducts.length > 0 &&
                       selectedProducts.length === filteredProducts.length
@@ -294,13 +334,28 @@ export default function AdminProductsPage() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={7}
+                    className="py-10 text-center text-muted-foreground"
+                  >
                     Loading products...
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={7}
+                    className="py-10 text-center text-muted-foreground"
+                  >
+                    Unable to display products until the request succeeds.
                   </TableCell>
                 </TableRow>
               ) : filteredProducts.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={7}
+                    className="py-10 text-center text-muted-foreground"
+                  >
                     No products found.
                   </TableCell>
                 </TableRow>
@@ -309,6 +364,7 @@ export default function AdminProductsPage() {
                   <TableRow key={product.id}>
                     <TableCell>
                       <Checkbox
+                        aria-label={`Select ${product.name}`}
                         checked={selectedProducts.includes(product.id)}
                         onCheckedChange={() => toggleSelect(product.id)}
                       />
@@ -319,12 +375,16 @@ export default function AdminProductsPage() {
                           <img
                             src={product.image}
                             alt={product.name}
+                            width={48}
+                            height={48}
                             className="h-full w-full object-cover"
                           />
                         </div>
                         <div>
                           <p className="font-medium">{product.name}</p>
-                          <p className="text-sm text-muted-foreground">{product.sku}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {product.sku}
+                          </p>
                         </div>
                       </div>
                     </TableCell>
@@ -334,7 +394,10 @@ export default function AdminProductsPage() {
                     <TableCell>
                       <Badge
                         variant="secondary"
-                        className={statusColors[product.status] || "bg-muted text-muted-foreground"}
+                        className={
+                          statusColors[product.status] ||
+                          "bg-muted text-muted-foreground"
+                        }
                       >
                         {statusLabels[product.status] || product.status}
                       </Badge>
@@ -342,7 +405,11 @@ export default function AdminProductsPage() {
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Actions for ${product.name}`}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -388,5 +455,19 @@ export default function AdminProductsPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function AdminProductsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-12 text-center text-muted-foreground">
+          Loading...
+        </div>
+      }
+    >
+      <AdminProductsContent />
+    </Suspense>
   );
 }

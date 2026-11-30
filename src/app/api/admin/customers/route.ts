@@ -6,7 +6,11 @@ import { requireRole } from "@/lib/auth";
 
 export async function GET(request: NextRequest) {
   try {
-    const { errorResponse } = await requireRole(request, ["owner", "manager", "staff"]);
+    const { errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+      "staff",
+    ]);
     if (errorResponse) return errorResponse;
 
     const db = requireDb();
@@ -21,8 +25,8 @@ export async function GET(request: NextRequest) {
         or(
           ilike(users.email, pattern),
           ilike(users.firstName, pattern),
-          ilike(users.lastName, pattern),
-        )!,
+          ilike(users.lastName, pattern)
+        )!
       );
     }
 
@@ -73,17 +77,19 @@ export async function GET(request: NextRequest) {
       {
         customers: rows.map((row) => ({
           id: row.id,
-          name: [row.firstName, row.lastName].filter(Boolean).join(" ") || row.email,
+          name:
+            [row.firstName, row.lastName].filter(Boolean).join(" ") ||
+            row.email,
           email: row.email,
           phone: row.phone,
           orders: row.totalOrders ?? 0,
           spent: Number(row.totalSpent ?? 0),
           tags: row.tags ?? [],
-          lastOrder: lastOrderMap.get(row.id) ?? "—",
+          lastOrder: lastOrderMap.get(row.id) ?? "-",
           createdAt: row.createdAt.toISOString(),
         })),
       },
-      buildMeta(page, perPage, total),
+      buildMeta(page, perPage, total)
     );
   } catch (error) {
     return handleApiError(error);

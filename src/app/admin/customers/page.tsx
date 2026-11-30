@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search, MoreHorizontal, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { AdminErrorBanner } from "@/components/admin/AdminErrorBanner";
 import {
   Table,
   TableBody,
@@ -33,27 +35,44 @@ interface AdminCustomer {
   createdAt: string;
 }
 
-export default function AdminCustomersPage() {
-  const [searchQuery, setSearchQuery] = useState("");
+function AdminCustomersContent() {
+  const searchParams = useSearchParams();
+  const urlSearch = searchParams.get("search") ?? "";
+  const [searchQuery, setSearchQuery] = useState(urlSearch);
   const [customers, setCustomers] = useState<AdminCustomer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/admin/customers?perPage=100")
-      .then((res) => res.json())
-      .then((payload) => {
-        if (active && payload?.data?.customers) {
-          setCustomers(payload.data.customers);
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+    setSearchQuery(urlSearch);
+  }, [urlSearch]);
+
+  const loadCustomers = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/customers?perPage=100", {
+        credentials: "include",
       });
-    return () => {
-      active = false;
-    };
+      const payload = (await res.json().catch(() => null)) as {
+        data?: { customers?: AdminCustomer[] };
+        error?: { message?: string };
+      } | null;
+      if (!res.ok || !payload?.data?.customers) {
+        setError(payload?.error?.message || "Could not load customer records.");
+        return;
+      }
+      setCustomers(payload.data.customers);
+    } catch {
+      setError("Network error while loading customers.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadCustomers();
+  }, [loadCustomers]);
 
   const filteredCustomers = customers.filter(
     (customer) =>
@@ -65,14 +84,27 @@ export default function AdminCustomersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-display tracking-wider">Customers</h1>
-        <p className="text-muted-foreground mt-1">View and manage your customers</p>
+        <p className="text-muted-foreground mt-1">
+          View and manage your customers
+        </p>
       </div>
+
+      {error && (
+        <AdminErrorBanner
+          message={error}
+          onRetry={() => void loadCustomers()}
+        />
+      )}
 
       <Card>
         <CardContent className="pt-6">
           <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+              aria-hidden="true"
+            />
             <Input
+              aria-label="Filter customers by name or email"
               placeholder="Search customers..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -84,7 +116,7 @@ export default function AdminCustomersPage() {
 
       <Card>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Customers">
             <TableHeader>
               <TableRow>
                 <TableHead>Customer</TableHead>
@@ -99,13 +131,28 @@ export default function AdminCustomersPage() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={7}
+                    className="py-10 text-center text-muted-foreground"
+                  >
                     Loading customers...
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={7}
+                    className="py-10 text-center text-muted-foreground"
+                  >
+                    Unable to display customers until the request succeeds.
                   </TableCell>
                 </TableRow>
               ) : filteredCustomers.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={7}
+                    className="py-10 text-center text-muted-foreground"
+                  >
                     No customers found.
                   </TableCell>
                 </TableRow>
@@ -126,25 +173,30 @@ export default function AdminCustomersPage() {
                         </Avatar>
                         <div>
                           <p className="font-medium">{customer.name}</p>
-                          <p className="text-sm text-muted-foreground">{customer.email}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {customer.email}
+                          </p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell>
                       {customer.phone ? (
                         <span className="flex items-center gap-1 text-sm">
-                          <Phone className="h-3 w-3 text-muted-foreground" />
+                          <Phone
+                            className="h-3 w-3 text-muted-foreground"
+                            aria-hidden="true"
+                          />
                           {customer.phone}
                         </span>
                       ) : (
-                        <span className="text-muted-foreground text-sm">—</span>
+                        <span className="text-muted-foreground text-sm">-</span>
                       )}
                     </TableCell>
                     <TableCell>{customer.orders}</TableCell>
                     <TableCell>{formatBDT(customer.spent)}</TableCell>
                     <TableCell>
-                      {customer.lastOrder === "—"
-                        ? "—"
+                      {customer.lastOrder === "-" || customer.lastOrder === "—"
+                        ? "-"
                         : new Date(customer.lastOrder).toLocaleDateString()}
                     </TableCell>
                     <TableCell>
@@ -153,7 +205,11 @@ export default function AdminCustomersPage() {
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Actions for ${customer.name}`}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -177,5 +233,19 @@ export default function AdminCustomersPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function AdminCustomersPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-12 text-center text-muted-foreground">
+          Loading...
+        </div>
+      }
+    >
+      <AdminCustomersContent />
+    </Suspense>
   );
 }

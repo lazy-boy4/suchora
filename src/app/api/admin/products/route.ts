@@ -21,7 +21,11 @@ import { adminProductSchema } from "@/lib/validations";
 
 export async function GET(request: NextRequest) {
   try {
-    const { errorResponse } = await requireRole(request, ["owner", "manager", "staff"]);
+    const { errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+      "staff",
+    ]);
     if (errorResponse) return errorResponse;
 
     const db = requireDb();
@@ -34,7 +38,9 @@ export async function GET(request: NextRequest) {
     const conditions = [];
     if (search) {
       const pattern = `%${search}%`;
-      conditions.push(or(ilike(products.name, pattern), ilike(products.sku, pattern))!);
+      conditions.push(
+        or(ilike(products.name, pattern), ilike(products.sku, pattern))!
+      );
     }
     if (category && category !== "all") {
       conditions.push(eq(products.category, category));
@@ -60,7 +66,10 @@ export async function GET(request: NextRequest) {
 
     const ids = rows.map((r) => r.id);
     const imagesMap = new Map<string, string>();
-    const variantsMap = new Map<string, Array<typeof productVariants.$inferSelect>>();
+    const variantsMap = new Map<
+      string,
+      Array<typeof productVariants.$inferSelect>
+    >();
 
     if (ids.length > 0) {
       const [imgs, vars] = await Promise.all([
@@ -69,10 +78,14 @@ export async function GET(request: NextRequest) {
           .from(productImages)
           .where(inArray(productImages.productId, ids))
           .orderBy(desc(productImages.isPrimary), productImages.position),
-        db.select().from(productVariants).where(inArray(productVariants.productId, ids)),
+        db
+          .select()
+          .from(productVariants)
+          .where(inArray(productVariants.productId, ids)),
       ]);
       for (const img of imgs) {
-        if (!imagesMap.has(img.productId)) imagesMap.set(img.productId, img.url);
+        if (!imagesMap.has(img.productId))
+          imagesMap.set(img.productId, img.url);
       }
       for (const v of vars) {
         const arr = variantsMap.get(v.productId) ?? [];
@@ -87,7 +100,9 @@ export async function GET(request: NextRequest) {
         vars.length > 0
           ? vars.reduce((sum, v) => sum + v.quantity, 0)
           : row.quantity;
-      const effectivePrice = vars[0] ? Number(vars[0].price) : Number(row.price);
+      const effectivePrice = vars[0]
+        ? Number(vars[0].price)
+        : Number(row.price);
       const effectiveStatus =
         row.status === "active" && totalStock === 0
           ? "out_of_stock"
@@ -99,7 +114,7 @@ export async function GET(request: NextRequest) {
         id: row.id,
         slug: row.slug,
         name: row.name,
-        sku: vars[0]?.sku ?? row.sku ?? "—",
+        sku: vars[0]?.sku ?? row.sku ?? "-",
         price: effectivePrice,
         stock: totalStock,
         category: row.category ?? "Unisex",
@@ -121,7 +136,11 @@ export async function POST(request: NextRequest) {
   if (originError) return originError;
 
   try {
-    const { user, errorResponse } = await requireRole(request, ["owner", "manager", "staff"]);
+    const { user, errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+      "staff",
+    ]);
     if (errorResponse) return errorResponse;
 
     const db = requireDb();
@@ -149,7 +168,8 @@ export async function POST(request: NextRequest) {
           shortDescription: parsed.shortDescription ?? null,
           price: basePrice.toFixed(2),
           compareAtPrice:
-            parsed.compareAtPrice !== null && parsed.compareAtPrice !== undefined
+            parsed.compareAtPrice !== null &&
+            parsed.compareAtPrice !== undefined
               ? parsed.compareAtPrice.toFixed(2)
               : null,
           costPerItem:
@@ -185,7 +205,7 @@ export async function POST(request: NextRequest) {
             price: v.price.toFixed(2),
             quantity: v.stock,
             volumeMl: v.volumeMl ?? null,
-          })),
+          }))
         );
       }
 
@@ -196,7 +216,7 @@ export async function POST(request: NextRequest) {
             url,
             position: index,
             isPrimary: index === 0,
-          })),
+          }))
         );
       }
 
