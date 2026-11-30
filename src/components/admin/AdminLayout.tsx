@@ -11,13 +11,18 @@ interface AdminLayoutProps {
   initialRole?: UserRole;
 }
 
-export default function AdminLayout({ children, initialRole }: AdminLayoutProps) {
+export default function AdminLayout({
+  children,
+  initialRole,
+}: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useAuth();
 
   const resolvedRole = user?.role ?? initialRole;
   const userRole: "owner" | "manager" | "staff" =
-    resolvedRole === "owner" || resolvedRole === "manager" || resolvedRole === "staff"
+    resolvedRole === "owner" ||
+    resolvedRole === "manager" ||
+    resolvedRole === "staff"
       ? resolvedRole
       : "staff";
 
@@ -36,7 +41,7 @@ export default function AdminLayout({ children, initialRole }: AdminLayoutProps)
         />
       )}
 
-      <div className={cn("lg:pl-64 min-h-screen flex flex-col transition-all duration-300")}>
+      <div className={cn("lg:pl-64 min-h-screen flex flex-col")}>
         <AdminHeader onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
 
         <main className="flex-1 min-w-0 p-4 lg:p-6">{children}</main>

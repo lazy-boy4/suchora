@@ -3,7 +3,7 @@ import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
-  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  content: ["./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
     container: {
@@ -21,7 +21,11 @@ export default {
       fontFamily: {
         display: ["var(--font-display)", "Playfair Display", "serif"],
         body: ["var(--font-body)", "Inter", "sans-serif"],
-        "serif-display": ["var(--font-serif-display)", "Cormorant Garamond", "serif"],
+        "serif-display": [
+          "var(--font-serif-display)",
+          "Cormorant Garamond",
+          "serif",
+        ],
         "sans-luxury": ["var(--font-sans-luxury)", "Karla", "sans-serif"],
       },
       colors: {

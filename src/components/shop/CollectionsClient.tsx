@@ -11,7 +11,11 @@ import {
 } from "@/components/ui/select";
 import type { PublicCollectionItem } from "@/lib/catalogServer";
 
-export function CollectionsClient({ collections }: { collections: PublicCollectionItem[] }) {
+export function CollectionsClient({
+  collections,
+}: {
+  collections: PublicCollectionItem[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -37,7 +41,7 @@ export function CollectionsClient({ collections }: { collections: PublicCollecti
               Arrange
             </p>
             <Select value={sort} onValueChange={onSort}>
-              <SelectTrigger className="w-[180px] bg-transparent border-0 border-b border-bronze/40 rounded-none px-0 font-sans-luxury text-xs uppercase tracking-[0.2em] focus:ring-0 focus:border-bronze">
+              <SelectTrigger className="w-[180px] min-h-11 bg-transparent border-0 border-b border-input rounded-none px-0 font-sans-luxury text-xs uppercase tracking-[0.2em] focus:border-bronze focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

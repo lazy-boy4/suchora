@@ -51,15 +51,15 @@ export const Hero = ({ config }: HeroProps) => {
         </div>
 
         <div className="lg:col-span-6 flex flex-col items-start lg:pl-20 order-1 lg:order-2">
-          <span className="animate-reveal font-sans-luxury tracking-[0.4em] text-xs uppercase mb-6 text-bronze-deep block">
+          <span className="font-sans-luxury tracking-[0.4em] text-xs uppercase mb-6 text-bronze block">
             {tagline}
           </span>
 
-          <h1 className="animate-reveal font-serif-display text-6xl md:text-7xl lg:text-8xl font-light leading-[0.92] mb-8 text-ivory">
+          <h1 className="font-serif-display text-6xl md:text-7xl lg:text-8xl font-light leading-[0.92] mb-8 text-ivory">
             {heading}
           </h1>
 
-          <p className="animate-reveal font-sans-luxury text-base md:text-lg font-light leading-relaxed text-ivory/60 max-w-md mb-12">
+          <p className="font-sans-luxury text-base md:text-lg font-light leading-relaxed text-ivory/60 max-w-md mb-12">
             {description}
           </p>
 
@@ -76,17 +76,20 @@ export const Hero = ({ config }: HeroProps) => {
                 className="absolute inset-0 bg-bronze origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"
               />
             </Link>
-            <Link href={secondaryLink} className="group inline-flex items-center gap-4 px-2 py-4">
+            <Link
+              href={secondaryLink}
+              className="group inline-flex items-center gap-4 px-2 py-4"
+            >
               <span className="font-sans-luxury uppercase tracking-[0.3em] text-[11px] text-ivory/70 group-hover:text-bronze transition-colors">
                 {secondaryText}
               </span>
-              <span className="h-px w-10 bg-bronze-deep group-hover:w-16 group-hover:bg-bronze transition-all duration-500" />
+              <span className="h-px w-10 origin-left bg-bronze-deep group-hover:scale-x-150 group-hover:bg-bronze transition-[transform,background-color] duration-500" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-12 w-full max-w-sm opacity-70">
+          <div className="grid grid-cols-2 gap-12 w-full max-w-sm">
             <div>
-              <span className="block font-sans-luxury text-[9px] uppercase tracking-widest text-bronze-deep mb-2">
+              <span className="block font-sans-luxury text-[9px] uppercase tracking-widest text-muted-foreground mb-2">
                 Notes
               </span>
               <p className="font-serif-display text-sm italic text-ivory/80">
@@ -94,7 +97,7 @@ export const Hero = ({ config }: HeroProps) => {
               </p>
             </div>
             <div>
-              <span className="block font-sans-luxury text-[9px] uppercase tracking-widest text-bronze-deep mb-2">
+              <span className="block font-sans-luxury text-[9px] uppercase tracking-widest text-muted-foreground mb-2">
                 Character
               </span>
               <p className="font-serif-display text-sm italic text-ivory/80">

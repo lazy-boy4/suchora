@@ -21,18 +21,21 @@ export const Header = () => {
 
   const navLinks = config.header.navigation.filter((l) => l.visible);
   const cartCount = getItemCount();
-  const logoSrc = config.brand.logoDarkUrl || config.brand.logoUrl || "/images/zavira-logo.png";
+  const logoSrc =
+    config.brand.logoDarkUrl ||
+    config.brand.logoUrl ||
+    "/images/zavira-logo.png";
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
           isScrolled
             ? "bg-background/95 backdrop-blur-md border-b border-bronze/20"
             : "bg-transparent"
@@ -41,7 +44,10 @@ export const Header = () => {
         {config.announcement.enabled && config.announcement.text && (
           <div className="border-b border-bronze/20 bg-midnight-surface/90 py-1.5 text-center text-[11px] font-sans-luxury tracking-[0.2em] text-ivory/80 uppercase px-4">
             {config.announcement.href ? (
-              <Link href={config.announcement.href} className="hover:text-bronze transition-colors">
+              <Link
+                href={config.announcement.href}
+                className="hover:text-bronze transition-colors"
+              >
                 {config.announcement.text}
               </Link>
             ) : (
@@ -59,10 +65,17 @@ export const Header = () => {
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle menu"
             >
-              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {isMobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
             </Button>
 
-            <Link href="/" className="flex items-center justify-center flex-1 lg:flex-none">
+            <Link
+              href="/"
+              className="flex items-center justify-center flex-1 lg:flex-none"
+            >
               <img
                 src={logoSrc}
                 alt={config.brand.logoAlt || "Zavira"}
@@ -96,7 +109,10 @@ export const Header = () => {
               >
                 <Search className="h-5 w-5" />
               </Button>
-              <Link href={isAuthenticated ? "/profile" : "/auth"} aria-label="Account">
+              <Link
+                href={isAuthenticated ? "/profile" : "/auth"}
+                aria-label="Account"
+              >
                 <Button variant="ghost" size="icon">
                   <User className="h-5 w-5" />
                 </Button>

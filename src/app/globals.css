@@ -21,7 +21,7 @@
     --secondary-foreground: 240 6% 10%;
 
     --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
+    --muted-foreground: 240 4% 40%;
 
     --accent: 240 5% 96%;
     --accent-foreground: 240 6% 10%;
@@ -84,8 +84,8 @@
     --destructive: 0 63% 41%;
     --destructive-foreground: 40 30% 96%;
 
-    --border: 33 22% 18%;
-    --input: 33 22% 18%;
+    --border: 33 22% 38%;
+    --input: 33 22% 38%;
     --ring: 33 44% 51%;
 
     /* Zavira Custom Tokens - Dark */
@@ -111,13 +111,13 @@
     --sidebar-ring: 217 91% 60%;
   }
 
-  /* Zavira Landing — Midnight & Bronze artistic tokens */
+  /* Zavira Landing: Midnight & Bronze artistic tokens */
   :root,
   .dark {
-    --midnight: 240 25% 4%;          /* #08080d */
-    --midnight-surface: 240 22% 9%;  /* #12121c */
-    --bronze: 33 44% 51%;            /* #b8864a */
-    --bronze-deep: 22 42% 24%;       /* #5a3a24 */
+    --midnight: 240 25% 4%; /* #08080d */
+    --midnight-surface: 240 22% 9%; /* #12121c */
+    --bronze: 33 44% 51%; /* #b8864a */
+    --bronze-deep: 22 42% 24%; /* #5a3a24 */
     --ivory: 40 30% 96%;
   }
 }
@@ -128,19 +128,50 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  a[href],
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
   }
 
   body {
     @apply bg-background text-foreground font-body antialiased;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     @apply font-display;
   }
 
   /* On the artistic dark surface, headings adopt Cormorant Garamond for editorial feel */
-  .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
+  .dark h1,
+  .dark h2,
+  .dark h3,
+  .dark h4,
+  .dark h5,
+  .dark h6 {
     @apply font-serif-display;
     font-weight: 400;
     letter-spacing: -0.01em;
@@ -166,31 +197,54 @@
     text-wrap: balance;
   }
 
-  .animate-reveal {
-    opacity: 0;
-    animation: revealUp 0.2s ease-out forwards;
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-reveal {
+      opacity: 0;
+      animation: revealUp 0.2s ease-out forwards;
+    }
+    .reveal-hidden {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .reveal-shown {
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+    .animate-slide-up {
+      animation: slideUp 0.8s ease-out forwards;
+    }
+    .animate-scale-in {
+      animation: scaleIn 0.5s ease-out forwards;
+    }
   }
-  .reveal-hidden { opacity: 0; transform: translateY(6px); }
-  .reveal-shown {
-    opacity: 1; transform: translateY(0);
-    transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-reveal,
+    .reveal-hidden,
+    .reveal-shown,
+    .animate-fade-in,
+    .animate-slide-up,
+    .animate-scale-in {
+      opacity: 1;
+      transform: none;
+      animation: none;
+      transition: none;
+    }
   }
+
   @keyframes revealUp {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  .animate-fade-in {
-    animation: fadeIn 0.6s ease-out forwards;
-  }
-
-  .animate-slide-up {
-    animation: slideUp 0.8s ease-out forwards;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 0.5s ease-out forwards;
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   @keyframes fadeIn {

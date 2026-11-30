@@ -40,7 +40,8 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
   const min = Number(searchParams.get("min") ?? PRICE_MIN);
   const max = Number(searchParams.get("max") ?? PRICE_MAX);
 
-  const [products, setProducts] = useState<PublicProductSummary[]>(initialProducts);
+  const [products, setProducts] =
+    useState<PublicProductSummary[]>(initialProducts);
   const [isLoading, setIsLoading] = useState(false);
 
   const updateParams = useCallback(
@@ -56,7 +57,7 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
       const qs = next.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
-    [pathname, router, searchParams],
+    [pathname, router, searchParams]
   );
 
   useEffect(() => {
@@ -65,7 +66,8 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
       setIsLoading(true);
       try {
         const apiParams = new URLSearchParams();
-        if (activeCategory && activeCategory !== "All") apiParams.set("category", activeCategory);
+        if (activeCategory && activeCategory !== "All")
+          apiParams.set("category", activeCategory);
         if (activeCollection) apiParams.set("collection", activeCollection);
         if (sort && sort !== "featured") apiParams.set("sort", sort);
         if (min > PRICE_MIN) apiParams.set("min_price", String(min));
@@ -110,15 +112,17 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
                       key={category}
                       type="button"
                       onClick={() => updateParams({ category })}
-                      className={`relative font-sans-luxury text-xs uppercase tracking-[0.2em] pb-1 transition-colors ${
-                        active ? "text-bronze" : "text-ivory/60 hover:text-ivory"
+                      className={`relative min-h-11 inline-flex items-center px-1 font-sans-luxury text-xs uppercase tracking-[0.2em] pb-1 transition-colors ${
+                        active
+                          ? "text-bronze"
+                          : "text-ivory/60 hover:text-ivory"
                       }`}
                     >
                       {category}
                       {active && (
                         <span
                           aria-hidden
-                          className="absolute left-0 right-0 -bottom-px h-px bg-bronze"
+                          className="absolute left-0 right-0 bottom-1 h-px bg-bronze"
                         />
                       )}
                     </button>
@@ -133,7 +137,7 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
                   Price
                 </p>
                 <p className="text-sm text-ivory/80 tabular-nums">
-                  {formatBDT(min)} — {formatBDT(max)}
+                  {formatBDT(min)} - {formatBDT(max)}
                 </p>
               </div>
               <Slider
@@ -155,8 +159,11 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
               <p className="font-sans-luxury text-[0.65rem] uppercase tracking-[0.3em] text-bronze mb-3">
                 Arrange
               </p>
-              <Select value={sort} onValueChange={(v) => updateParams({ sort: v })}>
-                <SelectTrigger className="bg-transparent border-0 border-b border-bronze/40 rounded-none px-0 font-sans-luxury text-xs uppercase tracking-[0.2em] focus:ring-0 focus:border-bronze">
+              <Select
+                value={sort}
+                onValueChange={(v) => updateParams({ sort: v })}
+              >
+                <SelectTrigger className="min-h-11 bg-transparent border-0 border-b border-input rounded-none px-0 font-sans-luxury text-xs uppercase tracking-[0.2em] focus:border-bronze focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-midnight-surface">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -179,7 +186,7 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
             <button
               type="button"
               onClick={resetFilters}
-              className="font-sans-luxury text-[0.65rem] uppercase tracking-[0.3em] text-bronze hover:text-ivory transition-colors"
+              className="min-h-11 inline-flex items-center px-2 font-sans-luxury text-[0.65rem] uppercase tracking-[0.3em] text-bronze hover:text-ivory transition-colors"
             >
               Reset
             </button>
@@ -194,7 +201,7 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
             <button
               type="button"
               onClick={resetFilters}
-              className="font-sans-luxury text-xs uppercase tracking-[0.3em] text-bronze hover:text-ivory transition-colors"
+              className="min-h-11 inline-flex items-center px-3 font-sans-luxury text-xs uppercase tracking-[0.3em] text-bronze hover:text-ivory transition-colors"
             >
               Clear filters
             </button>
@@ -202,7 +209,11 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
             {products.map((product) => (
-              <Link key={product.id} href={`/product/${product.slug}`} className="group">
+              <Link
+                key={product.id}
+                href={`/product/${product.slug}`}
+                className="group"
+              >
                 <div className="relative aspect-[3/4] mb-6 overflow-hidden bg-midnight-surface">
                   <img
                     src={product.image}
@@ -221,7 +232,9 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
                   <p className="text-sm text-muted-foreground mb-2 font-sans-luxury">
                     {product.size}
                   </p>
-                  <p className="text-lg text-bronze tabular-nums">{formatBDT(product.price)}</p>
+                  <p className="text-lg text-bronze tabular-nums">
+                    {formatBDT(product.price)}
+                  </p>
                 </div>
               </Link>
             ))}

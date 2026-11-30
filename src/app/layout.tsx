@@ -1,10 +1,20 @@
-import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter, Karla, Playfair_Display } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import {
+  Cormorant_Garamond,
+  Inter,
+  Karla,
+  Playfair_Display,
+} from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { getServerSiteConfig } from "@/lib/siteConfigServer";
 
 export const dynamic = "force-dynamic";
+
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: "#08080d",
+};
 
 const inter = Inter({
   subsets: ["latin"],
@@ -39,16 +49,26 @@ export async function generateMetadata(): Promise<Metadata> {
   const config = await getServerSiteConfig();
   return {
     title: {
-      default: config.seo.defaultTitle || "Zavira - Luxury Fragrances | Essence of the Noir",
+      default:
+        config.seo.defaultTitle ||
+        "Zavira - Luxury Fragrances | Essence of the Noir",
       template: config.seo.titleTemplate || "%s | Zavira",
     },
     description:
       config.seo.defaultDescription ||
       "Zavira - Essence of the Noir. Luxury fragrances crafted for those who dare to stand apart.",
-    keywords: ["Zavira", "luxury perfume", "eau de parfum", "fragrance", "noir collection"],
+    keywords: [
+      "Zavira",
+      "luxury perfume",
+      "eau de parfum",
+      "fragrance",
+      "noir collection",
+    ],
     authors: [{ name: config.brand.name || "Zavira Parfums" }],
     openGraph: {
-      title: config.seo.defaultTitle || "Zavira - Luxury Fragrances | Essence of the Noir",
+      title:
+        config.seo.defaultTitle ||
+        "Zavira - Luxury Fragrances | Essence of the Noir",
       description:
         config.seo.defaultDescription ||
         "Discover Zavira's signature collection of luxury fragrances.",
@@ -61,7 +81,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const siteConfig = await getServerSiteConfig();
 
   return (

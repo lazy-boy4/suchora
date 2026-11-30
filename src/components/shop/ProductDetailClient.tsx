@@ -10,7 +10,11 @@ import { useToast } from "@/hooks/use-toast";
 import type { PublicProductDetail } from "@/lib/catalogServer";
 import { formatBDT } from "@/lib/utils";
 
-export function ProductDetailClient({ product }: { product: PublicProductDetail }) {
+export function ProductDetailClient({
+  product,
+}: {
+  product: PublicProductDetail;
+}) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [wishlisted, setWishlisted] = useState(false);
@@ -106,7 +110,10 @@ export function ProductDetailClient({ product }: { product: PublicProductDetail 
     <section className="py-12 lg:py-24 bg-background">
       <div className="container mx-auto px-4 lg:px-8">
         <nav className="mb-8 text-sm">
-          <Link href="/shop" className="text-muted-foreground hover:text-foreground transition-colors">
+          <Link
+            href="/shop"
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
             Shop
           </Link>
           <span className="mx-2 text-muted-foreground">/</span>
@@ -116,12 +123,16 @@ export function ProductDetailClient({ product }: { product: PublicProductDetail 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
           <div className="relative">
             <div className="relative aspect-square bg-midnight-surface overflow-hidden">
-              <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+              <img
+                src={product.image}
+                alt={product.name}
+                className="w-full h-full object-cover"
+              />
             </div>
             <div className="absolute top-0 left-0 border border-bronze/40 bg-midnight px-4 py-2">
               <p className="font-sans-luxury text-[10px] tracking-[0.25em] text-ivory/70">
-                {activeVariant.name.toUpperCase()} — {product.concentration || "EXTRAIT DE PARFUM"} ·
-                ৳ BDT
+                {activeVariant.name.toUpperCase()} —{" "}
+                {product.concentration || "EXTRAIT DE PARFUM"} · ৳ BDT
               </p>
             </div>
           </div>
@@ -145,7 +156,9 @@ export function ProductDetailClient({ product }: { product: PublicProductDetail 
                 {sizes.map((size, index) => (
                   <Button
                     key={size.name}
-                    variant={selectedIndex === index ? "luxury" : "luxury-outline"}
+                    variant={
+                      selectedIndex === index ? "luxury" : "luxury-outline"
+                    }
                     size="sm"
                     onClick={() => setSelectedIndex(index)}
                   >
@@ -160,16 +173,18 @@ export function ProductDetailClient({ product }: { product: PublicProductDetail 
               <div className="flex items-center border border-border w-fit">
                 <button
                   type="button"
-                  className="p-3 hover:bg-accent transition-colors"
+                  className="min-h-11 min-w-11 flex items-center justify-center hover:bg-accent transition-colors"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
                   aria-label="Decrease quantity"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span className="px-6 py-3 font-medium tabular-nums">{quantity}</span>
+                <span className="px-6 py-2.5 font-medium tabular-nums">
+                  {quantity}
+                </span>
                 <button
                   type="button"
-                  className="p-3 hover:bg-accent transition-colors"
+                  className="min-h-11 min-w-11 flex items-center justify-center hover:bg-accent transition-colors"
                   onClick={() => setQuantity(Math.min(10, quantity + 1))}
                   aria-label="Increase quantity"
                 >
@@ -179,7 +194,12 @@ export function ProductDetailClient({ product }: { product: PublicProductDetail 
             </div>
 
             <div className="flex gap-4 mb-12">
-              <Button variant="luxury" size="xl" className="flex-1" onClick={handleAddToCart}>
+              <Button
+                variant="luxury"
+                size="xl"
+                className="flex-1"
+                onClick={handleAddToCart}
+              >
                 Add to Cart
               </Button>
               <Button
@@ -189,7 +209,9 @@ export function ProductDetailClient({ product }: { product: PublicProductDetail 
                 onClick={handleToggleWishlist}
                 aria-label="Toggle wishlist"
               >
-                <Heart className={`h-5 w-5 ${wishlisted ? "fill-current text-bronze" : ""}`} />
+                <Heart
+                  className={`h-5 w-5 ${wishlisted ? "fill-current text-bronze" : ""}`}
+                />
               </Button>
             </div>
 
@@ -204,7 +226,10 @@ export function ProductDetailClient({ product }: { product: PublicProductDetail 
                       ["Base", product.notes.base],
                     ] as const
                   ).map(([label, notes]) => (
-                    <tr key={label} className="border-b border-border/60 last:border-0">
+                    <tr
+                      key={label}
+                      className="border-b border-border/60 last:border-0"
+                    >
                       <td className="py-3 pr-6 align-top text-xs uppercase tracking-wide text-muted-foreground">
                         {label}
                       </td>

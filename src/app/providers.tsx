@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ThemeProvider } from "next-themes";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -26,24 +25,22 @@ export function Providers({ children, initialSiteConfig }: ProvidersProps) {
             refetchOnWindowFocus: false,
           },
         },
-      }),
+      })
   );
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-      <QueryClientProvider client={queryClient}>
-        <SiteConfigProvider initialConfig={initialSiteConfig}>
-          <AuthProvider>
-            <CartProvider>
-              <TooltipProvider>
-                <Toaster />
-                <Sonner />
-                {children}
-              </TooltipProvider>
-            </CartProvider>
-          </AuthProvider>
-        </SiteConfigProvider>
-      </QueryClientProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <SiteConfigProvider initialConfig={initialSiteConfig}>
+        <AuthProvider>
+          <CartProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              {children}
+            </TooltipProvider>
+          </CartProvider>
+        </AuthProvider>
+      </SiteConfigProvider>
+    </QueryClientProvider>
   );
 }

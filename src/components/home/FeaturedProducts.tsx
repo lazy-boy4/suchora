@@ -23,7 +23,10 @@ type Band = {
   imageSide: "left" | "right";
 };
 
-export const FeaturedProducts = ({ products = [], config }: FeaturedProductsProps) => {
+export const FeaturedProducts = ({
+  products = [],
+  config,
+}: FeaturedProductsProps) => {
   if (config && !config.enabled) return null;
 
   const bands: Band[] = products.map((p, idx) => ({
@@ -41,7 +44,7 @@ export const FeaturedProducts = ({ products = [], config }: FeaturedProductsProp
   return (
     <section className="relative bg-midnight text-ivory py-24 md:py-32 px-6 md:px-12 lg:px-24 overflow-hidden">
       <div className="max-w-7xl mx-auto mb-20 md:mb-28">
-        <span className="font-sans-luxury text-[10px] uppercase tracking-[0.4em] text-bronze-deep mb-6 block">
+        <span className="font-sans-luxury text-[10px] uppercase tracking-[0.4em] text-bronze mb-6 block">
           {config?.tagline || "The Collection"}
         </span>
         <h2 className="font-serif-display text-4xl md:text-6xl font-light text-ivory leading-tight">
@@ -62,12 +65,15 @@ export const FeaturedProducts = ({ products = [], config }: FeaturedProductsProp
       </div>
 
       <div className="max-w-7xl mx-auto text-center mt-24 md:mt-32">
-        <Link href={config?.ctaButtonLink || "/shop"} className="group inline-flex items-center gap-4">
-          <span className="h-px w-10 bg-bronze-deep group-hover:w-16 group-hover:bg-bronze transition-all duration-500" />
+        <Link
+          href={config?.ctaButtonLink || "/shop"}
+          className="group inline-flex items-center gap-4"
+        >
+          <span className="h-px w-10 origin-right bg-bronze-deep group-hover:scale-x-150 group-hover:bg-bronze transition-[transform,background-color] duration-500" />
           <span className="font-sans-luxury uppercase tracking-[0.4em] text-[11px] text-ivory/80 group-hover:text-bronze transition-colors">
             {config?.ctaButtonText || "View the entire archive"}
           </span>
-          <span className="h-px w-10 bg-bronze-deep group-hover:w-16 group-hover:bg-bronze transition-all duration-500" />
+          <span className="h-px w-10 origin-left bg-bronze-deep group-hover:scale-x-150 group-hover:bg-bronze transition-[transform,background-color] duration-500" />
         </Link>
       </div>
     </section>
@@ -83,7 +89,9 @@ const BandCard = ({ band }: { band: Band }) => {
       ref={ref}
       className={`grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 items-center ${cls}`}
     >
-      <div className={`md:col-span-7 relative group ${imageLeft ? "md:order-1" : "md:order-2"}`}>
+      <div
+        className={`md:col-span-7 relative group ${imageLeft ? "md:order-1" : "md:order-2"}`}
+      >
         <div className="relative aspect-[4/5] overflow-hidden border border-bronze-deep/40 bg-midnight-surface">
           <img
             src={band.image}
@@ -93,7 +101,8 @@ const BandCard = ({ band }: { band: Band }) => {
           <div
             className="absolute inset-0"
             style={{
-              background: "linear-gradient(160deg, transparent 50%, hsl(var(--midnight)/0.5) 100%)",
+              background:
+                "linear-gradient(160deg, transparent 50%, hsl(var(--midnight)/0.5) 100%)",
             }}
           />
         </div>
@@ -106,7 +115,9 @@ const BandCard = ({ band }: { band: Band }) => {
         </div>
       </div>
 
-      <div className={`md:col-span-5 ${imageLeft ? "md:order-2 md:pl-8" : "md:order-1 md:pr-8"}`}>
+      <div
+        className={`md:col-span-5 ${imageLeft ? "md:order-2 md:pl-8" : "md:order-1 md:pr-8"}`}
+      >
         <span className="font-sans-luxury text-[10px] uppercase tracking-[0.4em] text-bronze mb-6 block">
           {band.eyebrow}
         </span>
@@ -114,16 +125,21 @@ const BandCard = ({ band }: { band: Band }) => {
           {band.title}
         </h3>
         {band.price !== undefined && (
-          <p className="text-lg text-bronze tabular-nums mb-6">{formatBDT(band.price)}</p>
+          <p className="text-lg text-bronze tabular-nums mb-6">
+            {formatBDT(band.price)}
+          </p>
         )}
         <p className="font-sans-luxury text-base md:text-lg font-light leading-relaxed text-ivory/60 max-w-md mb-10">
           {band.body}
         </p>
-        <Link href={`/product/${band.slug}`} className="group inline-flex items-center gap-4">
+        <Link
+          href={`/product/${band.slug}`}
+          className="group inline-flex items-center gap-4"
+        >
           <span className="font-sans-luxury uppercase tracking-[0.3em] text-[11px] text-ivory group-hover:text-bronze transition-colors">
             {band.cta}
           </span>
-          <span className="h-px w-10 bg-bronze group-hover:w-20 transition-all duration-500" />
+          <span className="h-px w-10 origin-left bg-bronze group-hover:scale-x-150 transition-transform duration-500" />
         </Link>
       </div>
     </article>

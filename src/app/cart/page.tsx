@@ -24,7 +24,8 @@ export default function CartPage() {
 
   const freeThreshold = config.commerce.shipping.freeShippingThreshold;
   const taxRate = config.commerce.taxRatePercent;
-  const firstZoneFee = config.commerce.shipping.zones.find((z) => z.enabled)?.deliveryFee ?? null;
+  const firstZoneFee =
+    config.commerce.shipping.zones.find((z) => z.enabled)?.deliveryFee ?? null;
 
   if (isLoading) {
     return (
@@ -52,7 +53,9 @@ export default function CartPage() {
               <p className="font-sans-luxury text-[0.65rem] uppercase tracking-[0.35em] text-bronze mb-4">
                 Your Bag
               </p>
-              <h1 className="font-serif-display text-4xl md:text-5xl mb-4">Your Selection</h1>
+              <h1 className="font-serif-display text-4xl md:text-5xl mb-4">
+                Your Selection
+              </h1>
               {freeThreshold !== null && (
                 <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground font-sans-luxury">
                   Free courier on orders over {formatBDT(freeThreshold)}
@@ -86,10 +89,16 @@ export default function CartPage() {
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                               <h3 className="font-serif-display text-xl">
-                                <Link href={`/product/${item.slug}`}>{item.name}</Link>
+                                <Link href={`/product/${item.slug}`}>
+                                  {item.name}
+                                </Link>
                               </h3>
-                              <p className="mt-1 text-sm text-muted-foreground">{item.subtitle}</p>
-                              <p className="mt-1 text-sm text-muted-foreground">{item.size}</p>
+                              <p className="mt-1 text-sm text-muted-foreground">
+                                {item.subtitle}
+                              </p>
+                              <p className="mt-1 text-sm text-muted-foreground">
+                                {item.size}
+                              </p>
                             </div>
                             <div className="flex sm:justify-end items-start">
                               <p className="text-lg text-bronze tabular-nums">
@@ -101,18 +110,24 @@ export default function CartPage() {
                             <div className="flex items-center border border-bronze/30">
                               <button
                                 type="button"
-                                className="p-2 hover:bg-bronze/10 hover:text-bronze transition-colors"
-                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                className="min-h-11 min-w-11 flex items-center justify-center hover:bg-bronze/10 hover:text-bronze transition-colors disabled:opacity-50"
+                                onClick={() =>
+                                  updateQuantity(item.id, item.quantity - 1)
+                                }
                                 disabled={item.quantity <= 1}
                                 aria-label="Decrease quantity"
                               >
                                 <Minus className="h-4 w-4" />
                               </button>
-                              <span className="px-4 py-1 tabular-nums">{item.quantity}</span>
+                              <span className="px-4 py-1 tabular-nums">
+                                {item.quantity}
+                              </span>
                               <button
                                 type="button"
-                                className="p-2 hover:bg-bronze/10 hover:text-bronze transition-colors"
-                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                className="min-h-11 min-w-11 flex items-center justify-center hover:bg-bronze/10 hover:text-bronze transition-colors"
+                                onClick={() =>
+                                  updateQuantity(item.id, item.quantity + 1)
+                                }
                                 aria-label="Increase quantity"
                               >
                                 <Plus className="h-4 w-4" />
@@ -120,7 +135,7 @@ export default function CartPage() {
                             </div>
                             <button
                               type="button"
-                              className="text-xs uppercase tracking-[0.2em] font-sans-luxury text-muted-foreground hover:text-bronze flex items-center gap-2 transition-colors"
+                              className="min-h-11 px-2 text-xs uppercase tracking-[0.2em] font-sans-luxury text-muted-foreground hover:text-bronze flex items-center gap-2 transition-colors"
                               onClick={() => removeItem(item.id)}
                               aria-label={`Remove ${item.name} from cart`}
                             >
@@ -136,14 +151,22 @@ export default function CartPage() {
 
                 <section className="lg:col-span-5 mt-16 lg:mt-0">
                   <div className="bg-midnight-surface border border-bronze/20 p-6 sm:p-8 lg:sticky lg:top-24">
-                    <h2 className="font-serif-display text-2xl mb-6">Order Summary</h2>
+                    <h2 className="font-serif-display text-2xl mb-6">
+                      Order Summary
+                    </h2>
                     <dl className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <dt className="text-sm text-muted-foreground">Subtotal</dt>
-                        <dd className="text-bronze tabular-nums">{formatBDT(getSubtotal())}</dd>
+                        <dt className="text-sm text-muted-foreground">
+                          Subtotal
+                        </dt>
+                        <dd className="text-bronze tabular-nums">
+                          {formatBDT(getSubtotal())}
+                        </dd>
                       </div>
                       <div className="flex items-center justify-between pt-4 border-t border-bronze/15">
-                        <dt className="text-sm text-muted-foreground">Courier</dt>
+                        <dt className="text-sm text-muted-foreground">
+                          Courier
+                        </dt>
                         <dd className="text-bronze tabular-nums">
                           {firstZoneFee === null
                             ? "Calculated at checkout"

@@ -35,7 +35,8 @@ export const Newsletter = ({ config }: NewsletterProps) => {
         };
         toast({
           title: "Subscription failed",
-          description: body.error?.message || "Please check your email and try again.",
+          description:
+            body.error?.message || "Please check your email and try again.",
           variant: "destructive",
         });
         return;
@@ -84,12 +85,12 @@ export const Newsletter = ({ config }: NewsletterProps) => {
                 placeholder="your@email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 bg-transparent border-0 border-b border-bronze-deep focus:border-bronze focus:outline-none px-2 py-3 font-sans-luxury text-ivory placeholder:text-ivory/30 text-sm tracking-wide"
+                className="flex-1 min-h-11 bg-transparent border-0 border-b border-input focus:border-bronze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-midnight-surface px-2 py-3 font-sans-luxury text-ivory placeholder:text-muted-foreground text-sm tracking-wide"
               />
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="group relative sm:ml-4 overflow-hidden border border-bronze px-8 py-3 transition-colors duration-500 disabled:opacity-60"
+                className="group relative min-h-11 sm:ml-4 overflow-hidden border border-bronze px-8 py-3 transition-colors duration-500 disabled:opacity-60"
               >
                 <span className="relative z-10 font-sans-luxury uppercase tracking-[0.3em] text-[11px] text-ivory group-hover:text-midnight transition-colors duration-500">
                   {config?.buttonText || "Subscribe"}
@@ -101,8 +102,9 @@ export const Newsletter = ({ config }: NewsletterProps) => {
               </button>
             </form>
 
-            <p className="text-[10px] uppercase tracking-[0.3em] text-bronze-deep mt-10">
-              {config?.disclaimer || "Unsubscribe at any time · No perfume left behind"}
+            <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground mt-10">
+              {config?.disclaimer ||
+                "Unsubscribe at any time · No perfume left behind"}
             </p>
           </div>
         </div>

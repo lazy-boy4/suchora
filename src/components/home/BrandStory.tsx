@@ -15,10 +15,13 @@ export const BrandStory = ({ config }: BrandStoryProps) => {
 
   return (
     <section className="relative bg-midnight text-ivory py-24 md:py-32 px-6 md:px-12 overflow-hidden">
-      <div ref={ref} className={`relative max-w-4xl mx-auto text-center flex flex-col items-center ${cls}`}>
+      <div
+        ref={ref}
+        className={`relative max-w-4xl mx-auto text-center flex flex-col items-center ${cls}`}
+      >
         <div className="w-px h-24 bg-gradient-to-b from-bronze to-transparent mb-12" />
 
-        <span className="font-sans-luxury text-[10px] uppercase tracking-[0.4em] text-bronze-deep mb-10 block">
+        <span className="font-sans-luxury text-[10px] uppercase tracking-[0.4em] text-bronze mb-10 block">
           {config?.tagline || "The Zavira Manifesto"}
         </span>
 
@@ -44,7 +47,7 @@ export const BrandStory = ({ config }: BrandStoryProps) => {
           <span className="font-sans-luxury uppercase tracking-[0.3em] text-[11px] text-ivory/80 group-hover:text-bronze transition-colors">
             {config?.ctaButtonText || "Read the full manifesto"}
           </span>
-          <span className="h-px w-10 bg-bronze-deep group-hover:w-20 group-hover:bg-bronze transition-all duration-500" />
+          <span className="h-px w-10 origin-left bg-bronze-deep group-hover:scale-x-150 group-hover:bg-bronze transition-[transform,background-color] duration-500" />
         </Link>
       </div>
     </section>

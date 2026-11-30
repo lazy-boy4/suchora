@@ -41,14 +41,17 @@ function getJwtSecretBytes(kind: "access" | "refresh"): Uint8Array {
   const envValue =
     kind === "access"
       ? process.env.JWT_SECRET?.trim()
-      : (process.env.JWT_REFRESH_SECRET?.trim() || process.env.JWT_SECRET?.trim());
+      : process.env.JWT_REFRESH_SECRET?.trim() ||
+        process.env.JWT_SECRET?.trim();
 
   if (envValue && envValue.length >= 16) {
     return new TextEncoder().encode(envValue);
   }
 
   if (process.env.NODE_ENV === "production") {
-    throw new Error(`Missing required ${kind === "access" ? "JWT_SECRET" : "JWT_REFRESH_SECRET"} environment variable.`);
+    throw new Error(
+      `Missing required ${kind === "access" ? "JWT_SECRET" : "JWT_REFRESH_SECRET"} environment variable.`
+    );
   }
 
   if (!devEphemeralSecret) {
@@ -59,14 +62,20 @@ function getJwtSecretBytes(kind: "access" | "refresh"): Uint8Array {
 
 export function pickHighestRole(roles: UserRole[]): UserRole {
   if (roles.length === 0) return "customer";
-  return [...roles].sort((a, b) => ROLE_PRIORITY[b] - ROLE_PRIORITY[a])[0] ?? "customer";
+  return (
+    roles.toSorted((a, b) => ROLE_PRIORITY[b] - ROLE_PRIORITY[a])[0] ??
+    "customer"
+  );
 }
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, BCRYPT_COST);
 }
 
-export async function verifyPassword(password: string, passwordHash: string): Promise<boolean> {
+export async function verifyPassword(
+  password: string,
+  passwordHash: string
+): Promise<boolean> {
   return bcrypt.compare(password, passwordHash);
 }
 
@@ -78,7 +87,10 @@ export function generateOpaqueToken(): string {
   return crypto.randomBytes(32).toString("base64url");
 }
 
-export async function signAccessToken(userId: string, role: UserRole): Promise<string> {
+export async function signAccessToken(
+  userId: string,
+  role: UserRole
+): Promise<string> {
   return new SignJWT({ sub: userId, role, type: "access" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -87,13 +99,19 @@ export async function signAccessToken(userId: string, role: UserRole): Promise<s
 }
 
 export async function verifyAccessToken(
-  token: string,
+  token: string
 ): Promise<{ userId: string; role: UserRole } | null> {
   try {
     const { payload } = await jwtVerify(token, getJwtSecretBytes("access"));
-    if (payload.type !== "access" || typeof payload.sub !== "string") return null;
+    if (payload.type !== "access" || typeof payload.sub !== "string")
+      return null;
     const role = payload.role;
-    if (role !== "owner" && role !== "manager" && role !== "staff" && role !== "customer") {
+    if (
+      role !== "owner" &&
+      role !== "manager" &&
+      role !== "staff" &&
+      role !== "customer"
+    ) {
       return null;
     }
     return { userId: payload.sub, role };
@@ -102,8 +120,15 @@ export async function verifyAccessToken(
   }
 }
 
-export async function signOrderReceiptToken(orderId: string, email: string): Promise<string> {
-  return new SignJWT({ orderId, email: email.toLowerCase(), type: "order_receipt" })
+export async function signOrderReceiptToken(
+  orderId: string,
+  email: string
+): Promise<string> {
+  return new SignJWT({
+    orderId,
+    email: email.toLowerCase(),
+    type: "order_receipt",
+  })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("24h")
@@ -111,7 +136,7 @@ export async function signOrderReceiptToken(orderId: string, email: string): Pro
 }
 
 export async function verifyOrderReceiptToken(
-  token: string,
+  token: string
 ): Promise<{ orderId: string; email: string } | null> {
   try {
     const { payload } = await jwtVerify(token, getJwtSecretBytes("access"));
@@ -132,10 +157,12 @@ export function setAuthCookies(
   response: NextResponse,
   accessToken: string,
   refreshToken: string,
-  remember = false,
+  remember = false
 ): void {
   const secure = process.env.NODE_ENV === "production";
-  const refreshMaxAge = remember ? REFRESH_REMEMBER_TTL_SECONDS : REFRESH_TTL_SECONDS;
+  const refreshMaxAge = remember
+    ? REFRESH_REMEMBER_TTL_SECONDS
+    : REFRESH_TTL_SECONDS;
 
   response.cookies.set(ACCESS_COOKIE_NAME, accessToken, {
     httpOnly: true,
@@ -159,11 +186,17 @@ export function clearAuthCookies(response: NextResponse): void {
   response.cookies.delete(REFRESH_COOKIE_NAME);
 }
 
-export async function createSessionTokens(userId: string, role: UserRole, remember = false) {
+export async function createSessionTokens(
+  userId: string,
+  role: UserRole,
+  remember = false
+) {
   const db = requireDb();
   const accessToken = await signAccessToken(userId, role);
   const refreshToken = generateOpaqueToken();
-  const ttlSeconds = remember ? REFRESH_REMEMBER_TTL_SECONDS : REFRESH_TTL_SECONDS;
+  const ttlSeconds = remember
+    ? REFRESH_REMEMBER_TTL_SECONDS
+    : REFRESH_TTL_SECONDS;
 
   await db.insert(refreshTokens).values({
     userId,
@@ -181,10 +214,17 @@ export async function revokeRefreshToken(rawToken: string): Promise<void> {
   await db
     .update(refreshTokens)
     .set({ revokedAt: new Date() })
-    .where(and(eq(refreshTokens.tokenHash, hashToken(rawToken)), isNull(refreshTokens.revokedAt)));
+    .where(
+      and(
+        eq(refreshTokens.tokenHash, hashToken(rawToken)),
+        isNull(refreshTokens.revokedAt)
+      )
+    );
 }
 
-export async function loadAuthUserById(userId: string): Promise<AuthUser | null> {
+export async function loadAuthUserById(
+  userId: string
+): Promise<AuthUser | null> {
   const db = getDb();
   if (!db) return null;
 
@@ -221,7 +261,9 @@ export async function loadAuthUserById(userId: string): Promise<AuthUser | null>
   };
 }
 
-export async function getSessionUser(request?: NextRequest): Promise<AuthUser | null> {
+export async function getSessionUser(
+  request?: NextRequest
+): Promise<AuthUser | null> {
   if (!getDb()) return null;
 
   let token: string | undefined;
@@ -264,8 +306,8 @@ export async function getSessionUser(request?: NextRequest): Promise<AuthUser | 
       and(
         eq(refreshTokens.tokenHash, hashToken(refreshRaw)),
         isNull(refreshTokens.revokedAt),
-        gt(refreshTokens.expiresAt, new Date()),
-      ),
+        gt(refreshTokens.expiresAt, new Date())
+      )
     )
     .limit(1);
 
@@ -274,7 +316,7 @@ export async function getSessionUser(request?: NextRequest): Promise<AuthUser | 
 }
 
 export async function requireAuth(
-  request: NextRequest,
+  request: NextRequest
 ): Promise<
   | { user: AuthUser; errorResponse: null }
   | { user: null; errorResponse: NextResponse<ApiEnvelope<never>> }
@@ -291,14 +333,18 @@ export async function requireAuth(
 
 export async function requireRole(
   request: NextRequest,
-  allowedRoles: UserRole[],
+  allowedRoles: UserRole[]
 ): Promise<
   | { user: AuthUser; errorResponse: null }
   | { user: null; errorResponse: NextResponse<ApiEnvelope<never>> }
 > {
   const { user, errorResponse } = await requireAuth(request);
   if (errorResponse || !user) {
-    return { user: null, errorResponse: errorResponse ?? fail("UNAUTHORIZED", "Authentication required.", 401) };
+    return {
+      user: null,
+      errorResponse:
+        errorResponse ?? fail("UNAUTHORIZED", "Authentication required.", 401),
+    };
   }
   if (!allowedRoles.includes(user.role)) {
     return {
