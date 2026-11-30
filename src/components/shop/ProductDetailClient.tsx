@@ -135,7 +135,7 @@ export function ProductDetailClient({
             </div>
             <div className="absolute top-0 left-0 border border-bronze/40 bg-midnight px-4 py-2">
               <p className="font-sans-luxury text-[10px] tracking-[0.25em] text-ivory/70">
-                {activeVariant.name.toUpperCase()} —{" "}
+                {activeVariant.name.toUpperCase()} ·{" "}
                 {product.concentration || "EXTRAIT DE PARFUM"} · ৳ BDT
               </p>
             </div>
@@ -238,7 +238,7 @@ export function ProductDetailClient({
                         {label}
                       </td>
                       <td className="py-3 align-top">
-                        {notes.length > 0 ? notes.join(" · ") : "—"}
+                        {notes.length > 0 ? notes.join(" · ") : "Not listed"}
                       </td>
                     </tr>
                   ))}

@@ -9,7 +9,7 @@ interface HeroProps {
 export const Hero = ({ config }: HeroProps) => {
   if (config && !config.enabled) return null;
 
-  const tagline = config?.tagline || "Volume I — The Atelier";
+  const tagline = config?.tagline || "Volume I · The Atelier";
   const heading = config?.heading || "Zavira Cinétique";
   const description =
     config?.description ||
@@ -27,13 +27,13 @@ export const Hero = ({ config }: HeroProps) => {
           <div className="relative z-20 w-full max-w-md">
             <div className="absolute -top-px left-0 z-10 border border-bronze/40 bg-midnight px-4 py-2">
               <p className="font-sans-luxury text-[10px] tracking-[0.25em] text-ivory/70">
-                50ML — EXTRAIT DE PARFUM · ৳ BDT
+                EXTRAIT DE PARFUM · ৳ BDT
               </p>
             </div>
             <div className="relative aspect-[3/4] w-full overflow-hidden border border-bronze-deep/40 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
               <Image
                 src={bgImage}
-                alt={`${heading} — extrait de parfum`}
+                alt={`${heading}, extrait de parfum`}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 450px"

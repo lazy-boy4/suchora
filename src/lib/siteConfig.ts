@@ -190,7 +190,7 @@ export const defaultSiteConfig: SiteConfig = {
   homepage: {
     hero: {
       enabled: true,
-      tagline: "Volume I — The Atelier",
+      tagline: "Volume I · The Atelier",
       heading: "Zavira Cinétique",
       subheading: "",
       description:
@@ -218,8 +218,8 @@ export const defaultSiteConfig: SiteConfig = {
       heading: "",
       paragraphs: [],
       quote:
-        "Fragrance is a silent poem — a memory captured in a vessel of glass, waiting for skin to give it a voice.",
-      signature: "Grasse · Dhaka · Paris",
+        "Fragrance is a silent poem, a memory captured in a vessel of glass, waiting for skin to give it a voice.",
+      signature: "Dhaka · Fine Fragrance",
       ctaButtonText: "Read the full manifesto",
       ctaButtonLink: "/story",
       image: "",
@@ -231,7 +231,7 @@ export const defaultSiteConfig: SiteConfig = {
       description:
         "Private dispatches on new compositions, atelier notes, and invitations to intimate scent salons.",
       buttonText: "Subscribe",
-      disclaimer: "Unsubscribe at any time · No perfume left behind",
+      disclaimer: "Contact us anytime to opt out · Private correspondence only",
     },
     sectionOrder: ["hero", "featuredProducts", "brandStory", "newsletter"],
   },

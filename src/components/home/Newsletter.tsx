@@ -109,7 +109,7 @@ export const Newsletter = ({ config }: NewsletterProps) => {
 
             <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground mt-10">
               {config?.disclaimer ||
-                "Unsubscribe at any time · No perfume left behind"}
+                "Contact us anytime to opt out · Private correspondence only"}
             </p>
           </div>
         </div>

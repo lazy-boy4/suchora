@@ -28,14 +28,14 @@ export const BrandStory = ({ config }: BrandStoryProps) => {
         <blockquote className="font-serif-display text-3xl md:text-5xl lg:text-6xl font-light italic leading-[1.2] text-ivory max-w-3xl">
           &ldquo;
           {config?.quote ||
-            "Fragrance is a silent poem — a memory captured in a vessel of glass, waiting for skin to give it a voice."}
+            "Fragrance is a silent poem, a memory captured in a vessel of glass, waiting for skin to give it a voice."}
           &rdquo;
         </blockquote>
 
         <div className="mt-14 flex items-center justify-center gap-6">
           <div className="h-px w-10 bg-bronze-deep" />
           <span className="font-sans-luxury uppercase text-[10px] tracking-[0.4em] text-bronze">
-            {config?.signature || "Grasse · Dhaka · Paris"}
+            {config?.signature || "Dhaka · Fine Fragrance"}
           </span>
           <div className="h-px w-10 bg-bronze-deep" />
         </div>

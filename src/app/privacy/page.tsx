@@ -1,7 +1,16 @@
+import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { getServerSiteConfig } from "@/lib/siteConfigServer";
 
-export default function PrivacyPolicyPage() {
+export const dynamic = "force-dynamic";
+
+export default async function PrivacyPolicyPage() {
+  const config = await getServerSiteConfig();
+  const brandName = config.brand.name || "Zavira Parfums";
+  const contactEmail = config.brand.contactEmail.trim();
+  const address = config.brand.address.trim() || config.commerce.countryName;
+
   return (
     <div className="min-h-screen dark">
       <Header />
@@ -12,95 +21,115 @@ export default function PrivacyPolicyPage() {
               <h1 className="font-display text-4xl md:text-5xl font-medium mb-4">
                 Privacy Policy
               </h1>
-              <p className="text-muted-foreground">Last updated: December 2024</p>
+              <p className="text-muted-foreground">
+                Customer privacy notice for {brandName}
+              </p>
             </header>
 
             <div className="prose prose-invert prose-lg max-w-none">
               <article className="space-y-8">
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">1. Introduction</h2>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    1. Introduction
+                  </h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    Zavira Parfums (&quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) is committed to protecting your privacy.
-                    This Privacy Policy explains how we collect, use, disclose, and safeguard your
-                    information when you visit our website or make a purchase.
+                    {brandName} is committed to safeguarding your personal
+                    information. This notice explains how we collect, use, and
+                    protect information when you visit our store or place an
+                    order.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">2. Information We Collect</h2>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    2. Information We Collect
+                  </h2>
                   <p className="text-muted-foreground leading-relaxed mb-4">
-                    We collect information that you provide directly to us, including:
+                    We collect information that you provide directly during
+                    checkout or account registration, including:
                   </p>
                   <ul className="list-disc list-inside text-muted-foreground space-y-2">
-                    <li>Name, email address, and contact information</li>
-                    <li>Billing and shipping addresses</li>
-                    <li>Payment information (processed securely by our payment providers)</li>
-                    <li>Purchase history and preferences</li>
-                    <li>Communications with our customer service team</li>
+                    <li>
+                      Name, email address, phone number, and contact details
+                    </li>
+                    <li>Shipping addresses and delivery instructions</li>
+                    <li>Order records and support correspondence</li>
                   </ul>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">3. How We Use Your Information</h2>
-                  <p className="text-muted-foreground leading-relaxed mb-4">
-                    We use the information we collect to:
-                  </p>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    3. How We Use Information
+                  </h2>
                   <ul className="list-disc list-inside text-muted-foreground space-y-2">
-                    <li>Process and fulfill your orders</li>
-                    <li>Communicate with you about your orders and account</li>
-                    <li>Send promotional communications (with your consent)</li>
-                    <li>Improve our website and customer experience</li>
-                    <li>Prevent fraud and ensure security</li>
+                    <li>
+                      Process, pack, and dispatch your orders across Bangladesh
+                    </li>
+                    <li>
+                      Send order status updates and answer customer inquiries
+                    </li>
+                    <li>Manage newsletter correspondence when you opt in</li>
+                    <li>Protect accounts and checkout forms from abuse</li>
                   </ul>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">4. Information Sharing</h2>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    4. Information Sharing
+                  </h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    We do not sell, trade, or otherwise transfer your personal information to third
-                    parties without your consent, except as necessary to provide our services (such
-                    as shipping carriers and payment processors) or as required by law.
+                    We do not sell or rent customer details. Information is
+                    shared only with delivery couriers and payment providers
+                    strictly needed to complete your order or as required by
+                    applicable law.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">5. Data Security</h2>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    5. Data Security
+                  </h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    We implement appropriate security measures to protect your personal information
-                    against unauthorized access, alteration, disclosure, or destruction. All payment
-                    transactions are encrypted using industry-standard SSL technology.
+                    Authentication cookies, password hashing, and encrypted
+                    HTTPS connections help protect account access and order
+                    details stored in our database.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">6. Cookies</h2>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    6. Your Rights
+                  </h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    We use cookies and similar technologies to enhance your browsing experience,
-                    analyze website traffic, and personalize content. You can control cookie
-                    preferences through your browser settings.
+                    You may request updates to, export of, or deletion of your
+                    account details by reaching out via{" "}
+                    {contactEmail ? (
+                      <a
+                        href={`mailto:${contactEmail}`}
+                        className="underline hover:text-foreground"
+                      >
+                        {contactEmail}
+                      </a>
+                    ) : (
+                      <Link
+                        href="/contact"
+                        className="underline hover:text-foreground"
+                      >
+                        our Contact page
+                      </Link>
+                    )}
+                    .
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">7. Your Rights</h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Depending on your location, you may have rights regarding your personal data,
-                    including the right to access, correct, delete, or port your data. To exercise
-                    these rights, please contact us at privacy@zavira.com.
-                  </p>
-                </section>
-
-                <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">8. Contact Us</h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    If you have any questions about this Privacy Policy, please contact us at:
-                  </p>
-                  <address className="text-muted-foreground not-italic mt-4">
-                    Zavira Parfums
-                    <br />
-                    Email: privacy@zavira.com
-                    <br />
-                    Address: 123 Luxury Avenue, Paris, France
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    7. Contact
+                  </h2>
+                  <address className="text-muted-foreground not-italic mt-4 space-y-1">
+                    <p>{brandName}</p>
+                    {contactEmail && <p>Email: {contactEmail}</p>}
+                    <p>Location: {address}</p>
                   </address>
                 </section>
               </article>

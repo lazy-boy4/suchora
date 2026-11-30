@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { MapPin, Briefcase, ArrowRight } from "lucide-react";
 
 interface JobListing {
@@ -15,20 +16,19 @@ const jobs: JobListing[] = [];
 
 const values = [
   {
-    title: "Excellence",
-    description: "We pursue perfection in everything we create, never compromising on quality.",
+    title: "Craftsmanship",
+    description:
+      "Attention to detail in every customer conversation, bottle check, and parcel.",
   },
   {
-    title: "Creativity",
-    description: "Innovation drives us forward. We encourage bold ideas and artistic expression.",
+    title: "Curiosity",
+    description:
+      "A genuine interest in perfumery, hospitality, and modern Bangladeshi retail.",
   },
   {
     title: "Integrity",
-    description: "We act with honesty and transparency in all our relationships.",
-  },
-  {
-    title: "Sustainability",
-    description: "We are committed to protecting our planet for future generations.",
+    description:
+      "Clear ownership, honest communication, and pride in dependable service.",
   },
 ];
 
@@ -37,86 +37,92 @@ export default function CareersPage() {
     <div className="min-h-screen dark">
       <Header />
       <main className="pt-20">
-        {/* Hero */}
         <section className="py-24 lg:py-32 bg-card">
           <div className="container mx-auto px-4 lg:px-8 text-center">
-            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-4">
+            <p className="text-xs font-sans-luxury uppercase tracking-[0.35em] text-bronze mb-4">
               Join Our Team
             </p>
             <h1 className="font-display text-4xl md:text-6xl font-medium mb-6">
               Careers at Zavira
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              Be part of a team that&apos;s redefining luxury fragrance. We&apos;re looking for
-              passionate individuals who share our commitment to excellence.
+              We collaborate with thoughtful storytellers, retail advisors, and
+              operations specialists who care about fine fragrance and
+              hospitality.
             </p>
           </div>
         </section>
 
-        {/* Values */}
         <section className="py-16 lg:py-24 bg-background">
-          <div className="container mx-auto px-4 lg:px-8">
+          <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
             <div className="text-center mb-12">
-              <h2 className="font-display text-3xl font-medium mb-4">Our Values</h2>
+              <h2 className="font-display text-3xl font-medium mb-4">
+                What We Value
+              </h2>
               <p className="text-muted-foreground max-w-xl mx-auto">
-                These principles guide everything we do and define who we are as a company.
+                Our day-to-day standards guide how we serve customers and work
+                together.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              {values.map((value, index) => (
-                <div key={index} className="text-center p-6">
-                  <h3 className="font-display text-xl font-medium mb-3">{value.title}</h3>
-                  <p className="text-sm text-muted-foreground">{value.description}</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {values.map((value) => (
+                <div
+                  key={value.title}
+                  className="p-6 border border-border bg-card"
+                >
+                  <h3 className="font-display text-xl font-medium mb-3">
+                    {value.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {value.description}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Benefits */}
         <section className="py-16 lg:py-24 bg-card">
-          <div className="container mx-auto px-4 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div className="container mx-auto px-4 lg:px-8 max-w-5xl">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div>
-                <h2 className="font-display text-3xl font-medium mb-8">Why Work With Us</h2>
-                <div className="space-y-6">
+                <h2 className="font-display text-3xl font-medium mb-6">
+                  Working With Us
+                </h2>
+                <div className="space-y-5">
                   <div>
-                    <h3 className="font-medium mb-2">Competitive Compensation</h3>
-                    <p className="text-muted-foreground text-sm">
-                      Attractive salary packages with performance bonuses and equity options.
+                    <h3 className="font-medium mb-1">
+                      Focused Team Environment
+                    </h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      Direct collaboration across product curation, e-commerce
+                      operations, and clienteling without rigid bureaucracy.
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-medium mb-2">Growth Opportunities</h3>
-                    <p className="text-muted-foreground text-sm">
-                      Continuous learning programs, mentorship, and clear career progression paths.
+                    <h3 className="font-medium mb-1">Fragrance Education</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      Hands-on training on scent families, raw notes, and
+                      personal consultation techniques.
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-medium mb-2">Work-Life Balance</h3>
-                    <p className="text-muted-foreground text-sm">
-                      Flexible working arrangements, generous PTO, and wellness programs.
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="font-medium mb-2">Product Benefits</h3>
-                    <p className="text-muted-foreground text-sm">
-                      Generous discounts on all Zavira products and early access to new releases.
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="font-medium mb-2">Global Culture</h3>
-                    <p className="text-muted-foreground text-sm">
-                      Work with talented colleagues from around the world in an inclusive environment.
+                    <h3 className="font-medium mb-1">Team Allowance</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      Staff discounts across released editions and previews of
+                      upcoming launches.
                     </p>
                   </div>
                 </div>
               </div>
-              <div className="aspect-[4/3] bg-muted overflow-hidden">
+              <div className="aspect-[4/3] bg-muted border border-bronze/20 overflow-hidden">
                 <img
-                  src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800"
-                  alt="Team collaboration"
+                  src="/images/product-midnight.jpg"
+                  alt="Zavira Midnight fragrance display"
+                  width={800}
+                  height={600}
+                  loading="lazy"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -124,7 +130,6 @@ export default function CareersPage() {
           </div>
         </section>
 
-        {/* Open Positions */}
         <section className="py-16 lg:py-24 bg-background">
           <div className="container mx-auto px-4 lg:px-8">
             <h2 className="font-display text-3xl font-medium mb-12 text-center">
@@ -138,51 +143,74 @@ export default function CareersPage() {
                   className="bg-card border border-border p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-accent/50 transition-colors group"
                 >
                   <div>
-                    <h3 className="font-display text-lg font-medium mb-2">{job.title}</h3>
+                    <h3 className="font-display text-lg font-medium mb-2">
+                      {job.title}
+                    </h3>
                     <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                       <span className="flex items-center gap-1">
-                        <Briefcase className="h-4 w-4" />
+                        <Briefcase className="h-4 w-4" aria-hidden="true" />
                         {job.department}
                       </span>
                       <span className="flex items-center gap-1">
-                        <MapPin className="h-4 w-4" />
+                        <MapPin className="h-4 w-4" aria-hidden="true" />
                         {job.location}
                       </span>
                       <span>{job.type}</span>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" className="gap-2 self-start md:self-center">
-                    View Details
-                    <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                  </Button>
+                  <Link
+                    href={`/contact?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                      className: "gap-2 self-start md:self-center",
+                    })}
+                  >
+                    Apply Now
+                    <ArrowRight
+                      className="h-4 w-4 group-hover:translate-x-1 transition-transform"
+                      aria-hidden="true"
+                    />
+                  </Link>
                 </div>
               ))}
             </div>
 
             {jobs.length === 0 && (
               <div className="text-center py-12">
-                <p className="text-muted-foreground mb-4">
-                  No open positions at the moment. Check back soon!
+                <p className="text-muted-foreground mb-6">
+                  No scheduled openings right now, though we welcome
+                  introductions year-round.
                 </p>
-                <Button variant="outline">Submit General Application</Button>
+                <Link
+                  href="/contact?subject=General%20Career%20Application"
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "default",
+                  })}
+                >
+                  Submit General Application
+                </Link>
               </div>
             )}
           </div>
         </section>
 
-        {/* CTA */}
         <section className="py-16 lg:py-24 bg-card">
           <div className="container mx-auto px-4 lg:px-8 text-center max-w-2xl">
             <h2 className="font-display text-3xl font-medium mb-4">
-              Don&apos;t See the Right Role?
+              Don&apos;t See Your Role?
             </h2>
             <p className="text-muted-foreground mb-8">
-              We&apos;re always looking for exceptional talent. Send us your resume and we&apos;ll
-              keep you in mind for future opportunities.
+              Share a note about your background through our contact desk and we
+              will keep it on file as the team grows.
             </p>
-            <Button variant="luxury" size="lg">
+            <Link
+              href="/contact?subject=Career%20Portfolio%20%26%20Resume"
+              className={buttonVariants({ variant: "luxury", size: "lg" })}
+            >
               Submit Your Resume
-            </Button>
+            </Link>
           </div>
         </section>
       </main>

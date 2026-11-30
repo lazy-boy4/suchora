@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Header } from "@/components/layout/Header";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
+import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import { useToast } from "@/hooks/use-toast";
 import {
   contactSchema,
@@ -18,19 +20,29 @@ import {
   sanitizeInput,
 } from "@/lib/validations";
 
-export default function ContactPage() {
+function ContactPageContent() {
   const { toast } = useToast();
+  const { config } = useSiteConfig();
+  const searchParams = useSearchParams();
   const [submitted, setSubmitted] = useState(false);
+
+  const initialSubject = searchParams.get("subject")?.trim() || "";
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
       name: "",
       email: "",
-      subject: "",
+      subject: initialSubject,
       message: "",
     },
   });
+
+  useEffect(() => {
+    if (initialSubject && !form.getValues("subject")) {
+      form.setValue("subject", initialSubject);
+    }
+  }, [initialSubject, form]);
 
   const onSubmit = async (data: ContactFormData) => {
     try {
@@ -60,7 +72,8 @@ export default function ContactPage() {
       setSubmitted(true);
       toast({
         title: "Message sent",
-        description: "We'll get back to you within 24-48 hours.",
+        description:
+          "Thank you for writing. Our team will respond within 24-48 hours.",
       });
     } catch {
       toast({
@@ -71,28 +84,30 @@ export default function ContactPage() {
     }
   };
 
+  const brandName = config.brand.name || "Zavira Parfums";
+  const contactEmail = config.brand.contactEmail.trim();
+  const phone = config.brand.phone.trim();
+  const address = config.brand.address.trim() || config.commerce.countryName;
+
   return (
     <div className="min-h-screen dark">
       <Header />
       <main className="pt-20">
-        {/* Hero */}
         <section className="py-16 lg:py-24 bg-card">
           <div className="container mx-auto px-4 lg:px-8 text-center">
             <h1 className="font-display text-4xl md:text-6xl font-medium mb-4">
               Contact Us
             </h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Our concierge team is here to assist you with any questions or
-              inquiries.
+              Reach our concierge team with order questions, private
+              consultations, or inquiries.
             </p>
           </div>
         </section>
 
-        {/* Contact Content */}
         <section className="py-16 bg-background">
           <div className="container mx-auto px-4 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-              {/* Contact Form */}
               <div>
                 <h2 className="font-display text-2xl font-medium mb-8">
                   Send a Message
@@ -104,14 +119,19 @@ export default function ContactPage() {
                       Message Sent
                     </h3>
                     <p className="text-muted-foreground mb-6">
-                      Thank you for contacting us. We&apos;ll respond within
-                      24-48 hours.
+                      Thank you for contacting us. We will respond within 24-48
+                      hours.
                     </p>
                     <Button
                       variant="outline"
                       onClick={() => {
                         setSubmitted(false);
-                        form.reset();
+                        form.reset({
+                          name: "",
+                          email: "",
+                          subject: initialSubject,
+                          message: "",
+                        });
                       }}
                     >
                       Send Another Message
@@ -239,7 +259,6 @@ export default function ContactPage() {
                 )}
               </div>
 
-              {/* Contact Info */}
               <div>
                 <h2 className="font-display text-2xl font-medium mb-8">
                   Get in Touch
@@ -248,80 +267,96 @@ export default function ContactPage() {
                 <div className="space-y-8">
                   <div className="flex gap-4">
                     <div className="w-12 h-12 bg-card border border-border flex items-center justify-center flex-shrink-0">
-                      <Mail className="h-5 w-5 text-muted-foreground" />
+                      <Mail
+                        className="h-5 w-5 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                     </div>
                     <div>
                       <h3 className="font-display font-medium mb-1">Email</h3>
-                      <p className="text-muted-foreground">
-                        <a
-                          href="mailto:concierge@zavira.com"
-                          className="hover:text-foreground transition-colors"
-                        >
-                          concierge@zavira.com
-                        </a>
-                      </p>
+                      {contactEmail ? (
+                        <p className="text-muted-foreground">
+                          <a
+                            href={`mailto:${contactEmail}`}
+                            className="hover:text-foreground transition-colors"
+                          >
+                            {contactEmail}
+                          </a>
+                        </p>
+                      ) : (
+                        <p className="text-muted-foreground">
+                          Use the inquiry form to reach our concierge directly.
+                        </p>
+                      )}
                       <p className="text-sm text-muted-foreground mt-1">
                         We respond within 24-48 hours
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex gap-4">
-                    <div className="w-12 h-12 bg-card border border-border flex items-center justify-center flex-shrink-0">
-                      <Phone className="h-5 w-5 text-muted-foreground" />
+                  {phone && (
+                    <div className="flex gap-4">
+                      <div className="w-12 h-12 bg-card border border-border flex items-center justify-center flex-shrink-0">
+                        <Phone
+                          className="h-5 w-5 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <div>
+                        <h3 className="font-display font-medium mb-1">Phone</h3>
+                        <p className="text-muted-foreground">
+                          <a
+                            href={`tel:${phone}`}
+                            className="hover:text-foreground transition-colors"
+                          >
+                            {phone}
+                          </a>
+                        </p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          Bangladesh Standard Time (BST)
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-display font-medium mb-1">Phone</h3>
-                      <p className="text-muted-foreground">
-                        <a
-                          href="tel:+1-800-ZAVIRA"
-                          className="hover:text-foreground transition-colors"
-                        >
-                          +1 (800) ZAVIRA
-                        </a>
-                      </p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Mon-Fri: 9am - 6pm EST
-                      </p>
-                    </div>
-                  </div>
+                  )}
 
                   <div className="flex gap-4">
                     <div className="w-12 h-12 bg-card border border-border flex items-center justify-center flex-shrink-0">
-                      <MapPin className="h-5 w-5 text-muted-foreground" />
+                      <MapPin
+                        className="h-5 w-5 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                     </div>
                     <div>
                       <h3 className="font-display font-medium mb-1">
-                        Headquarters
+                        Location
                       </h3>
                       <address className="text-muted-foreground not-italic">
-                        Zavira Parfums
+                        {brandName}
                         <br />
-                        123 Luxury Avenue
-                        <br />
-                        Paris, France 75001
+                        {address}
                       </address>
                     </div>
                   </div>
 
                   <div className="flex gap-4">
                     <div className="w-12 h-12 bg-card border border-border flex items-center justify-center flex-shrink-0">
-                      <Clock className="h-5 w-5 text-muted-foreground" />
+                      <Clock
+                        className="h-5 w-5 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                     </div>
                     <div>
                       <h3 className="font-display font-medium mb-1">
-                        Business Hours
+                        Concierge Hours
                       </h3>
                       <div className="text-muted-foreground space-y-1">
-                        <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
-                        <p>Saturday: 10:00 AM - 4:00 PM</p>
-                        <p>Sunday: Closed</p>
+                        <p>Saturday to Thursday: 10:00 AM - 7:00 PM BST</p>
+                        <p>Online inquiries monitored daily</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Additional Help */}
                 <div className="mt-12 p-6 bg-card border border-border">
                   <h3 className="font-display font-medium mb-3">Quick Links</h3>
                   <ul className="space-y-2 text-muted-foreground">
@@ -358,5 +393,13 @@ export default function ContactPage() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen dark bg-background" />}>
+      <ContactPageContent />
+    </Suspense>
   );
 }

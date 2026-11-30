@@ -12,7 +12,7 @@ export default function NotFound() {
 
       <div className="relative text-center px-6 animate-reveal">
         <p className="font-sans-luxury text-xs uppercase tracking-[0.35em] text-bronze mb-6">
-          Égarée — Lost in the Atelier
+          Égarée · Lost in the Atelier
         </p>
         <h1 className="font-serif-display italic text-8xl md:text-[9rem] leading-none mb-8">
           Quatre<span className="text-bronze"> · </span>Zéro

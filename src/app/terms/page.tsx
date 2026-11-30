@@ -1,7 +1,16 @@
+import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { getServerSiteConfig } from "@/lib/siteConfigServer";
 
-export default function TermsOfServicePage() {
+export const dynamic = "force-dynamic";
+
+export default async function TermsOfServicePage() {
+  const config = await getServerSiteConfig();
+  const brandName = config.brand.name || "Zavira Parfums";
+  const contactEmail = config.brand.contactEmail.trim();
+  const address = config.brand.address.trim() || config.commerce.countryName;
+
   return (
     <div className="min-h-screen dark">
       <Header />
@@ -12,103 +21,103 @@ export default function TermsOfServicePage() {
               <h1 className="font-display text-4xl md:text-5xl font-medium mb-4">
                 Terms of Service
               </h1>
-              <p className="text-muted-foreground">Last updated: December 2024</p>
+              <p className="text-muted-foreground">
+                Store terms for {brandName}
+              </p>
             </header>
 
             <div className="prose prose-invert prose-lg max-w-none">
               <article className="space-y-8">
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">1. Acceptance of Terms</h2>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    1. Acceptance of Terms
+                  </h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    By accessing and using the Zavira Parfums website, you accept and agree to be
-                    bound by these Terms of Service. If you do not agree to these terms, please do
-                    not use our website.
+                    By accessing and ordering from {brandName}, you agree to
+                    these Terms of Service. Please review them carefully before
+                    placing an order.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">2. Products and Services</h2>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    2. Products &amp; Pricing
+                  </h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    All products are subject to availability. We reserve the right to discontinue
-                    any product at any time. Prices are subject to change without notice. Product
-                    images are for illustrative purposes and may vary slightly from actual products.
+                    All catalog editions are listed in{" "}
+                    {config.commerce.currencyCode} (
+                    {config.commerce.currencySymbol}) and are subject to
+                    available inventory. We reserve the right to update product
+                    availability or prices prior to order acceptance.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">3. Orders and Payment</h2>
-                  <p className="text-muted-foreground leading-relaxed mb-4">
-                    When you place an order, you are offering to purchase a product. We reserve the
-                    right to refuse or cancel any order. Payment must be received before orders are
-                    processed. We accept payment methods as displayed at checkout.
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    3. Orders &amp; Payment
+                  </h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Submitting an order initiates confirmation against current
+                    stock and enabled payment options displayed at checkout.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">4. Shipping</h2>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    4. Shipping &amp; Returns
+                  </h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    Shipping times and costs vary by destination and shipping method selected.
-                    Delivery times are estimates and not guaranteed. Risk of loss and title for
-                    items pass to you upon delivery to the carrier.
+                    Delivery timelines are estimates per shipping zone. Unopened
+                    bottles in original sealed packaging may be returned within
+                    30 days of delivery. See{" "}
+                    <Link
+                      href="/shipping"
+                      className="underline hover:text-foreground"
+                    >
+                      Shipping &amp; Returns
+                    </Link>{" "}
+                    for complete details.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">5. Returns and Refunds</h2>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    5. User Accounts
+                  </h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    We accept returns of unopened products within 30 days of delivery. Products must
-                    be in their original packaging. Refunds will be processed to the original payment
-                    method within 5-10 business days of receiving the return. See our Shipping &amp;
-                    Returns page for complete details.
+                    You are responsible for safeguarding your account password
+                    and notifying us promptly if unauthorized access is
+                    suspected.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">6. Intellectual Property</h2>
+                  <h2 className="font-display text-2xl font-medium mb-4">
+                    6. Contact
+                  </h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    All content on this website, including text, graphics, logos, images, and
-                    software, is the property of Zavira Parfums and is protected by copyright and
-                    trademark laws. You may not reproduce, distribute, or create derivative works
-                    without our express written permission.
+                    For questions regarding these Terms, contact us via{" "}
+                    {contactEmail ? (
+                      <a
+                        href={`mailto:${contactEmail}`}
+                        className="underline hover:text-foreground"
+                      >
+                        {contactEmail}
+                      </a>
+                    ) : (
+                      <Link
+                        href="/contact"
+                        className="underline hover:text-foreground"
+                      >
+                        our Contact page
+                      </Link>
+                    )}
+                    .
                   </p>
-                </section>
-
-                <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">7. User Accounts</h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    You are responsible for maintaining the confidentiality of your account
-                    credentials and for all activities that occur under your account. You agree to
-                    notify us immediately of any unauthorized use of your account.
-                  </p>
-                </section>
-
-                <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">8. Limitation of Liability</h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Zavira Parfums shall not be liable for any indirect, incidental, special,
-                    consequential, or punitive damages arising from your use of our website or
-                    products. Our liability is limited to the amount paid for the product in question.
-                  </p>
-                </section>
-
-                <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">9. Governing Law</h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    These Terms shall be governed by and construed in accordance with applicable law.
-                  </p>
-                </section>
-
-                <section>
-                  <h2 className="font-display text-2xl font-medium mb-4">10. Contact</h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    For questions regarding these Terms of Service, please contact us at:
-                  </p>
-                  <address className="text-muted-foreground not-italic mt-4">
-                    Zavira Parfums
-                    <br />
-                    Email: legal@zavira.com
-                    <br />
-                    Address: 123 Luxury Avenue, Paris, France
+                  <address className="text-muted-foreground not-italic mt-4 space-y-1">
+                    <p>{brandName}</p>
+                    {contactEmail && <p>Email: {contactEmail}</p>}
+                    <p>Location: {address}</p>
                   </address>
                 </section>
               </article>
