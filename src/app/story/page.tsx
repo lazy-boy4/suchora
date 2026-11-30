@@ -28,7 +28,7 @@ const pillars = [
 
 export default async function StoryPage() {
   const siteConfig = await getServerSiteConfig();
-  const brandName = siteConfig.brand.name || "Zavira";
+  const brandName = siteConfig.brand.name || "Suchora";
 
   return (
     <div className="min-h-screen dark">

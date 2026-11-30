@@ -2,7 +2,13 @@ import { NextRequest } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { passwordResetTokens, requireDb, users } from "@/db";
-import { assertAllowedOrigin, fail, getClientIp, handleApiError, ok } from "@/lib/api";
+import {
+  assertAllowedOrigin,
+  fail,
+  getClientIp,
+  handleApiError,
+  ok,
+} from "@/lib/api";
 import { generateOpaqueToken, hashToken } from "@/lib/auth";
 import { sendTransactionalEmail } from "@/lib/email";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/rateLimit";
@@ -16,7 +22,10 @@ export async function POST(request: NextRequest) {
   if (originError) return originError;
 
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`auth:forgot:${ip}`, { limit: 5, windowMs: 15 * 60_000 });
+  const limit = checkRateLimit(`auth:forgot:${ip}`, {
+    limit: 5,
+    windowMs: 15 * 60_000,
+  });
   if (!limit.allowed) return rateLimitExceededResponse(limit.retryAfterSec);
 
   try {
@@ -43,16 +52,18 @@ export async function POST(request: NextRequest) {
         expiresAt: new Date(Date.now() + 60 * 60_000),
       });
 
-      const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+      const baseUrl =
+        process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
       await sendTransactionalEmail({
         to: user.email,
-        subject: "Reset your Zavira password",
+        subject: "Reset your Suchora password",
         text: `Reset your password using this link within 1 hour: ${baseUrl}/auth?reset=${rawToken}`,
       });
     }
 
     return ok({
-      message: "If an account exists for that email, a password reset link has been sent.",
+      message:
+        "If an account exists for that email, a password reset link has been sent.",
     });
   } catch (error) {
     return handleApiError(error);

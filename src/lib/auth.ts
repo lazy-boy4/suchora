@@ -20,9 +20,9 @@ export interface AuthUser {
 }
 
 export const BCRYPT_COST = 12;
-export const ACCESS_COOKIE_NAME = "zavira_access_token";
-export const REFRESH_COOKIE_NAME = "zavira_refresh_token";
-export const ORDER_RECEIPT_COOKIE_NAME = "zavira_order_receipt";
+export const ACCESS_COOKIE_NAME = "suchora_access_token";
+export const REFRESH_COOKIE_NAME = "suchora_refresh_token";
+export const ORDER_RECEIPT_COOKIE_NAME = "suchora_order_receipt";
 
 const ACCESS_TTL_SECONDS = 15 * 60; // 15 minutes
 const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days

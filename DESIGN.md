@@ -1,10 +1,10 @@
-# Zavira Parfums Design Direction
+# Suchora Parfums Design Direction
 
 `Dial: ENERGY 2 / RHYTHM 2 / MOTION 1`
 
 ## Identity & Mood
 
-- **Product:** Zavira Parfums, an editorial luxury fragrance emporium serving Bangladesh (`BDT / ৳`) with custom admin operations.
+- **Product:** Suchora Parfums, an editorial luxury fragrance emporium serving Bangladesh (`BDT / ৳`) with custom admin operations.
 - **Character:** Quiet nocturnal editorial, tactile print restraint, warm bronze highlights against deep obsidian ink.
 - **Theme:** Fixed dark mode across storefront and admin (`Midnight & Bronze`), paired with explicit CSS `color-scheme: dark` so native controls match. (Do not expose a half-wired light theme toggle unless explicitly requested.)
 

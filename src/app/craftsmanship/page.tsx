@@ -8,7 +8,7 @@ const craftStages = [
     step: "Stage I",
     title: "Raw Material Selection",
     image: "/images/hero-perfume.jpg",
-    alt: "Zavira perfume flacon illuminated in dark studio",
+    alt: "Suchora perfume flacon illuminated in dark studio",
     body: "Each fragrance starts with expressive aromatics chosen for purity and balance, pairing dark woods, amber accords, spice, and crisp botanical top notes.",
   },
   {
@@ -107,7 +107,7 @@ export default function CraftsmanshipPage() {
               settle before it ever reaches the skin.&rdquo;
             </blockquote>
             <cite className="text-muted-foreground not-italic block mb-8">
-              Zavira Atelier
+              Suchora Atelier
             </cite>
             <Link
               href="/shop"

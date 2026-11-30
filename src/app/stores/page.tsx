@@ -42,7 +42,7 @@ export default function StoreLocatorPage() {
         ? [
             {
               id: "flagship",
-              name: `${config.brand.name || "Zavira"} Flagship Desk`,
+              name: `${config.brand.name || "Suchora"} Flagship Desk`,
               type: "Showroom & Concierge",
               address: config.brand.address.trim(),
               city: config.commerce.countryName || "Bangladesh",
@@ -73,7 +73,7 @@ export default function StoreLocatorPage() {
             </h1>
             <p className="text-muted-foreground max-w-xl mx-auto mb-8">
               Visit or arrange a personal consultation to explore the complete
-              Zavira collection.
+              Suchora collection.
             </p>
 
             <div className="max-w-md mx-auto">
@@ -95,7 +95,7 @@ export default function StoreLocatorPage() {
         <section className="py-16 bg-background">
           <div className="container mx-auto px-4 lg:px-8">
             <h2 className="font-display text-2xl font-medium mb-8">
-              Zavira Boutiques
+              Suchora Boutiques
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

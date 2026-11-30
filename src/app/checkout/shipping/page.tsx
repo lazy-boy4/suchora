@@ -176,8 +176,22 @@ export default function CheckoutShippingPage() {
     <div className="dark min-h-screen bg-background">
       <header className="border-b border-border">
         <div className="container mx-auto px-4 py-4">
-          <Link href="/" className="font-display text-2xl tracking-widest">
-            ZAVIRA
+          <Link
+            href="/"
+            className="inline-flex items-center gap-3 font-display text-2xl tracking-widest"
+          >
+            <img
+              src={
+                config.brand.logoDarkUrl ||
+                config.brand.logoUrl ||
+                "/images/suchora-logo.svg"
+              }
+              alt={config.brand.logoAlt || "Suchora"}
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 object-contain"
+            />
+            <span>{(config.brand.name || "Suchora").toUpperCase()}</span>
           </Link>
         </div>
       </header>
@@ -606,7 +620,9 @@ export default function CheckoutShippingPage() {
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
             <p>
-              © {new Date().getFullYear()} ZAVIRA Parfums. All rights reserved.
+              © {new Date().getFullYear()}{" "}
+              {(config.brand.name || "Suchora").toUpperCase()} Parfums. All
+              rights reserved.
             </p>
             <nav className="flex gap-6">
               <Link

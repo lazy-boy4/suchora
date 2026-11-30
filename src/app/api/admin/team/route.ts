@@ -3,7 +3,12 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { requireDb, userRoles, users } from "@/db";
 import { assertAllowedOrigin, fail, handleApiError, ok } from "@/lib/api";
-import { generateOpaqueToken, hashPassword, pickHighestRole, requireRole } from "@/lib/auth";
+import {
+  generateOpaqueToken,
+  hashPassword,
+  pickHighestRole,
+  requireRole,
+} from "@/lib/auth";
 import { sendTransactionalEmail } from "@/lib/email";
 
 const inviteMemberSchema = z.object({
@@ -51,7 +56,9 @@ export async function GET(request: NextRequest) {
       } else {
         byUser.set(row.id, {
           id: row.id,
-          name: [row.firstName, row.lastName].filter(Boolean).join(" ") || row.email,
+          name:
+            [row.firstName, row.lastName].filter(Boolean).join(" ") ||
+            row.email,
           email: row.email,
           roles: [row.role],
           lastActive: row.updatedAt.toISOString(),
@@ -115,7 +122,12 @@ export async function POST(request: NextRequest) {
       } else {
         await tx
           .delete(userRoles)
-          .where(and(eq(userRoles.userId, userId), inArray(userRoles.role, ["manager", "staff"])));
+          .where(
+            and(
+              eq(userRoles.userId, userId),
+              inArray(userRoles.role, ["manager", "staff"])
+            )
+          );
       }
 
       await tx
@@ -128,8 +140,8 @@ export async function POST(request: NextRequest) {
 
     await sendTransactionalEmail({
       to: member.email,
-      subject: "You have been invited to Zavira Atelier Admin",
-      text: `You have been assigned the ${member.role} role at Zavira. Reset your password on /auth to sign in.`,
+      subject: "You have been invited to Suchora Atelier Admin",
+      text: `You have been assigned the ${member.role} role at Suchora. Reset your password on /auth to sign in.`,
     });
 
     return ok({ member }, undefined, 201);

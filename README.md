@@ -1,10 +1,10 @@
-# Zavira Parfums
+# Suchora Parfums
 
 Luxury fragrance e-commerce storefront and admin platform built for Bangladesh (`BDT / ৳`) with Next.js App Router, PostgreSQL, and Drizzle ORM.
 
 ## Overview
 
-Zavira Parfums pairs an editorial dark storefront (`Midnight & Bronze` theme) with an integrated operations console at `/admin`. Store configuration, content pages, shipping zones, and Bangladesh payment settings live in a Zod-validated `SiteConfig` persisted in PostgreSQL (`store_settings`).
+Suchora Parfums pairs an editorial dark storefront (`Midnight & Bronze` theme) with an integrated operations console at `/admin`. Store configuration, content pages, shipping zones, and Bangladesh payment settings live in a Zod-validated `SiteConfig` persisted in PostgreSQL (`store_settings`).
 
 ## Features
 

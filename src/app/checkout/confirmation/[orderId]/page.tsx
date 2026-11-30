@@ -91,7 +91,7 @@ export default async function OrderConfirmationPage({
                 Order Confirmed
               </h1>
               <p className="text-muted-foreground">
-                Thank you for choosing ZAVIRA. Your essence is being prepared.
+                Thank you for choosing SUCHORA. Your essence is being prepared.
               </p>
               <p className="text-xs text-muted-foreground tracking-widest mt-4">
                 ORDER #{order.orderNumber}

@@ -25,13 +25,17 @@ const statusBodySchema = z.object({
 
 async function handleStatusUpdate(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   const originError = assertAllowedOrigin(request);
   if (originError) return originError;
 
   try {
-    const { user, errorResponse } = await requireRole(request, ["owner", "manager", "staff"]);
+    const { user, errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+      "staff",
+    ]);
     if (errorResponse) return errorResponse;
 
     const { id } = await context.params;
@@ -56,14 +60,18 @@ async function handleStatusUpdate(
         .update(orders)
         .set({
           status: parsed.status,
-          ...(parsed.paymentStatus ? { paymentStatus: parsed.paymentStatus } : {}),
+          ...(parsed.paymentStatus
+            ? { paymentStatus: parsed.paymentStatus }
+            : {}),
           ...(parsed.trackingNumber !== undefined
             ? { trackingNumber: parsed.trackingNumber || null }
             : {}),
           ...(parsed.deliveryProvider !== undefined
             ? { deliveryProvider: parsed.deliveryProvider || null }
             : {}),
-          ...(parsed.status === "shipped" && !existing.shippedAt ? { shippedAt: new Date() } : {}),
+          ...(parsed.status === "shipped" && !existing.shippedAt
+            ? { shippedAt: new Date() }
+            : {}),
           ...(parsed.status === "delivered" && !existing.deliveredAt
             ? { deliveredAt: new Date() }
             : {}),
@@ -90,7 +98,7 @@ async function handleStatusUpdate(
     if (parsed.status === "shipped" || parsed.status === "delivered") {
       await sendTransactionalEmail({
         to: updated.customerEmail,
-        subject: `Zavira Order ${updated.orderNumber} — ${parsed.status}`,
+        subject: `Suchora Order ${updated.orderNumber} — ${parsed.status}`,
         text: `Your order ${updated.orderNumber} is now ${parsed.status}.${updated.trackingNumber ? ` Tracking: ${updated.trackingNumber}` : ""}`,
       });
     }
@@ -103,14 +111,14 @@ async function handleStatusUpdate(
 
 export async function PUT(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   return handleStatusUpdate(request, context);
 }
 
 export async function PATCH(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   return handleStatusUpdate(request, context);
 }

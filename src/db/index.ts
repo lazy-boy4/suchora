@@ -5,8 +5,8 @@ import * as schema from "./schema";
 export type Database = PostgresJsDatabase<typeof schema>;
 
 const globalForDb = globalThis as unknown as {
-  zaviraPgClient?: postgres.Sql;
-  zaviraDb?: Database;
+  suchoraPgClient?: postgres.Sql;
+  suchoraDb?: Database;
 };
 
 export function isDatabaseConfigured(): boolean {
@@ -17,18 +17,18 @@ export function getDb(): Database | null {
   const url = process.env.DATABASE_URL?.trim();
   if (!url) return null;
 
-  if (!globalForDb.zaviraDb) {
+  if (!globalForDb.suchoraDb) {
     const client = postgres(url, {
       max: 10,
       idle_timeout: 20,
       connect_timeout: 10,
       prepare: false,
     });
-    globalForDb.zaviraPgClient = client;
-    globalForDb.zaviraDb = drizzle(client, { schema });
+    globalForDb.suchoraPgClient = client;
+    globalForDb.suchoraDb = drizzle(client, { schema });
   }
 
-  return globalForDb.zaviraDb;
+  return globalForDb.suchoraDb;
 }
 
 export function requireDb(): Database {

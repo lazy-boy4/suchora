@@ -51,32 +51,32 @@ export async function generateMetadata(): Promise<Metadata> {
     title: {
       default:
         config.seo.defaultTitle ||
-        "Zavira - Luxury Fragrances | Essence of the Noir",
-      template: config.seo.titleTemplate || "%s | Zavira",
+        "Suchora - Luxury Fragrances | Essence of the Noir",
+      template: config.seo.titleTemplate || "%s | Suchora",
     },
     description:
       config.seo.defaultDescription ||
-      "Zavira - Essence of the Noir. Luxury fragrances crafted for those who dare to stand apart.",
+      "Suchora - Essence of the Noir. Luxury fragrances crafted for those who dare to stand apart.",
     keywords: [
-      "Zavira",
+      "Suchora",
       "luxury perfume",
       "eau de parfum",
       "fragrance",
       "noir collection",
     ],
-    authors: [{ name: config.brand.name || "Zavira Parfums" }],
+    authors: [{ name: config.brand.name || "Suchora Parfums" }],
     openGraph: {
       title:
         config.seo.defaultTitle ||
-        "Zavira - Luxury Fragrances | Essence of the Noir",
+        "Suchora - Luxury Fragrances | Essence of the Noir",
       description:
         config.seo.defaultDescription ||
-        "Discover Zavira's signature collection of luxury fragrances.",
+        "Discover Suchora's signature collection of luxury fragrances.",
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      site: "@ZaviraParfums",
+      site: "@SuchoraParfums",
     },
   };
 }

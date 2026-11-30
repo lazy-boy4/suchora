@@ -84,7 +84,7 @@ function ContactPageContent() {
     }
   };
 
-  const brandName = config.brand.name || "Zavira Parfums";
+  const brandName = config.brand.name || "Suchora Parfums";
   const contactEmail = config.brand.contactEmail.trim();
   const phone = config.brand.phone.trim();
   const address = config.brand.address.trim() || config.commerce.countryName;

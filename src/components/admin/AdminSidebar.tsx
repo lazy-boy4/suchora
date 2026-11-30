@@ -187,17 +187,17 @@ export default function AdminSidebar({
           <Link
             href="/admin"
             onClick={onNavigate}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2.5"
           >
             <img
-              src="/images/zavira-logo.png"
-              alt="Zavira"
-              width={128}
-              height={32}
-              className="h-8 w-auto"
+              src="/images/suchora-logo.svg"
+              alt="Suchora"
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 object-contain"
             />
             <span className="font-serif-display italic text-lg text-bronze">
-              Atelier
+              Suchora Atelier
             </span>
           </Link>
         )}

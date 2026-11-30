@@ -158,8 +158,22 @@ export function CheckoutPaymentClient({
     <div className="dark min-h-screen bg-background">
       <header className="border-b border-border">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="font-display text-2xl tracking-widest">
-            ZAVIRA
+          <Link
+            href="/"
+            className="inline-flex items-center gap-3 font-display text-2xl tracking-widest"
+          >
+            <img
+              src={
+                config.brand.logoDarkUrl ||
+                config.brand.logoUrl ||
+                "/images/suchora-logo.svg"
+              }
+              alt={config.brand.logoAlt || "Suchora"}
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 object-contain"
+            />
+            <span>{(config.brand.name || "Suchora").toUpperCase()}</span>
           </Link>
           <nav
             aria-label="Checkout shortcuts"

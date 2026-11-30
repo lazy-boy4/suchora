@@ -55,7 +55,7 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_KEY = "zavira_cart";
+const CART_STORAGE_KEY = "suchora_cart";
 const MAX_QUANTITY_PER_ITEM = 10;
 const MAX_ITEMS_IN_CART = 20;
 
@@ -112,7 +112,9 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
       return { ...state, items: action.payload, isLoading: false };
 
     case "ADD_ITEM": {
-      const existingIndex = state.items.findIndex((item) => item.id === action.payload.id);
+      const existingIndex = state.items.findIndex(
+        (item) => item.id === action.payload.id
+      );
       if (existingIndex >= 0) {
         const newItems = state.items.map((item, index) =>
           index === existingIndex
@@ -120,10 +122,10 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
                 ...item,
                 quantity: Math.min(
                   item.quantity + action.payload.quantity,
-                  MAX_QUANTITY_PER_ITEM,
+                  MAX_QUANTITY_PER_ITEM
                 ),
               }
-            : item,
+            : item
         );
         return { ...state, items: newItems };
       }
@@ -135,18 +137,26 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
           ...state.items,
           {
             ...action.payload,
-            quantity: Math.max(1, Math.min(action.payload.quantity, MAX_QUANTITY_PER_ITEM)),
+            quantity: Math.max(
+              1,
+              Math.min(action.payload.quantity, MAX_QUANTITY_PER_ITEM)
+            ),
           },
         ],
       };
     }
 
     case "UPDATE_QUANTITY": {
-      const validQuantity = Math.max(1, Math.min(action.payload.quantity, MAX_QUANTITY_PER_ITEM));
+      const validQuantity = Math.max(
+        1,
+        Math.min(action.payload.quantity, MAX_QUANTITY_PER_ITEM)
+      );
       return {
         ...state,
         items: state.items.map((item) =>
-          item.id === action.payload.id ? { ...item, quantity: validQuantity } : item,
+          item.id === action.payload.id
+            ? { ...item, quantity: validQuantity }
+            : item
         ),
       };
     }
@@ -168,10 +178,15 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
   }
 };
 
-export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { config: siteConfig } = useSiteConfig();
-  const [state, dispatch] = useReducer(cartReducer, { items: [], isLoading: true });
+  const [state, dispatch] = useReducer(cartReducer, {
+    items: [],
+    isLoading: true,
+  });
   const syncedAuthRef = useRef(false);
 
   useEffect(() => {
@@ -232,7 +247,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addItem = useCallback(
     (item: Omit<CartItem, "quantity"> & { quantity?: number }) => {
-      const quantity = Math.max(1, Math.min(item.quantity ?? 1, MAX_QUANTITY_PER_ITEM));
+      const quantity = Math.max(
+        1,
+        Math.min(item.quantity ?? 1, MAX_QUANTITY_PER_ITEM)
+      );
       dispatch({ type: "ADD_ITEM", payload: { ...item, quantity } });
 
       if (isAuthenticated && item.productId) {
@@ -255,14 +273,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           .catch(() => undefined);
       }
     },
-    [isAuthenticated],
+    [isAuthenticated]
   );
 
   const updateQuantity = useCallback(
     (id: string, quantity: number) => {
       const validQty = Math.max(1, Math.min(quantity, MAX_QUANTITY_PER_ITEM));
       const target = state.items.find((i) => i.id === id);
-      dispatch({ type: "UPDATE_QUANTITY", payload: { id, quantity: validQty } });
+      dispatch({
+        type: "UPDATE_QUANTITY",
+        payload: { id, quantity: validQty },
+      });
 
       if (isAuthenticated && target?.productId) {
         void fetch("/api/cart/items", {
@@ -277,7 +298,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }).catch(() => undefined);
       }
     },
-    [isAuthenticated, state.items],
+    [isAuthenticated, state.items]
   );
 
   const removeItem = useCallback(
@@ -297,14 +318,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }).catch(() => undefined);
       }
     },
-    [isAuthenticated, state.items],
+    [isAuthenticated, state.items]
   );
 
   const clearCart = useCallback(() => {
     dispatch({ type: "CLEAR_CART" });
     clearGuestCart();
     if (isAuthenticated) {
-      void fetch("/api/cart", { method: "DELETE", credentials: "include" }).catch(() => undefined);
+      void fetch("/api/cart", {
+        method: "DELETE",
+        credentials: "include",
+      }).catch(() => undefined);
     }
   }, [isAuthenticated]);
 
@@ -318,12 +342,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         })),
         siteConfig,
       }),
-    [state.items, siteConfig],
+    [state.items, siteConfig]
   );
 
   const getItemCount = useCallback(
     () => state.items.reduce((sum, item) => sum + item.quantity, 0),
-    [state.items],
+    [state.items]
   );
 
   const getSubtotal = useCallback(() => totals.subtotal, [totals.subtotal]);
@@ -341,7 +365,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         shippingZoneId: zoneId,
       }).shippingCost;
     },
-    [state.items, siteConfig, totals.shippingCost],
+    [state.items, siteConfig, totals.shippingCost]
   );
 
   const getTax = useCallback(() => totals.taxAmount, [totals.taxAmount]);
@@ -359,7 +383,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         shippingZoneId: zoneId,
       }).total;
     },
-    [state.items, siteConfig, totals.total],
+    [state.items, siteConfig, totals.total]
   );
 
   const value: CartContextType = {

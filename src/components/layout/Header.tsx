@@ -25,7 +25,7 @@ export const Header = () => {
   const logoSrc =
     config.brand.logoDarkUrl ||
     config.brand.logoUrl ||
-    "/images/zavira-logo.png";
+    "/images/suchora-logo.svg";
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -94,15 +94,18 @@ export const Header = () => {
 
             <Link
               href="/"
-              className="flex items-center justify-center flex-1 lg:flex-none"
+              className="flex items-center justify-center flex-1 lg:flex-none gap-3"
             >
               <img
                 src={logoSrc}
-                alt={config.brand.logoAlt || "Zavira"}
-                width={128}
-                height={32}
-                className="h-8 w-auto invert dark:invert-0"
+                alt={config.brand.logoAlt || "Suchora"}
+                width={44}
+                height={44}
+                className="h-11 w-11 shrink-0 object-contain"
               />
+              <span className="font-display text-lg sm:text-xl tracking-[0.22em] uppercase text-ivory">
+                {config.brand.name || "Suchora"}
+              </span>
             </Link>
 
             <div className="hidden lg:flex items-center gap-10">

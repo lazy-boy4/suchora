@@ -43,7 +43,7 @@ export const Newsletter = ({ config }: NewsletterProps) => {
       }
 
       toast({
-        title: "Welcome to Zavira",
+        title: "Welcome to Suchora",
         description:
           "You are now part of the inner circle. Watch your inbox for the next dispatch.",
       });

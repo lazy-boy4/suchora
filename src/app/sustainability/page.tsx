@@ -70,7 +70,7 @@ export default function SustainabilityPage() {
               <div className="aspect-[4/3] bg-muted border border-bronze/20 overflow-hidden">
                 <img
                   src="/images/product-velvet.jpg"
-                  alt="Zavira Velvet flacon"
+                  alt="Suchora Velvet flacon"
                   width={800}
                   height={600}
                   loading="lazy"
@@ -97,7 +97,7 @@ export default function SustainabilityPage() {
               <div className="lg:order-2 aspect-[4/3] bg-muted border border-bronze/20 overflow-hidden">
                 <img
                   src="/images/product-box.png"
-                  alt="Recyclable Zavira protective box"
+                  alt="Recyclable Suchora protective box"
                   width={800}
                   height={600}
                   loading="lazy"
@@ -125,7 +125,7 @@ export default function SustainabilityPage() {
               endure.&rdquo;
             </blockquote>
             <cite className="text-muted-foreground not-italic block mb-8">
-              Zavira Atelier
+              Suchora Atelier
             </cite>
             <Link
               href="/contact?subject=Sustainability%20%26%20Ingredients"

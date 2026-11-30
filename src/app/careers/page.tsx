@@ -43,7 +43,7 @@ export default function CareersPage() {
               Join Our Team
             </p>
             <h1 className="font-display text-4xl md:text-6xl font-medium mb-6">
-              Careers at Zavira
+              Careers at Suchora
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
               We collaborate with thoughtful storytellers, retail advisors, and
@@ -119,7 +119,7 @@ export default function CareersPage() {
               <div className="aspect-[4/3] bg-muted border border-bronze/20 overflow-hidden">
                 <img
                   src="/images/product-midnight.jpg"
-                  alt="Zavira Midnight fragrance display"
+                  alt="Suchora Midnight fragrance display"
                   width={800}
                   height={600}
                   loading="lazy"

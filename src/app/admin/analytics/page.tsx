@@ -133,7 +133,7 @@ export default function AdminAnalyticsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `zavira-analytics-${timeRange}.csv`;
+    link.download = `suchora-analytics-${timeRange}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };

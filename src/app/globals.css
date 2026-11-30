@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    /* Zavira Luxury Light Theme */
+    /* Suchora Luxury Light Theme */
     --background: 0 0% 96%;
     --foreground: 240 10% 4%;
 
@@ -35,7 +35,7 @@
 
     --radius: 0.25rem;
 
-    /* Zavira Custom Tokens */
+    /* Suchora Custom Tokens */
     --silver: 240 5% 84%;
     --silver-foreground: 240 10% 4%;
     --surface: 0 0% 100%;
@@ -59,7 +59,7 @@
   }
 
   .dark {
-    /* Zavira Midnight & Bronze: artistic luxury dark theme */
+    /* Suchora Midnight & Bronze: artistic luxury dark theme */
     --background: 240 25% 4%;
     --foreground: 40 30% 96%;
 
@@ -88,7 +88,7 @@
     --input: 33 22% 38%;
     --ring: 33 44% 51%;
 
-    /* Zavira Custom Tokens - Dark */
+    /* Suchora Custom Tokens - Dark */
     --silver: 240 5% 84%;
     --silver-foreground: 240 10% 4%;
     --surface: 240 10% 7%;
@@ -111,7 +111,7 @@
     --sidebar-ring: 217 91% 60%;
   }
 
-  /* Zavira Landing: Midnight & Bronze artistic tokens */
+  /* Suchora Landing: Midnight & Bronze artistic tokens */
   :root,
   .dark {
     --midnight: 240 25% 4%; /* #08080d */

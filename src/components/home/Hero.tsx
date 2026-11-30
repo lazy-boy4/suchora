@@ -10,7 +10,7 @@ export const Hero = ({ config }: HeroProps) => {
   if (config && !config.enabled) return null;
 
   const tagline = config?.tagline || "Volume I · The Atelier";
-  const heading = config?.heading || "Zavira Cinétique";
+  const heading = config?.heading || "Suchora Cinétique";
   const description =
     config?.description ||
     "A masterful blend of cedarwood, amber noir, and the subtle movement of light. Composed for the curated soul who finds beauty in the shadows.";

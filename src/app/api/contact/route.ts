@@ -1,6 +1,12 @@
 import { NextRequest } from "next/server";
 import { contactMessages, requireDb } from "@/db";
-import { assertAllowedOrigin, fail, getClientIp, handleApiError, ok } from "@/lib/api";
+import {
+  assertAllowedOrigin,
+  fail,
+  getClientIp,
+  handleApiError,
+  ok,
+} from "@/lib/api";
 import { sendTransactionalEmail } from "@/lib/email";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/rateLimit";
 import { contactSchema } from "@/lib/validations";
@@ -10,7 +16,10 @@ export async function POST(request: NextRequest) {
   if (originError) return originError;
 
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`contact:${ip}`, { limit: 10, windowMs: 15 * 60_000 });
+  const limit = checkRateLimit(`contact:${ip}`, {
+    limit: 10,
+    windowMs: 15 * 60_000,
+  });
   if (!limit.allowed) return rateLimitExceededResponse(limit.retryAfterSec);
 
   try {
@@ -33,7 +42,7 @@ export async function POST(request: NextRequest) {
       .returning({ id: contactMessages.id });
 
     await sendTransactionalEmail({
-      to: process.env.SMTP_FROM || "concierge@zavira.com",
+      to: process.env.SMTP_FROM || "concierge@suchora.com",
       subject: `[Contact] ${parsed.subject}`,
       text: `From: ${parsed.name} <${parsed.email}>\n\n${parsed.message}`,
     });

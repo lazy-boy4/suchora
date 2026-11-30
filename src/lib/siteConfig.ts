@@ -151,12 +151,12 @@ export type SiteConfig = z.infer<typeof siteConfigSchema>;
 
 export const defaultSiteConfig: SiteConfig = {
   brand: {
-    name: "Zavira",
+    name: "Suchora",
     tagline: "",
     logoUrl: "",
     logoLightUrl: "",
     logoDarkUrl: "",
-    logoAlt: "Zavira",
+    logoAlt: "Suchora",
     faviconUrl: "",
     description: "",
     contactEmail: "",
@@ -165,8 +165,8 @@ export const defaultSiteConfig: SiteConfig = {
     socialLinks: [],
   },
   seo: {
-    titleTemplate: "%s | Zavira",
-    defaultTitle: "Zavira",
+    titleTemplate: "%s | Suchora",
+    defaultTitle: "Suchora",
     defaultDescription: "",
   },
   theme: {
@@ -191,7 +191,7 @@ export const defaultSiteConfig: SiteConfig = {
     hero: {
       enabled: true,
       tagline: "Volume I · The Atelier",
-      heading: "Zavira Cinétique",
+      heading: "Suchora Cinétique",
       subheading: "",
       description:
         "A masterful blend of cedarwood, amber noir, and the subtle movement of light. Composed for the curated soul who finds beauty in the shadows.",
@@ -214,7 +214,7 @@ export const defaultSiteConfig: SiteConfig = {
     },
     brandStory: {
       enabled: true,
-      tagline: "The Zavira Manifesto",
+      tagline: "The Suchora Manifesto",
       heading: "",
       paragraphs: [],
       quote:

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TermsOfServicePage() {
   const config = await getServerSiteConfig();
-  const brandName = config.brand.name || "Zavira Parfums";
+  const brandName = config.brand.name || "Suchora Parfums";
   const contactEmail = config.brand.contactEmail.trim();
   const address = config.brand.address.trim() || config.commerce.countryName;
 

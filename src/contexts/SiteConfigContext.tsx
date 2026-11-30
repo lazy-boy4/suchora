@@ -8,7 +8,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { defaultSiteConfig, siteConfigSchema, type SiteConfig } from "@/lib/siteConfig";
+import {
+  defaultSiteConfig,
+  siteConfigSchema,
+  type SiteConfig,
+} from "@/lib/siteConfig";
 
 interface SiteConfigSaveResult {
   success: boolean;
@@ -23,8 +27,10 @@ interface SiteConfigContextValue {
   resetConfig: () => Promise<SiteConfigSaveResult>;
 }
 
-const SITE_CONFIG_CHANNEL = "zavira_site_config_sync";
-const SiteConfigContext = createContext<SiteConfigContextValue | undefined>(undefined);
+const SITE_CONFIG_CHANNEL = "suchora_site_config_sync";
+const SiteConfigContext = createContext<SiteConfigContextValue | undefined>(
+  undefined
+);
 
 export function SiteConfigProvider({
   children,
@@ -36,7 +42,7 @@ export function SiteConfigProvider({
   const [config, setConfig] = useState<SiteConfig>(() =>
     initialConfig
       ? siteConfigSchema.parse(initialConfig)
-      : siteConfigSchema.parse(defaultSiteConfig),
+      : siteConfigSchema.parse(defaultSiteConfig)
   );
   const [isSaving, setIsSaving] = useState(false);
 
@@ -80,47 +86,55 @@ export function SiteConfigProvider({
     }
   };
 
-  const saveConfig = useCallback(async (nextConfig: SiteConfig): Promise<SiteConfigSaveResult> => {
-    const validated = siteConfigSchema.safeParse(nextConfig);
-    if (!validated.success) {
-      return {
-        success: false,
-        error: validated.error.issues[0]?.message ?? "Invalid store settings.",
-      };
-    }
-
-    setIsSaving(true);
-    try {
-      const res = await fetch("/api/admin/settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ config: validated.data }),
-      });
-
-      const body = (await res.json().catch(() => ({}))) as {
-        success?: boolean;
-        data?: { config?: SiteConfig };
-        error?: { message?: string };
-      };
-
-      if (!res.ok || !body.success || !body.data?.config) {
+  const saveConfig = useCallback(
+    async (nextConfig: SiteConfig): Promise<SiteConfigSaveResult> => {
+      const validated = siteConfigSchema.safeParse(nextConfig);
+      if (!validated.success) {
         return {
           success: false,
-          error: body.error?.message ?? "Failed to save store settings on server.",
+          error:
+            validated.error.issues[0]?.message ?? "Invalid store settings.",
         };
       }
 
-      const saved = siteConfigSchema.parse(body.data.config);
-      setConfig(saved);
-      broadcast(saved);
-      return { success: true };
-    } catch {
-      return { success: false, error: "Network error while saving settings." };
-    } finally {
-      setIsSaving(false);
-    }
-  }, []);
+      setIsSaving(true);
+      try {
+        const res = await fetch("/api/admin/settings", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ config: validated.data }),
+        });
+
+        const body = (await res.json().catch(() => ({}))) as {
+          success?: boolean;
+          data?: { config?: SiteConfig };
+          error?: { message?: string };
+        };
+
+        if (!res.ok || !body.success || !body.data?.config) {
+          return {
+            success: false,
+            error:
+              body.error?.message ?? "Failed to save store settings on server.",
+          };
+        }
+
+        const saved = siteConfigSchema.parse(body.data.config);
+        setConfig(saved);
+        broadcast(saved);
+        return { success: true };
+      } catch {
+        return {
+          success: false,
+          error: "Network error while saving settings.",
+        };
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    []
+  );
 
   const resetConfig = useCallback(async (): Promise<SiteConfigSaveResult> => {
     setIsSaving(true);
@@ -148,7 +162,10 @@ export function SiteConfigProvider({
       broadcast(restored);
       return { success: true };
     } catch {
-      return { success: false, error: "Network error while restoring defaults." };
+      return {
+        success: false,
+        error: "Network error while restoring defaults.",
+      };
     } finally {
       setIsSaving(false);
     }
@@ -165,6 +182,7 @@ export function SiteConfigProvider({
 
 export function useSiteConfig(): SiteConfigContextValue {
   const context = useContext(SiteConfigContext);
-  if (!context) throw new Error("useSiteConfig must be used within a SiteConfigProvider");
+  if (!context)
+    throw new Error("useSiteConfig must be used within a SiteConfigProvider");
   return context;
 }

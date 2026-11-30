@@ -55,7 +55,7 @@ const createOrderSchema = z.object({
         productId: z.string().uuid(),
         variantId: z.string().uuid().optional().nullable(),
         quantity: z.number().int().min(1).max(10),
-      }),
+      })
     )
     .min(1)
     .max(20)
@@ -79,7 +79,7 @@ const createOrderSchema = z.object({
 function generateOrderNumber(): string {
   const year = new Date().getFullYear();
   const suffix = crypto.randomInt(100000, 999999);
-  return `ZAV-${year}-${suffix}`;
+  return `SUC-${year}-${suffix}`;
 }
 
 export async function GET(request: NextRequest) {
@@ -88,7 +88,10 @@ export async function GET(request: NextRequest) {
     if (errorResponse) return errorResponse;
 
     const db = requireDb();
-    const { page, perPage, offset } = parsePagination(request.nextUrl.searchParams, 10);
+    const { page, perPage, offset } = parsePagination(
+      request.nextUrl.searchParams,
+      10
+    );
 
     const [{ total }] = await db
       .select({ total: sql<number>`count(*)::int` })
@@ -104,7 +107,7 @@ export async function GET(request: NextRequest) {
       .offset(offset);
 
     const orderIds = rows.map((r) => r.id);
-    const itemsByOrder = new Map<string, typeof orderItems.$inferSelect[]>();
+    const itemsByOrder = new Map<string, (typeof orderItems.$inferSelect)[]>();
     if (orderIds.length > 0) {
       const allItems = await db
         .select()
@@ -152,7 +155,10 @@ export async function POST(request: NextRequest) {
   if (originError) return originError;
 
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`orders:create:${ip}`, { limit: 20, windowMs: 15 * 60_000 });
+  const limit = checkRateLimit(`orders:create:${ip}`, {
+    limit: 20,
+    windowMs: 15 * 60_000,
+  });
   if (!limit.allowed) return rateLimitExceededResponse(limit.retryAfterSec);
 
   try {
@@ -170,13 +176,15 @@ export async function POST(request: NextRequest) {
       return fail(
         "SHIPPING_REQUIRED",
         "Shipping information is required before placing an order.",
-        400,
+        400
       );
     }
 
     const siteConfig = await getServerSiteConfig();
     const zoneId = parsed.shippingZoneId ?? cookieDraft?.shippingZoneId;
-    const discountCodeInput = (parsed.discountCode ?? cookieDraft?.discountCode)?.trim().toUpperCase();
+    const discountCodeInput = (parsed.discountCode ?? cookieDraft?.discountCode)
+      ?.trim()
+      .toUpperCase();
 
     const createdOrder = await db.transaction(async (tx) => {
       let requestedItems = parsed.items;
@@ -230,7 +238,7 @@ export async function POST(request: NextRequest) {
             error: fail(
               "PRODUCT_UNAVAILABLE",
               "One or more items in your cart are no longer available.",
-              400,
+              400
             ),
           };
         }
@@ -243,13 +251,17 @@ export async function POST(request: NextRequest) {
             .where(
               and(
                 eq(productVariants.id, reqItem.variantId),
-                eq(productVariants.productId, product.id),
-              ),
+                eq(productVariants.productId, product.id)
+              )
             )
             .limit(1);
           if (!v) {
             return {
-              error: fail("VARIANT_NOT_FOUND", `Selected size for ${product.name} was not found.`, 400),
+              error: fail(
+                "VARIANT_NOT_FOUND",
+                `Selected size for ${product.name} was not found.`,
+                400
+              ),
             };
           }
           variantRow = v;
@@ -262,7 +274,7 @@ export async function POST(request: NextRequest) {
               error: fail(
                 "INSUFFICIENT_STOCK",
                 `Insufficient stock for ${product.name}.`,
-                409,
+                409
               ),
             };
           }
@@ -270,12 +282,18 @@ export async function POST(request: NextRequest) {
           if (variantRow) {
             await tx
               .update(productVariants)
-              .set({ quantity: variantRow.quantity - reqItem.quantity, updatedAt: new Date() })
+              .set({
+                quantity: variantRow.quantity - reqItem.quantity,
+                updatedAt: new Date(),
+              })
               .where(eq(productVariants.id, variantRow.id));
           } else {
             await tx
               .update(products)
-              .set({ quantity: product.quantity - reqItem.quantity, updatedAt: new Date() })
+              .set({
+                quantity: product.quantity - reqItem.quantity,
+                updatedAt: new Date(),
+              })
               .where(eq(products.id, product.id));
           }
         }
@@ -292,7 +310,9 @@ export async function POST(request: NextRequest) {
           productId: product.id,
           variantId: variantRow?.id ?? null,
           productName: product.name,
-          variantName: variantRow?.name ?? (product.volumeMl ? `${product.volumeMl}ml` : null),
+          variantName:
+            variantRow?.name ??
+            (product.volumeMl ? `${product.volumeMl}ml` : null),
           sku: variantRow?.sku ?? product.sku,
           imageUrl: primaryImg?.url ?? null,
           quantity: reqItem.quantity,
@@ -300,12 +320,25 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      const rawSubtotal = resolvedItems.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+      const rawSubtotal = resolvedItems.reduce(
+        (sum, i) => sum + i.unitPrice * i.quantity,
+        0
+      );
 
       if (parsed.paymentMethod === "cod") {
-        const codCheck = validateCodEligibility(siteConfig, rawSubtotal, shippingData.city);
+        const codCheck = validateCodEligibility(
+          siteConfig,
+          rawSubtotal,
+          shippingData.city
+        );
         if (!codCheck.allowed) {
-          return { error: fail("COD_UNAVAILABLE", codCheck.reason ?? "COD unavailable.", 400) };
+          return {
+            error: fail(
+              "COD_UNAVAILABLE",
+              codCheck.reason ?? "COD unavailable.",
+              400
+            ),
+          };
         }
       }
 
@@ -325,18 +358,27 @@ export async function POST(request: NextRequest) {
           !discountRow.isActive ||
           (discountRow.startsAt && discountRow.startsAt > now) ||
           (discountRow.expiresAt && discountRow.expiresAt < now) ||
-          (discountRow.maximumUses !== null && discountRow.currentUses >= discountRow.maximumUses)
+          (discountRow.maximumUses !== null &&
+            discountRow.currentUses >= discountRow.maximumUses)
         ) {
-          return { error: fail("INVALID_DISCOUNT", "Discount code is invalid or expired.", 400) };
+          return {
+            error: fail(
+              "INVALID_DISCOUNT",
+              "Discount code is invalid or expired.",
+              400
+            ),
+          };
         }
 
-        const minPurchase = discountRow.minimumPurchase ? Number(discountRow.minimumPurchase) : null;
+        const minPurchase = discountRow.minimumPurchase
+          ? Number(discountRow.minimumPurchase)
+          : null;
         if (minPurchase !== null && rawSubtotal < minPurchase) {
           return {
             error: fail(
               "DISCOUNT_MINIMUM_NOT_MET",
               `Minimum order of ৳${minPurchase} required for code ${discountRow.code}.`,
-              400,
+              400
             ),
           };
         }
@@ -399,7 +441,7 @@ export async function POST(request: NextRequest) {
           quantity: item.quantity,
           unitPrice: item.unitPrice.toFixed(2),
           totalPrice: (item.unitPrice * item.quantity).toFixed(2),
-        })),
+        }))
       );
 
       await tx.insert(orderEvents).values({
@@ -412,7 +454,10 @@ export async function POST(request: NextRequest) {
       if (discountIdToIncrement) {
         await tx
           .update(discounts)
-          .set({ currentUses: sql`${discounts.currentUses} + 1`, updatedAt: new Date() })
+          .set({
+            currentUses: sql`${discounts.currentUses} + 1`,
+            updatedAt: new Date(),
+          })
           .where(eq(discounts.id, discountIdToIncrement));
       }
 
@@ -457,7 +502,10 @@ export async function POST(request: NextRequest) {
         page: "/checkout/payment",
         country: shippingData.country,
         city: shippingData.city,
-        metadata: { total: totals.total, currency: siteConfig.commerce.currencyCode },
+        metadata: {
+          total: totals.total,
+          currency: siteConfig.commerce.currencyCode,
+        },
       });
 
       return {
@@ -478,12 +526,15 @@ export async function POST(request: NextRequest) {
     }
 
     const order = createdOrder.order;
-    const receiptJwt = await signOrderReceiptToken(order.id, order.customerEmail);
+    const receiptJwt = await signOrderReceiptToken(
+      order.id,
+      order.customerEmail
+    );
 
     await sendTransactionalEmail({
       to: order.customerEmail,
-      subject: `Zavira Order Confirmed — ${order.orderNumber}`,
-      text: `Thank you for your Zavira order ${order.orderNumber}. Total: ৳${order.total}.`,
+      subject: `Suchora Order Confirmed — ${order.orderNumber}`,
+      text: `Thank you for your Suchora order ${order.orderNumber}. Total: ৳${order.total}.`,
     });
 
     const response = ok({ order }, undefined, 201);

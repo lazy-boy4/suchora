@@ -52,7 +52,9 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [uploaderNonce, setUploaderNonce] = useState(0);
-  const [collections, setCollections] = useState<Array<{ slug: string; name: string }>>([]);
+  const [collections, setCollections] = useState<
+    Array<{ slug: string; name: string }>
+  >([]);
 
   const [formData, setFormData] = useState<ProductFormData>({
     name: "",
@@ -94,17 +96,30 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
           shortDescription: p.shortDescription ?? "",
           category: p.category ?? "",
           collection: p.collection ?? "",
-          status: p.status === "active" || p.status === "archived" ? p.status : "draft",
+          status:
+            p.status === "active" || p.status === "archived"
+              ? p.status
+              : "draft",
           featured: Boolean(p.featured),
           variants:
             Array.isArray(p.variants) && p.variants.length > 0
               ? p.variants
-              : [{ id: "v0", size: "50ml", price: Number(p.price) || 0, sku: "", stock: 0 }],
+              : [
+                  {
+                    id: "v0",
+                    size: "50ml",
+                    price: Number(p.price) || 0,
+                    sku: "",
+                    stock: 0,
+                  },
+                ],
           images: Array.isArray(p.images) ? p.images : [],
           seoTitle: p.seoTitle ?? "",
           seoDescription: p.seoDescription ?? "",
           notes:
-            Array.isArray(p.notes) && p.notes.length > 0 ? p.notes : ["", "", ""],
+            Array.isArray(p.notes) && p.notes.length > 0
+              ? p.notes
+              : ["", "", ""],
         });
       })
       .finally(() => {
@@ -235,7 +250,8 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
       if (!res.ok) {
         toast({
           title: "Failed to delete product",
-          description: payload?.error?.message || "Permission denied or error occurred.",
+          description:
+            payload?.error?.message || "Permission denied or error occurred.",
           variant: "destructive",
         });
         return;
@@ -273,7 +289,9 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
               {isEditing ? "Edit Product" : "New Product"}
             </h1>
             <p className="text-muted-foreground mt-1">
-              {isEditing ? "Update product details" : "Add a new perfume to your collection"}
+              {isEditing
+                ? "Update product details"
+                : "Add a new perfume to your collection"}
             </p>
           </div>
         </div>
@@ -307,7 +325,7 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
                     id="name"
                     value={formData.name}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    placeholder="e.g., Zavira Primal"
+                    placeholder="e.g., Suchora Primal"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -316,7 +334,7 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
                     id="slug"
                     value={formData.slug}
                     onChange={(e) => updateField("slug", e.target.value)}
-                    placeholder="zavira-primal"
+                    placeholder="suchora-primal"
                   />
                   <p className="text-xs text-muted-foreground mt-1">
                     /product/{formData.slug || "slug"}
@@ -327,7 +345,9 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
                   <Input
                     id="shortDesc"
                     value={formData.shortDescription}
-                    onChange={(e) => updateField("shortDescription", e.target.value)}
+                    onChange={(e) =>
+                      updateField("shortDescription", e.target.value)
+                    }
                     placeholder="A bold, sophisticated fragrance..."
                   />
                 </div>
@@ -388,7 +408,12 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>Variants &amp; Pricing</CardTitle>
-              <Button variant="outline" size="sm" onClick={addVariant} className="gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={addVariant}
+                className="gap-2"
+              >
                 <Plus className="h-4 w-4" /> Add Variant
               </Button>
             </CardHeader>
@@ -413,7 +438,9 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
                       <Label>Size</Label>
                       <Input
                         value={variant.size}
-                        onChange={(e) => updateVariant(index, "size", e.target.value)}
+                        onChange={(e) =>
+                          updateVariant(index, "size", e.target.value)
+                        }
                         placeholder="e.g., 50ml"
                       />
                     </div>
@@ -423,7 +450,11 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
                         type="number"
                         value={variant.price}
                         onChange={(e) =>
-                          updateVariant(index, "price", parseFloat(e.target.value) || 0)
+                          updateVariant(
+                            index,
+                            "price",
+                            parseFloat(e.target.value) || 0
+                          )
                         }
                       />
                     </div>
@@ -431,8 +462,10 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
                       <Label>SKU</Label>
                       <Input
                         value={variant.sku}
-                        onChange={(e) => updateVariant(index, "sku", e.target.value)}
-                        placeholder="ZAV-PRM-50"
+                        onChange={(e) =>
+                          updateVariant(index, "sku", e.target.value)
+                        }
+                        placeholder="SUC-PRM-50"
                       />
                     </div>
                     <div>
@@ -441,7 +474,11 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
                         type="number"
                         value={variant.stock}
                         onChange={(e) =>
-                          updateVariant(index, "stock", parseInt(e.target.value, 10) || 0)
+                          updateVariant(
+                            index,
+                            "stock",
+                            parseInt(e.target.value, 10) || 0
+                          )
                         }
                       />
                     </div>
@@ -460,8 +497,15 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
               {formData.images.length > 0 && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {formData.images.map((img, idx) => (
-                    <div key={`${img}-${idx}`} className="relative group aspect-square rounded border border-border overflow-hidden bg-muted">
-                      <img src={img} alt={`Product ${idx + 1}`} className="w-full h-full object-cover" />
+                    <div
+                      key={`${img}-${idx}`}
+                      className="relative group aspect-square rounded border border-border overflow-hidden bg-muted"
+                    >
+                      <img
+                        src={img}
+                        alt={`Product ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
                       <Button
                         type="button"
                         variant="destructive"
@@ -507,7 +551,7 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
                   id="seoTitle"
                   value={formData.seoTitle}
                   onChange={(e) => updateField("seoTitle", e.target.value)}
-                  placeholder="Zavira Primal | Luxury Perfume"
+                  placeholder="Suchora Primal | Luxury Perfume"
                   maxLength={60}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
@@ -519,8 +563,10 @@ export function ProductEditorClient({ productId }: { productId?: string }) {
                 <Textarea
                   id="seoDesc"
                   value={formData.seoDescription}
-                  onChange={(e) => updateField("seoDescription", e.target.value)}
-                  placeholder="Discover Zavira Primal, a bold fragrance..."
+                  onChange={(e) =>
+                    updateField("seoDescription", e.target.value)
+                  }
+                  placeholder="Discover Suchora Primal, a bold fragrance..."
                   rows={3}
                   maxLength={160}
                 />

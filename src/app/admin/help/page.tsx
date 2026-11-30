@@ -174,7 +174,9 @@ export default function AdminHelpPage() {
       </div>
 
       <section>
-        <h2 className="text-lg font-display tracking-wide mb-4">Quick Start Guides</h2>
+        <h2 className="text-lg font-display tracking-wide mb-4">
+          Quick Start Guides
+        </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {quickStartGuides.map((guide) => (
             <Link key={guide.title} href={guide.link}>
@@ -249,7 +251,11 @@ export default function AdminHelpPage() {
               <CardDescription>Get help from our team</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Button variant="outline" className="w-full justify-start gap-3" asChild>
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-3"
+                asChild
+              >
                 <Link href="/contact">
                   <MessageSquare className="h-4 w-4" />
                   Support Desk
@@ -258,13 +264,21 @@ export default function AdminHelpPage() {
                   </Badge>
                 </Link>
               </Button>
-              <Button variant="outline" className="w-full justify-start gap-3" asChild>
-                <a href="mailto:concierge@zavira.com">
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-3"
+                asChild
+              >
+                <a href="mailto:concierge@suchora.com">
                   <Mail className="h-4 w-4" />
                   Email Support
                 </a>
               </Button>
-              <Button variant="outline" className="w-full justify-start gap-3" disabled>
+              <Button
+                variant="outline"
+                className="w-full justify-start gap-3"
+                disabled
+              >
                 <Phone className="h-4 w-4" />
                 Concierge Line
               </Button>

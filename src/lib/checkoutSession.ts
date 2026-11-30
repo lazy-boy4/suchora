@@ -5,7 +5,7 @@ import type { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { shippingSchema, type ShippingFormData } from "@/lib/validations";
 
-export const CHECKOUT_SHIPPING_COOKIE = "zavira_checkout_shipping";
+export const CHECKOUT_SHIPPING_COOKIE = "suchora_checkout_shipping";
 
 export const checkoutDraftSchema = shippingSchema.extend({
   shippingZoneId: z.string().max(100).optional(),
@@ -30,7 +30,9 @@ function getCheckoutSecret(): Uint8Array {
   return devCheckoutSecret;
 }
 
-export async function signCheckoutShippingDraft(draft: CheckoutShippingDraft): Promise<string> {
+export async function signCheckoutShippingDraft(
+  draft: CheckoutShippingDraft
+): Promise<string> {
   const validated = checkoutDraftSchema.parse(draft);
   return new SignJWT({ draft: validated, type: "checkout_shipping" })
     .setProtectedHeader({ alg: "HS256" })
@@ -40,7 +42,7 @@ export async function signCheckoutShippingDraft(draft: CheckoutShippingDraft): P
 }
 
 export async function verifyCheckoutShippingDraft(
-  token: string | undefined,
+  token: string | undefined
 ): Promise<CheckoutShippingDraft | null> {
   if (!token) return null;
   try {
@@ -54,7 +56,7 @@ export async function verifyCheckoutShippingDraft(
 }
 
 export async function readCheckoutShippingDraft(
-  request?: NextRequest,
+  request?: NextRequest
 ): Promise<CheckoutShippingDraft | null> {
   let raw: string | undefined;
   if (request) {
@@ -66,7 +68,10 @@ export async function readCheckoutShippingDraft(
   return verifyCheckoutShippingDraft(raw);
 }
 
-export function setCheckoutShippingCookie(response: NextResponse, signedToken: string): void {
+export function setCheckoutShippingCookie(
+  response: NextResponse,
+  signedToken: string
+): void {
   response.cookies.set(CHECKOUT_SHIPPING_COOKIE, signedToken, {
     httpOnly: true,
     sameSite: "lax",
@@ -80,7 +85,9 @@ export function clearCheckoutShippingCookie(response: NextResponse): void {
   response.cookies.delete(CHECKOUT_SHIPPING_COOKIE);
 }
 
-export function toShippingAddressJson(draft: ShippingFormData): Record<string, string> {
+export function toShippingAddressJson(
+  draft: ShippingFormData
+): Record<string, string> {
   return {
     email: draft.email,
     firstName: draft.firstName,

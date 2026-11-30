@@ -37,7 +37,11 @@ const collectionSchema = z.object({
 
 type CollectionFormData = z.infer<typeof collectionSchema>;
 
-export function CollectionEditorClient({ collectionId }: { collectionId?: string }) {
+export function CollectionEditorClient({
+  collectionId,
+}: {
+  collectionId?: string;
+}) {
   const router = useRouter();
   const { toast } = useToast();
   const isEditing = Boolean(collectionId);
@@ -157,16 +161,29 @@ export function CollectionEditorClient({ collectionId }: { collectionId?: string
             {isEditing ? "Edit Collection" : "New Collection"}
           </h1>
           <p className="text-muted-foreground mt-1">
-            {isEditing ? "Update collection details" : "Create a new product collection"}
+            {isEditing
+              ? "Update collection details"
+              : "Create a new product collection"}
           </p>
         </div>
-        <Button onClick={form.handleSubmit(onSubmit)} disabled={saving} className="gap-2">
+        <Button
+          onClick={form.handleSubmit(onSubmit)}
+          disabled={saving}
+          className="gap-2"
+        >
           <Save className="h-4 w-4" />
-          {saving ? "Saving..." : isEditing ? "Save Changes" : "Create Collection"}
+          {saving
+            ? "Saving..."
+            : isEditing
+              ? "Save Changes"
+              : "Create Collection"}
         </Button>
       </div>
 
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid lg:grid-cols-3 gap-6">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="grid lg:grid-cols-3 gap-6"
+      >
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader>
@@ -243,7 +260,7 @@ export function CollectionEditorClient({ collectionId }: { collectionId?: string
                 <Input
                   id="seoTitle"
                   {...form.register("seoTitle")}
-                  placeholder="Collection Name | Zavira"
+                  placeholder="Collection Name | Suchora"
                   maxLength={60}
                 />
                 <p className="text-xs text-muted-foreground">
@@ -295,7 +312,9 @@ export function CollectionEditorClient({ collectionId }: { collectionId?: string
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium text-sm">Featured Collection</p>
-                  <p className="text-xs text-muted-foreground">Show on homepage</p>
+                  <p className="text-xs text-muted-foreground">
+                    Show on homepage
+                  </p>
                 </div>
                 <Switch checked={isFeatured} onCheckedChange={setIsFeatured} />
               </div>

@@ -95,7 +95,7 @@ function AuthPageContent() {
     });
 
     if (result.success) {
-      toast({ title: "Account created", description: "Welcome to Zavira!" });
+      toast({ title: "Account created", description: "Welcome to Suchora!" });
       router.replace(from);
     } else {
       toast({

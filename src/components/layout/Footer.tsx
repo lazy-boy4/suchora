@@ -8,22 +8,25 @@ export const Footer = () => {
   const logoSrc =
     config.brand.logoDarkUrl ||
     config.brand.logoUrl ||
-    "/images/zavira-logo.png";
+    "/images/suchora-logo.svg";
 
   return (
     <footer className="bg-midnight-surface border-t border-bronze/20">
       <div className="container mx-auto px-4 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
           <div className="lg:col-span-2">
-            <Link href="/" className="inline-block mb-6">
+            <Link href="/" className="inline-flex items-center gap-3 mb-6">
               <img
                 src={logoSrc}
-                alt={config.brand.logoAlt || "Zavira"}
-                width={128}
-                height={32}
+                alt={config.brand.logoAlt || "Suchora"}
+                width={56}
+                height={56}
                 loading="lazy"
-                className="h-8 w-auto invert dark:invert-0"
+                className="h-14 w-14 shrink-0 object-contain"
               />
+              <span className="font-display text-xl tracking-[0.22em] uppercase text-ivory">
+                {config.brand.name || "Suchora"}
+              </span>
             </Link>
             <p className="text-muted-foreground text-sm max-w-xs leading-relaxed mb-6 font-sans-luxury">
               {config.footer.description}

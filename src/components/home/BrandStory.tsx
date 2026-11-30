@@ -22,7 +22,7 @@ export const BrandStory = ({ config }: BrandStoryProps) => {
         <div className="w-px h-24 bg-gradient-to-b from-bronze to-transparent mb-12" />
 
         <span className="font-sans-luxury text-[10px] uppercase tracking-[0.4em] text-bronze mb-10 block">
-          {config?.tagline || "The Zavira Manifesto"}
+          {config?.tagline || "The Suchora Manifesto"}
         </span>
 
         <blockquote className="font-serif-display text-3xl md:text-5xl lg:text-6xl font-light italic leading-[1.2] text-ivory max-w-3xl">
