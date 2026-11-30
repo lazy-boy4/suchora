@@ -6,7 +6,7 @@
 
 ### Issue tracker
 
-GitHub Issues via `gh` CLI (`lazy-boy4/zavira-s-fragrance-emporium`). See `docs/agents/issue-tracker.md`.
+GitHub Issues via `gh` CLI (`lazy-boy4/suchora`). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

@@ -35,8 +35,8 @@ Suchora Parfums pairs an editorial dark storefront (`Midnight & Bronze` theme) w
 1. Clone the repository and install dependencies:
 
    ```sh
-   git clone https://github.com/lazy-boy4/zavira-s-fragrance-emporium.git
-   cd zavira-s-fragrance-emporium
+   git clone https://github.com/lazy-boy4/suchora.git
+   cd suchora
    bun install
    ```
 
