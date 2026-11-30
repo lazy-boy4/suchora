@@ -9,6 +9,7 @@ import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -32,9 +33,13 @@ export default function CheckoutShippingPage() {
   const { config } = useSiteConfig();
 
   const enabledZones = config.commerce.shipping.zones.filter((z) => z.enabled);
-  const [selectedZoneId, setSelectedZoneId] = useState<string>(enabledZones[0]?.id ?? "");
+  const [selectedZoneId, setSelectedZoneId] = useState<string>(
+    enabledZones[0]?.id ?? ""
+  );
   const [discountInput, setDiscountInput] = useState("");
-  const [appliedDiscount, setAppliedDiscount] = useState<DiscountRule | null>(null);
+  const [appliedDiscount, setAppliedDiscount] = useState<DiscountRule | null>(
+    null
+  );
 
   const form = useForm<ShippingFormData>({
     resolver: zodResolver(shippingSchema),
@@ -55,28 +60,43 @@ export default function CheckoutShippingPage() {
   useEffect(() => {
     if (user) {
       if (!form.getValues("email")) form.setValue("email", user.email);
-      if (!form.getValues("firstName") && user.firstName) form.setValue("firstName", user.firstName);
-      if (!form.getValues("lastName") && user.lastName) form.setValue("lastName", user.lastName);
-      if (!form.getValues("phone") && user.phone) form.setValue("phone", user.phone);
+      if (!form.getValues("firstName") && user.firstName)
+        form.setValue("firstName", user.firstName);
+      if (!form.getValues("lastName") && user.lastName)
+        form.setValue("lastName", user.lastName);
+      if (!form.getValues("phone") && user.phone)
+        form.setValue("phone", user.phone);
     }
   }, [form, user]);
 
   useEffect(() => {
     void fetch("/api/checkout/shipping", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((body: { data?: { shipping?: ShippingFormData & { shippingZoneId?: string } } } | null) => {
-        const draft = body?.data?.shipping;
-        if (draft) {
-          form.reset(draft);
-          if (draft.shippingZoneId) setSelectedZoneId(draft.shippingZoneId);
+      .then(
+        (
+          body: {
+            data?: {
+              shipping?: ShippingFormData & { shippingZoneId?: string };
+            };
+          } | null
+        ) => {
+          const draft = body?.data?.shipping;
+          if (draft) {
+            form.reset(draft);
+            if (draft.shippingZoneId) setSelectedZoneId(draft.shippingZoneId);
+          }
         }
-      })
+      )
       .catch(() => undefined);
   }, [form]);
 
   const subtotal = getSubtotal();
   const totals = calculateOrderTotals({
-    items: items.map((i) => ({ unitPrice: i.price, quantity: i.quantity, productId: i.productId })),
+    items: items.map((i) => ({
+      unitPrice: i.price,
+      quantity: i.quantity,
+      productId: i.productId,
+    })),
     siteConfig: config,
     shippingZoneId: selectedZoneId || undefined,
     discount: appliedDiscount,
@@ -98,7 +118,8 @@ export default function CheckoutShippingPage() {
       if (!res.ok || !body.success || !body.data?.discount) {
         toast({
           title: "Invalid code",
-          description: body.error?.message || "Discount code could not be applied.",
+          description:
+            body.error?.message || "Discount code could not be applied.",
           variant: "destructive",
         });
         return;
@@ -130,10 +151,13 @@ export default function CheckoutShippingPage() {
         }),
       });
       if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+        const body = (await res.json().catch(() => ({}))) as {
+          error?: { message?: string };
+        };
         toast({
           title: "Could not save shipping",
-          description: body.error?.message || "Please verify your address fields.",
+          description:
+            body.error?.message || "Please verify your address fields.",
           variant: "destructive",
         });
         return;
@@ -196,7 +220,9 @@ export default function CheckoutShippingPage() {
             <h1 className="font-display text-3xl md:text-4xl font-medium mb-2">
               Shipping Information
             </h1>
-            <p className="text-muted-foreground mb-8">Where should we send your essence?</p>
+            <p className="text-muted-foreground mb-8">
+              Where should we send your essence?
+            </p>
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="space-y-4">
@@ -204,15 +230,26 @@ export default function CheckoutShippingPage() {
                   Contact Details
                 </h2>
                 <div className="space-y-2">
+                  <Label htmlFor="shipping-email">Email Address</Label>
                   <Input
+                    id="shipping-email"
                     type="email"
-                    placeholder="Email Address"
+                    placeholder="your@email.com"
+                    aria-invalid={Boolean(form.formState.errors.email)}
+                    aria-describedby={
+                      form.formState.errors.email
+                        ? "shipping-email-error"
+                        : undefined
+                    }
                     {...form.register("email")}
                     className="bg-card border-border"
                     autoComplete="email"
                   />
                   {form.formState.errors.email && (
-                    <p className="text-sm text-destructive">
+                    <p
+                      id="shipping-email-error"
+                      className="text-sm text-destructive"
+                    >
                       {form.formState.errors.email.message}
                     </p>
                   )}
@@ -221,14 +258,16 @@ export default function CheckoutShippingPage() {
                   <Checkbox
                     id="newsletter"
                     checked={form.watch("newsletter")}
-                    onCheckedChange={(checked) => form.setValue("newsletter", !!checked)}
+                    onCheckedChange={(checked) =>
+                      form.setValue("newsletter", !!checked)
+                    }
                   />
-                  <label
+                  <Label
                     htmlFor="newsletter"
-                    className="text-sm text-muted-foreground cursor-pointer"
+                    className="text-sm font-normal text-muted-foreground cursor-pointer"
                   >
                     Keep me updated on exclusive offers and new arrivals.
-                  </label>
+                  </Label>
                 </div>
               </div>
 
@@ -238,90 +277,158 @@ export default function CheckoutShippingPage() {
                 </h2>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
+                    <Label htmlFor="shipping-firstName">First Name</Label>
                     <Input
+                      id="shipping-firstName"
                       type="text"
-                      placeholder="First Name"
+                      placeholder="First name"
+                      aria-invalid={Boolean(form.formState.errors.firstName)}
+                      aria-describedby={
+                        form.formState.errors.firstName
+                          ? "shipping-firstName-error"
+                          : undefined
+                      }
                       {...form.register("firstName")}
                       className="bg-card border-border"
                       autoComplete="given-name"
                     />
                     {form.formState.errors.firstName && (
-                      <p className="text-sm text-destructive">
+                      <p
+                        id="shipping-firstName-error"
+                        className="text-sm text-destructive"
+                      >
                         {form.formState.errors.firstName.message}
                       </p>
                     )}
                   </div>
                   <div className="space-y-2">
+                    <Label htmlFor="shipping-lastName">Last Name</Label>
                     <Input
+                      id="shipping-lastName"
                       type="text"
-                      placeholder="Last Name"
+                      placeholder="Last name"
+                      aria-invalid={Boolean(form.formState.errors.lastName)}
+                      aria-describedby={
+                        form.formState.errors.lastName
+                          ? "shipping-lastName-error"
+                          : undefined
+                      }
                       {...form.register("lastName")}
                       className="bg-card border-border"
                       autoComplete="family-name"
                     />
                     {form.formState.errors.lastName && (
-                      <p className="text-sm text-destructive">
+                      <p
+                        id="shipping-lastName-error"
+                        className="text-sm text-destructive"
+                      >
                         {form.formState.errors.lastName.message}
                       </p>
                     )}
                   </div>
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="shipping-address">Street Address</Label>
                   <Input
+                    id="shipping-address"
                     type="text"
-                    placeholder="Address"
+                    placeholder="House, road, area"
+                    aria-invalid={Boolean(form.formState.errors.address)}
+                    aria-describedby={
+                      form.formState.errors.address
+                        ? "shipping-address-error"
+                        : undefined
+                    }
                     {...form.register("address")}
                     className="bg-card border-border"
                     autoComplete="street-address"
                   />
                   {form.formState.errors.address && (
-                    <p className="text-sm text-destructive">
+                    <p
+                      id="shipping-address-error"
+                      className="text-sm text-destructive"
+                    >
                       {form.formState.errors.address.message}
                     </p>
                   )}
                 </div>
-                <Input
-                  type="text"
-                  placeholder="Apartment, suite, etc. (optional)"
-                  {...form.register("apartment")}
-                  className="bg-card border-border"
-                />
+                <div className="space-y-2">
+                  <Label htmlFor="shipping-apartment">
+                    Apartment, suite, etc. (optional)
+                  </Label>
+                  <Input
+                    id="shipping-apartment"
+                    type="text"
+                    placeholder="Apartment, floor, landmark"
+                    {...form.register("apartment")}
+                    className="bg-card border-border"
+                    autoComplete="address-line2"
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <Select
-                    value={form.watch("country")}
-                    onValueChange={(value) => form.setValue("country", value)}
-                  >
-                    <SelectTrigger className="bg-card border-border">
-                      <SelectValue placeholder="Country" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Bangladesh">Bangladesh</SelectItem>
-                    </SelectContent>
-                  </Select>
                   <div className="space-y-2">
+                    <Label htmlFor="shipping-country">Country</Label>
+                    <Select
+                      value={form.watch("country")}
+                      onValueChange={(value) => form.setValue("country", value)}
+                    >
+                      <SelectTrigger
+                        id="shipping-country"
+                        className="bg-card border-border"
+                      >
+                        <SelectValue placeholder="Country" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Bangladesh">Bangladesh</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="shipping-city">City</Label>
                     <Input
+                      id="shipping-city"
                       type="text"
                       placeholder="City"
+                      aria-invalid={Boolean(form.formState.errors.city)}
+                      aria-describedby={
+                        form.formState.errors.city
+                          ? "shipping-city-error"
+                          : undefined
+                      }
                       {...form.register("city")}
                       className="bg-card border-border"
                       autoComplete="address-level2"
                     />
                     {form.formState.errors.city && (
-                      <p className="text-sm text-destructive">
+                      <p
+                        id="shipping-city-error"
+                        className="text-sm text-destructive"
+                      >
                         {form.formState.errors.city.message}
                       </p>
                     )}
                   </div>
                   <div className="space-y-2">
+                    <Label htmlFor="shipping-zipCode">Postal code</Label>
                     <Input
+                      id="shipping-zipCode"
                       type="text"
                       placeholder="Postal code"
+                      aria-invalid={Boolean(form.formState.errors.zipCode)}
+                      aria-describedby={
+                        form.formState.errors.zipCode
+                          ? "shipping-zipCode-error"
+                          : undefined
+                      }
                       {...form.register("zipCode")}
                       className="bg-card border-border"
                       autoComplete="postal-code"
                     />
                     {form.formState.errors.zipCode && (
-                      <p className="text-sm text-destructive">
+                      <p
+                        id="shipping-zipCode-error"
+                        className="text-sm text-destructive"
+                      >
                         {form.formState.errors.zipCode.message}
                       </p>
                     )}
@@ -330,18 +437,29 @@ export default function CheckoutShippingPage() {
 
                 {enabledZones.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground uppercase tracking-widest">
+                    <Label
+                      htmlFor="shipping-zone"
+                      className="text-xs text-muted-foreground uppercase tracking-widest"
+                    >
                       Delivery Zone
-                    </p>
-                    <Select value={selectedZoneId} onValueChange={setSelectedZoneId}>
-                      <SelectTrigger className="bg-card border-border">
+                    </Label>
+                    <Select
+                      value={selectedZoneId}
+                      onValueChange={setSelectedZoneId}
+                    >
+                      <SelectTrigger
+                        id="shipping-zone"
+                        className="bg-card border-border"
+                      >
                         <SelectValue placeholder="Select delivery zone" />
                       </SelectTrigger>
                       <SelectContent>
                         {enabledZones.map((zone) => (
                           <SelectItem key={zone.id} value={zone.id}>
                             {zone.name}
-                            {zone.deliveryFee !== null ? ` — ${formatBDT(zone.deliveryFee)}` : ""}
+                            {zone.deliveryFee !== null
+                              ? `: ${formatBDT(zone.deliveryFee)}`
+                              : ""}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -349,13 +467,17 @@ export default function CheckoutShippingPage() {
                   </div>
                 )}
 
-                <Input
-                  type="tel"
-                  placeholder="Phone (e.g. +8801...)"
-                  {...form.register("phone")}
-                  className="bg-card border-border"
-                  autoComplete="tel"
-                />
+                <div className="space-y-2">
+                  <Label htmlFor="shipping-phone">Phone Number</Label>
+                  <Input
+                    id="shipping-phone"
+                    type="tel"
+                    placeholder="+8801..."
+                    {...form.register("phone")}
+                    className="bg-card border-border"
+                    autoComplete="tel"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center justify-between pt-8">
@@ -373,7 +495,9 @@ export default function CheckoutShippingPage() {
                   className="min-w-[200px]"
                   disabled={form.formState.isSubmitting || items.length === 0}
                 >
-                  {form.formState.isSubmitting ? "Processing..." : "CONTINUE TO PAYMENT"}
+                  {form.formState.isSubmitting
+                    ? "Processing..."
+                    : "CONTINUE TO PAYMENT"}
                 </Button>
               </div>
             </form>
@@ -381,13 +505,21 @@ export default function CheckoutShippingPage() {
 
           <div className="lg:col-span-5 mt-12 lg:mt-0">
             <div className="bg-card border border-border p-6 lg:p-8 sticky top-8">
-              <h2 className="font-display text-xl font-medium mb-6">Order Summary</h2>
+              <h2 className="font-display text-xl font-medium mb-6">
+                Order Summary
+              </h2>
 
               <div className="space-y-4 pb-6 border-b border-border">
                 {items.map((item) => (
                   <div key={item.id} className="flex gap-4">
                     <div className="relative w-16 h-20 bg-muted flex-shrink-0">
-                      <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        width={64}
+                        height={80}
+                        className="w-full h-full object-cover"
+                      />
                       <span className="absolute -top-2 -right-2 w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs">
                         {item.quantity}
                       </span>
@@ -397,7 +529,9 @@ export default function CheckoutShippingPage() {
                         <h3 className="font-display text-sm font-medium tracking-wide">
                           {item.name.toUpperCase()}
                         </h3>
-                        <p className="text-xs text-muted-foreground mt-1">{item.size}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {item.size}
+                        </p>
                       </div>
                       <p className="text-sm font-medium">
                         {formatBDT(item.price * item.quantity)}
@@ -411,11 +545,18 @@ export default function CheckoutShippingPage() {
                 <div className="flex gap-2">
                   <Input
                     value={discountInput}
-                    onChange={(e) => setDiscountInput(e.target.value.toUpperCase())}
+                    onChange={(e) =>
+                      setDiscountInput(e.target.value.toUpperCase())
+                    }
                     placeholder="Gift card or discount code"
                     className="bg-background border-border flex-1"
                   />
-                  <Button type="button" variant="outline" className="px-6" onClick={handleApplyDiscount}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="px-6"
+                    onClick={handleApplyDiscount}
+                  >
                     Apply
                   </Button>
                 </div>
@@ -429,7 +570,9 @@ export default function CheckoutShippingPage() {
                 {totals.discountAmount > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Discount</span>
-                    <span className="text-primary">-{formatBDT(totals.discountAmount)}</span>
+                    <span className="text-primary">
+                      -{formatBDT(totals.discountAmount)}
+                    </span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm">
@@ -445,7 +588,9 @@ export default function CheckoutShippingPage() {
                 <div className="flex justify-between pt-4 border-t border-border">
                   <span className="font-medium">Total</span>
                   <div className="text-right">
-                    <span className="text-xs text-muted-foreground mr-2">BDT</span>
+                    <span className="text-xs text-muted-foreground mr-2">
+                      BDT
+                    </span>
                     <span className="text-xl font-display font-medium">
                       {formatBDT(totals.total)}
                     </span>
@@ -460,15 +605,26 @@ export default function CheckoutShippingPage() {
       <footer className="border-t border-border mt-16">
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-            <p>© {new Date().getFullYear()} ZAVIRA Parfums. All rights reserved.</p>
+            <p>
+              © {new Date().getFullYear()} ZAVIRA Parfums. All rights reserved.
+            </p>
             <nav className="flex gap-6">
-              <Link href="/privacy" className="hover:text-foreground transition-colors">
+              <Link
+                href="/privacy"
+                className="hover:text-foreground transition-colors"
+              >
                 Privacy Policy
               </Link>
-              <Link href="/terms" className="hover:text-foreground transition-colors">
+              <Link
+                href="/terms"
+                className="hover:text-foreground transition-colors"
+              >
                 Terms of Service
               </Link>
-              <Link href="/shipping" className="hover:text-foreground transition-colors">
+              <Link
+                href="/shipping"
+                className="hover:text-foreground transition-colors"
+              >
                 Shipping Policy
               </Link>
             </nav>

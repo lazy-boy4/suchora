@@ -70,6 +70,9 @@ export function CollectionsClient({
                 <img
                   src={collection.image}
                   alt={collection.name}
+                  width={800}
+                  height={1000}
+                  loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/40 to-transparent" />

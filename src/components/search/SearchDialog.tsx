@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { formatBDT } from "@/lib/utils";
 
@@ -40,7 +45,7 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
       try {
         const res = await fetch(
           `/api/search?q=${encodeURIComponent(query)}&type=products&limit=8`,
-          { signal: controller.signal },
+          { signal: controller.signal }
         );
         if (res.ok) {
           const body = (await res.json()) as {
@@ -132,10 +137,14 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
             </h3>
 
             {isLoading ? (
-              <p className="text-center py-8 text-sm text-muted-foreground">Searching...</p>
+              <p className="text-center py-8 text-sm text-muted-foreground">
+                Searching...
+              </p>
             ) : results.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-muted-foreground mb-2">No fragrances found</p>
+                <p className="text-muted-foreground mb-2">
+                  No fragrances found
+                </p>
                 <p className="text-sm text-muted-foreground">
                   Try searching for &ldquo;Primal&rdquo; or &ldquo;Oud&rdquo;
                 </p>
@@ -153,13 +162,22 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
                       <img
                         src={product.image}
                         alt={product.name}
+                        width={64}
+                        height={80}
+                        loading="lazy"
                         className="w-full h-full object-cover"
                       />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-display text-sm font-medium truncate">{product.name}</h4>
-                      <p className="text-xs text-muted-foreground mt-1">{product.category}</p>
-                      <p className="text-sm font-medium mt-1">{formatBDT(product.price)}</p>
+                      <h4 className="font-display text-sm font-medium truncate">
+                        {product.name}
+                      </h4>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {product.category}
+                      </p>
+                      <p className="text-sm font-medium mt-1">
+                        {formatBDT(product.price)}
+                      </p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
                   </button>

@@ -62,13 +62,19 @@ function AuthPageContent() {
   });
 
   const onLogin = async (data: LoginFormData) => {
-    const result = await login(data.email, data.password, Boolean(data.remember));
+    const result = await login(
+      data.email,
+      data.password,
+      Boolean(data.remember)
+    );
     if (result.success && result.user) {
       toast({
         title: "Welcome back",
         description: "You have been signed in successfully.",
       });
-      const isAdminRole = ["owner", "manager", "staff"].includes(result.user.role);
+      const isAdminRole = ["owner", "manager", "staff"].includes(
+        result.user.role
+      );
       router.replace(isAdminRole ? "/admin" : from);
     } else {
       toast({
@@ -105,7 +111,8 @@ function AuthPageContent() {
     if (!email) {
       toast({
         title: "Enter your email first",
-        description: "Provide your email address in the Sign In field, then click Forgot password.",
+        description:
+          "Provide your email address in the Sign In field, then click Forgot password.",
       });
       return;
     }
@@ -116,7 +123,8 @@ function AuthPageContent() {
     });
     toast({
       title: "Reset requested",
-      description: "If an account exists for that email, a reset link has been sent.",
+      description:
+        "If an account exists for that email, a reset link has been sent.",
     });
   };
 
@@ -139,12 +147,28 @@ function AuthPageContent() {
             </div>
 
             <div className="relative bg-midnight-surface/60 border border-bronze/25 p-8 md:p-10">
-              <span aria-hidden className="absolute -top-px -left-px w-8 h-px bg-bronze" />
-              <span aria-hidden className="absolute -top-px -left-px h-8 w-px bg-bronze" />
-              <span aria-hidden className="absolute -bottom-px -right-px w-8 h-px bg-bronze" />
-              <span aria-hidden className="absolute -bottom-px -right-px h-8 w-px bg-bronze" />
+              <span
+                aria-hidden
+                className="absolute -top-px -left-px w-8 h-px bg-bronze"
+              />
+              <span
+                aria-hidden
+                className="absolute -top-px -left-px h-8 w-px bg-bronze"
+              />
+              <span
+                aria-hidden
+                className="absolute -bottom-px -right-px w-8 h-px bg-bronze"
+              />
+              <span
+                aria-hidden
+                className="absolute -bottom-px -right-px h-8 w-px bg-bronze"
+              />
 
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <Tabs
+                value={activeTab}
+                onValueChange={setActiveTab}
+                className="w-full"
+              >
                 <TabsList className="grid w-full grid-cols-2 mb-8">
                   <TabsTrigger
                     value="login"
@@ -161,19 +185,31 @@ function AuthPageContent() {
                 </TabsList>
 
                 <TabsContent value="login">
-                  <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-6">
+                  <form
+                    onSubmit={loginForm.handleSubmit(onLogin)}
+                    className="space-y-6"
+                  >
                     <div className="space-y-2">
                       <Label htmlFor="login-email">Email Address</Label>
                       <Input
                         id="login-email"
                         type="email"
                         placeholder="your@email.com"
+                        aria-invalid={Boolean(loginForm.formState.errors.email)}
+                        aria-describedby={
+                          loginForm.formState.errors.email
+                            ? "login-email-error"
+                            : undefined
+                        }
                         {...loginForm.register("email")}
                         className="bg-card border-border"
                         autoComplete="email"
                       />
                       {loginForm.formState.errors.email && (
-                        <p className="text-sm text-destructive">
+                        <p
+                          id="login-email-error"
+                          className="text-sm text-destructive"
+                        >
                           {loginForm.formState.errors.email.message}
                         </p>
                       )}
@@ -195,21 +231,39 @@ function AuthPageContent() {
                           id="login-password"
                           type={showPassword ? "text" : "password"}
                           placeholder="••••••••"
+                          aria-invalid={Boolean(
+                            loginForm.formState.errors.password
+                          )}
+                          aria-describedby={
+                            loginForm.formState.errors.password
+                              ? "login-password-error"
+                              : undefined
+                          }
                           {...loginForm.register("password")}
-                          className="bg-card border-border pr-10"
+                          className="bg-card border-border pr-12"
                           autoComplete="current-password"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                          aria-label={showPassword ? "Hide password" : "Show password"}
+                          className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                          aria-pressed={showPassword}
                         >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
                         </button>
                       </div>
                       {loginForm.formState.errors.password && (
-                        <p className="text-sm text-destructive">
+                        <p
+                          id="login-password-error"
+                          className="text-sm text-destructive"
+                        >
                           {loginForm.formState.errors.password.message}
                         </p>
                       )}
@@ -219,9 +273,14 @@ function AuthPageContent() {
                       <Checkbox
                         id="remember"
                         checked={loginForm.watch("remember")}
-                        onCheckedChange={(checked) => loginForm.setValue("remember", !!checked)}
+                        onCheckedChange={(checked) =>
+                          loginForm.setValue("remember", !!checked)
+                        }
                       />
-                      <Label htmlFor="remember" className="text-sm font-normal cursor-pointer">
+                      <Label
+                        htmlFor="remember"
+                        className="text-sm font-normal cursor-pointer"
+                      >
                         Remember me
                       </Label>
                     </div>
@@ -233,13 +292,18 @@ function AuthPageContent() {
                       className="w-full"
                       disabled={loginForm.formState.isSubmitting}
                     >
-                      {loginForm.formState.isSubmitting ? "Signing In..." : "Sign In"}
+                      {loginForm.formState.isSubmitting
+                        ? "Signing In..."
+                        : "Sign In"}
                     </Button>
                   </form>
                 </TabsContent>
 
                 <TabsContent value="signup">
-                  <form onSubmit={signupForm.handleSubmit(onSignup)} className="space-y-6">
+                  <form
+                    onSubmit={signupForm.handleSubmit(onSignup)}
+                    className="space-y-6"
+                  >
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="firstName">First Name</Label>
@@ -247,12 +311,23 @@ function AuthPageContent() {
                           id="firstName"
                           type="text"
                           placeholder="First"
+                          aria-invalid={Boolean(
+                            signupForm.formState.errors.firstName
+                          )}
+                          aria-describedby={
+                            signupForm.formState.errors.firstName
+                              ? "firstName-error"
+                              : undefined
+                          }
                           {...signupForm.register("firstName")}
                           className="bg-card border-border"
                           autoComplete="given-name"
                         />
                         {signupForm.formState.errors.firstName && (
-                          <p className="text-sm text-destructive">
+                          <p
+                            id="firstName-error"
+                            className="text-sm text-destructive"
+                          >
                             {signupForm.formState.errors.firstName.message}
                           </p>
                         )}
@@ -263,12 +338,23 @@ function AuthPageContent() {
                           id="lastName"
                           type="text"
                           placeholder="Last"
+                          aria-invalid={Boolean(
+                            signupForm.formState.errors.lastName
+                          )}
+                          aria-describedby={
+                            signupForm.formState.errors.lastName
+                              ? "lastName-error"
+                              : undefined
+                          }
                           {...signupForm.register("lastName")}
                           className="bg-card border-border"
                           autoComplete="family-name"
                         />
                         {signupForm.formState.errors.lastName && (
-                          <p className="text-sm text-destructive">
+                          <p
+                            id="lastName-error"
+                            className="text-sm text-destructive"
+                          >
                             {signupForm.formState.errors.lastName.message}
                           </p>
                         )}
@@ -281,12 +367,23 @@ function AuthPageContent() {
                         id="signup-email"
                         type="email"
                         placeholder="your@email.com"
+                        aria-invalid={Boolean(
+                          signupForm.formState.errors.email
+                        )}
+                        aria-describedby={
+                          signupForm.formState.errors.email
+                            ? "signup-email-error"
+                            : undefined
+                        }
                         {...signupForm.register("email")}
                         className="bg-card border-border"
                         autoComplete="email"
                       />
                       {signupForm.formState.errors.email && (
-                        <p className="text-sm text-destructive">
+                        <p
+                          id="signup-email-error"
+                          className="text-sm text-destructive"
+                        >
                           {signupForm.formState.errors.email.message}
                         </p>
                       )}
@@ -299,25 +396,46 @@ function AuthPageContent() {
                           id="signup-password"
                           type={showPassword ? "text" : "password"}
                           placeholder="Minimum 8 characters"
+                          aria-invalid={Boolean(
+                            signupForm.formState.errors.password
+                          )}
+                          aria-describedby={
+                            signupForm.formState.errors.password
+                              ? "signup-password-error signup-password-hint"
+                              : "signup-password-hint"
+                          }
                           {...signupForm.register("password")}
-                          className="bg-card border-border pr-10"
+                          className="bg-card border-border pr-12"
                           autoComplete="new-password"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                          aria-label={showPassword ? "Hide password" : "Show password"}
+                          className="absolute right-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                          aria-pressed={showPassword}
                         >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
                         </button>
                       </div>
                       {signupForm.formState.errors.password && (
-                        <p className="text-sm text-destructive">
+                        <p
+                          id="signup-password-error"
+                          className="text-sm text-destructive"
+                        >
                           {signupForm.formState.errors.password.message}
                         </p>
                       )}
-                      <p className="text-xs text-muted-foreground">
+                      <p
+                        id="signup-password-hint"
+                        className="text-xs text-muted-foreground"
+                      >
                         Must contain uppercase, lowercase, and a number
                       </p>
                     </div>
@@ -328,12 +446,23 @@ function AuthPageContent() {
                         id="confirmPassword"
                         type="password"
                         placeholder="••••••••"
+                        aria-invalid={Boolean(
+                          signupForm.formState.errors.confirmPassword
+                        )}
+                        aria-describedby={
+                          signupForm.formState.errors.confirmPassword
+                            ? "confirmPassword-error"
+                            : undefined
+                        }
                         {...signupForm.register("confirmPassword")}
                         className="bg-card border-border"
                         autoComplete="new-password"
                       />
                       {signupForm.formState.errors.confirmPassword && (
-                        <p className="text-sm text-destructive">
+                        <p
+                          id="confirmPassword-error"
+                          className="text-sm text-destructive"
+                        >
                           {signupForm.formState.errors.confirmPassword.message}
                         </p>
                       )}
@@ -344,33 +473,58 @@ function AuthPageContent() {
                         <Checkbox
                           id="newsletter"
                           checked={signupForm.watch("newsletter")}
-                          onCheckedChange={(checked) => signupForm.setValue("newsletter", !!checked)}
+                          onCheckedChange={(checked) =>
+                            signupForm.setValue("newsletter", !!checked)
+                          }
                         />
-                        <Label htmlFor="newsletter" className="text-sm font-normal cursor-pointer">
+                        <Label
+                          htmlFor="newsletter"
+                          className="text-sm font-normal cursor-pointer"
+                        >
                           Subscribe to our newsletter for exclusive offers
                         </Label>
                       </div>
                       <div className="flex items-start gap-2">
                         <Checkbox
                           id="terms"
+                          aria-invalid={Boolean(
+                            signupForm.formState.errors.terms
+                          )}
+                          aria-describedby={
+                            signupForm.formState.errors.terms
+                              ? "terms-error"
+                              : undefined
+                          }
                           checked={signupForm.watch("terms")}
                           onCheckedChange={(checked) =>
                             signupForm.setValue("terms", !!checked as true)
                           }
                         />
                         <div>
-                          <Label htmlFor="terms" className="text-sm font-normal cursor-pointer">
+                          <Label
+                            htmlFor="terms"
+                            className="text-sm font-normal cursor-pointer"
+                          >
                             I agree to the{" "}
-                            <Link href="/terms" className="underline hover:text-foreground">
+                            <Link
+                              href="/terms"
+                              className="underline hover:text-foreground"
+                            >
                               Terms of Service
                             </Link>{" "}
                             and{" "}
-                            <Link href="/privacy" className="underline hover:text-foreground">
+                            <Link
+                              href="/privacy"
+                              className="underline hover:text-foreground"
+                            >
                               Privacy Policy
                             </Link>
                           </Label>
                           {signupForm.formState.errors.terms && (
-                            <p className="text-sm text-destructive mt-1">
+                            <p
+                              id="terms-error"
+                              className="text-sm text-destructive mt-1"
+                            >
                               {signupForm.formState.errors.terms.message}
                             </p>
                           )}
@@ -385,7 +539,9 @@ function AuthPageContent() {
                       className="w-full"
                       disabled={signupForm.formState.isSubmitting}
                     >
-                      {signupForm.formState.isSubmitting ? "Creating Account..." : "Create Account"}
+                      {signupForm.formState.isSubmitting
+                        ? "Creating Account..."
+                        : "Create Account"}
                     </Button>
                   </form>
                 </TabsContent>

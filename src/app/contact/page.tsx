@@ -12,7 +12,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { contactSchema, ContactFormData, sanitizeInput } from "@/lib/validations";
+import {
+  contactSchema,
+  ContactFormData,
+  sanitizeInput,
+} from "@/lib/validations";
 
 export default function ContactPage() {
   const { toast } = useToast();
@@ -78,7 +82,8 @@ export default function ContactPage() {
               Contact Us
             </h1>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              Our concierge team is here to assist you with any questions or inquiries.
+              Our concierge team is here to assist you with any questions or
+              inquiries.
             </p>
           </div>
         </section>
@@ -89,13 +94,18 @@ export default function ContactPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
               {/* Contact Form */}
               <div>
-                <h2 className="font-display text-2xl font-medium mb-8">Send a Message</h2>
+                <h2 className="font-display text-2xl font-medium mb-8">
+                  Send a Message
+                </h2>
 
                 {submitted ? (
                   <div className="bg-card border border-border p-8 text-center">
-                    <h3 className="font-display text-xl font-medium mb-4">Message Sent</h3>
+                    <h3 className="font-display text-xl font-medium mb-4">
+                      Message Sent
+                    </h3>
                     <p className="text-muted-foreground mb-6">
-                      Thank you for contacting us. We&apos;ll respond within 24-48 hours.
+                      Thank you for contacting us. We&apos;ll respond within
+                      24-48 hours.
                     </p>
                     <Button
                       variant="outline"
@@ -108,7 +118,10 @@ export default function ContactPage() {
                     </Button>
                   </div>
                 ) : (
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <form
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="space-y-6"
+                  >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="name">Name</Label>
@@ -116,12 +129,21 @@ export default function ContactPage() {
                           id="name"
                           type="text"
                           placeholder="Your name"
+                          aria-invalid={Boolean(form.formState.errors.name)}
+                          aria-describedby={
+                            form.formState.errors.name
+                              ? "contact-name-error"
+                              : undefined
+                          }
                           {...form.register("name")}
                           className="bg-card border-border"
                           autoComplete="name"
                         />
                         {form.formState.errors.name && (
-                          <p className="text-sm text-destructive">
+                          <p
+                            id="contact-name-error"
+                            className="text-sm text-destructive"
+                          >
                             {form.formState.errors.name.message}
                           </p>
                         )}
@@ -132,12 +154,21 @@ export default function ContactPage() {
                           id="email"
                           type="email"
                           placeholder="your@email.com"
+                          aria-invalid={Boolean(form.formState.errors.email)}
+                          aria-describedby={
+                            form.formState.errors.email
+                              ? "contact-email-error"
+                              : undefined
+                          }
                           {...form.register("email")}
                           className="bg-card border-border"
                           autoComplete="email"
                         />
                         {form.formState.errors.email && (
-                          <p className="text-sm text-destructive">
+                          <p
+                            id="contact-email-error"
+                            className="text-sm text-destructive"
+                          >
                             {form.formState.errors.email.message}
                           </p>
                         )}
@@ -150,11 +181,20 @@ export default function ContactPage() {
                         id="subject"
                         type="text"
                         placeholder="How can we help?"
+                        aria-invalid={Boolean(form.formState.errors.subject)}
+                        aria-describedby={
+                          form.formState.errors.subject
+                            ? "contact-subject-error"
+                            : undefined
+                        }
                         {...form.register("subject")}
                         className="bg-card border-border"
                       />
                       {form.formState.errors.subject && (
-                        <p className="text-sm text-destructive">
+                        <p
+                          id="contact-subject-error"
+                          className="text-sm text-destructive"
+                        >
                           {form.formState.errors.subject.message}
                         </p>
                       )}
@@ -165,11 +205,20 @@ export default function ContactPage() {
                       <Textarea
                         id="message"
                         placeholder="Your message..."
+                        aria-invalid={Boolean(form.formState.errors.message)}
+                        aria-describedby={
+                          form.formState.errors.message
+                            ? "contact-message-error"
+                            : undefined
+                        }
                         {...form.register("message")}
                         className="bg-card border-border min-h-[150px]"
                       />
                       {form.formState.errors.message && (
-                        <p className="text-sm text-destructive">
+                        <p
+                          id="contact-message-error"
+                          className="text-sm text-destructive"
+                        >
                           {form.formState.errors.message.message}
                         </p>
                       )}
@@ -182,7 +231,9 @@ export default function ContactPage() {
                       className="w-full sm:w-auto"
                       disabled={form.formState.isSubmitting}
                     >
-                      {form.formState.isSubmitting ? "Sending..." : "Send Message"}
+                      {form.formState.isSubmitting
+                        ? "Sending..."
+                        : "Send Message"}
                     </Button>
                   </form>
                 )}
@@ -190,7 +241,9 @@ export default function ContactPage() {
 
               {/* Contact Info */}
               <div>
-                <h2 className="font-display text-2xl font-medium mb-8">Get in Touch</h2>
+                <h2 className="font-display text-2xl font-medium mb-8">
+                  Get in Touch
+                </h2>
 
                 <div className="space-y-8">
                   <div className="flex gap-4">
@@ -238,7 +291,9 @@ export default function ContactPage() {
                       <MapPin className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div>
-                      <h3 className="font-display font-medium mb-1">Headquarters</h3>
+                      <h3 className="font-display font-medium mb-1">
+                        Headquarters
+                      </h3>
                       <address className="text-muted-foreground not-italic">
                         Zavira Parfums
                         <br />
@@ -254,7 +309,9 @@ export default function ContactPage() {
                       <Clock className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div>
-                      <h3 className="font-display font-medium mb-1">Business Hours</h3>
+                      <h3 className="font-display font-medium mb-1">
+                        Business Hours
+                      </h3>
                       <div className="text-muted-foreground space-y-1">
                         <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
                         <p>Saturday: 10:00 AM - 4:00 PM</p>
@@ -269,17 +326,26 @@ export default function ContactPage() {
                   <h3 className="font-display font-medium mb-3">Quick Links</h3>
                   <ul className="space-y-2 text-muted-foreground">
                     <li>
-                      <Link href="/faq" className="hover:text-foreground transition-colors">
+                      <Link
+                        href="/faq"
+                        className="hover:text-foreground transition-colors"
+                      >
                         Frequently Asked Questions
                       </Link>
                     </li>
                     <li>
-                      <Link href="/shipping" className="hover:text-foreground transition-colors">
+                      <Link
+                        href="/shipping"
+                        className="hover:text-foreground transition-colors"
+                      >
                         Shipping &amp; Returns
                       </Link>
                     </li>
                     <li>
-                      <Link href="/stores" className="hover:text-foreground transition-colors">
+                      <Link
+                        href="/stores"
+                        className="hover:text-foreground transition-colors"
+                      >
                         Find a Store
                       </Link>
                     </li>

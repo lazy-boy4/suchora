@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { SearchDialog } from "@/components/search/SearchDialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
@@ -14,6 +14,7 @@ export const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const pathname = usePathname();
   const { isAuthenticated } = useAuth();
   const { getItemCount } = useCart();
@@ -31,6 +32,18 @@ export const Header = () => {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobileMenuOpen]);
 
   return (
     <>
@@ -59,11 +72,18 @@ export const Header = () => {
         <nav className="container mx-auto px-4 lg:px-8">
           <div className="flex justify-between items-center h-20">
             <Button
+              ref={menuButtonRef}
               variant="ghost"
               size="icon"
               className="lg:hidden"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle menu"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-primary-nav"
+              aria-label={
+                isMobileMenuOpen
+                  ? "Close navigation menu"
+                  : "Open navigation menu"
+              }
             >
               {isMobileMenuOpen ? (
                 <X className="h-5 w-5" />
@@ -79,6 +99,8 @@ export const Header = () => {
               <img
                 src={logoSrc}
                 alt={config.brand.logoAlt || "Zavira"}
+                width={128}
+                height={32}
                 className="h-8 w-auto invert dark:invert-0"
               />
             </Link>
@@ -88,6 +110,7 @@ export const Header = () => {
                 <Link
                   key={link.id}
                   href={link.href}
+                  aria-current={pathname === link.href ? "page" : undefined}
                   className={`nav-link font-sans-luxury relative transition-colors ${
                     pathname === link.href
                       ? "text-bronze after:content-[''] after:absolute after:-bottom-1 after:left-0 after:right-0 after:h-px after:bg-bronze"
@@ -111,31 +134,42 @@ export const Header = () => {
               </Button>
               <Link
                 href={isAuthenticated ? "/profile" : "/auth"}
-                aria-label="Account"
+                aria-label={
+                  isAuthenticated ? "Account profile" : "Sign in to account"
+                }
+                className={buttonVariants({ variant: "ghost", size: "icon" })}
               >
-                <Button variant="ghost" size="icon">
-                  <User className="h-5 w-5" />
-                </Button>
+                <User className="h-5 w-5" />
               </Link>
-              <Link href="/cart" aria-label="Shopping bag">
-                <Button variant="ghost" size="icon" className="relative">
-                  <ShoppingBag className="h-5 w-5" />
-                  <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-silver text-silver-foreground text-[10px] font-bold flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                </Button>
+              <Link
+                href="/cart"
+                aria-label={`Shopping bag, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
+                className={buttonVariants({
+                  variant: "ghost",
+                  size: "icon",
+                  className: "relative",
+                })}
+              >
+                <ShoppingBag className="h-5 w-5" />
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-silver text-silver-foreground text-[10px] font-bold flex items-center justify-center">
+                  {cartCount}
+                </span>
               </Link>
             </div>
           </div>
 
           {isMobileMenuOpen && (
-            <div className="lg:hidden py-6 border-t border-border animate-fade-in bg-background/95 backdrop-blur-md">
+            <div
+              id="mobile-primary-nav"
+              className="lg:hidden py-6 border-t border-border animate-fade-in bg-background/95 backdrop-blur-md"
+            >
               <div className="flex flex-col gap-4">
                 {navLinks.map((link) => (
                   <Link
                     key={link.id}
                     href={link.href}
-                    className={`nav-link py-2 ${pathname === link.href ? "text-foreground" : ""}`}
+                    aria-current={pathname === link.href ? "page" : undefined}
+                    className={`nav-link min-h-11 flex items-center ${pathname === link.href ? "text-foreground" : ""}`}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     {link.label}

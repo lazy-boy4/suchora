@@ -79,9 +79,14 @@ export const Newsletter = ({ config }: NewsletterProps) => {
               onSubmit={handleSubmit}
               className="flex flex-col sm:flex-row gap-6 sm:gap-0 max-w-md mx-auto items-stretch"
             >
+              <label htmlFor="newsletter-email" className="sr-only">
+                Email address
+              </label>
               <input
+                id="newsletter-email"
                 type="email"
                 required
+                autoComplete="email"
                 placeholder="your@email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

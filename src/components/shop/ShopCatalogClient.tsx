@@ -218,6 +218,9 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
                   <img
                     src={product.image}
                     alt={product.name}
+                    width={600}
+                    height={800}
+                    loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-midnight/0 group-hover:bg-midnight/20 transition-colors duration-500" />

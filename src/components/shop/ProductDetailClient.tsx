@@ -109,14 +109,16 @@ export function ProductDetailClient({
   return (
     <section className="py-12 lg:py-24 bg-background">
       <div className="container mx-auto px-4 lg:px-8">
-        <nav className="mb-8 text-sm">
+        <nav aria-label="Breadcrumb" className="mb-8 text-sm">
           <Link
             href="/shop"
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
             Shop
           </Link>
-          <span className="mx-2 text-muted-foreground">/</span>
+          <span className="mx-2 text-muted-foreground" aria-hidden="true">
+            /
+          </span>
           <span className="text-foreground">{product.name}</span>
         </nav>
 
@@ -126,6 +128,8 @@ export function ProductDetailClient({
               <img
                 src={product.image}
                 alt={product.name}
+                width={800}
+                height={800}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -216,7 +220,7 @@ export function ProductDetailClient({
             </div>
 
             <div className="border-t border-border pt-8">
-              <h3 className="font-display text-lg mb-6">Fragrance Notes</h3>
+              <h2 className="font-display text-lg mb-6">Fragrance Notes</h2>
               <table className="w-full text-sm">
                 <tbody>
                   {(

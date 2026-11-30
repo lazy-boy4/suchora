@@ -96,6 +96,9 @@ const BandCard = ({ band }: { band: Band }) => {
           <img
             src={band.image}
             alt={band.title}
+            width={800}
+            height={1000}
+            loading="lazy"
             className="w-full h-full object-cover transition-transform duration-[2200ms] ease-out group-hover:scale-105"
           />
           <div

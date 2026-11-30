@@ -73,11 +73,15 @@ function ProfileContent() {
 
   useEffect(() => {
     void Promise.all([
-      fetch("/api/orders", { credentials: "include" }).then((r) => (r.ok ? r.json() : null)),
-      fetch("/api/profile/addresses", { credentials: "include" }).then((r) =>
-        r.ok ? r.json() : null,
+      fetch("/api/orders", { credentials: "include" }).then((r) =>
+        r.ok ? r.json() : null
       ),
-      fetch("/api/wishlist", { credentials: "include" }).then((r) => (r.ok ? r.json() : null)),
+      fetch("/api/profile/addresses", { credentials: "include" }).then((r) =>
+        r.ok ? r.json() : null
+      ),
+      fetch("/api/wishlist", { credentials: "include" }).then((r) =>
+        r.ok ? r.json() : null
+      ),
     ]).then(([ordersRes, addrRes, wishRes]) => {
       if (ordersRes?.data) setOrders(ordersRes.data);
       if (addrRes?.data?.addresses) setAddresses(addrRes.data.addresses);
@@ -119,7 +123,9 @@ function ProfileContent() {
           <div className="container mx-auto px-4 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-12">
               <div>
-                <h1 className="font-display text-4xl md:text-5xl font-medium mb-2">My Account</h1>
+                <h1 className="font-display text-4xl md:text-5xl font-medium mb-2">
+                  My Account
+                </h1>
                 <p className="text-muted-foreground">
                   {profile.firstName
                     ? `Welcome back, ${profile.firstName}`
@@ -179,9 +185,15 @@ function ProfileContent() {
                 <div className="max-w-2xl">
                   <div className="bg-card border border-border p-6 lg:p-8">
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="font-display text-xl font-medium">Personal Information</h2>
+                      <h2 className="font-display text-xl font-medium">
+                        Personal Information
+                      </h2>
                       {!isEditing && (
-                        <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setIsEditing(true)}
+                        >
                           Edit
                         </Button>
                       )}
@@ -194,7 +206,12 @@ function ProfileContent() {
                           <Input
                             id="firstName"
                             value={profile.firstName}
-                            onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
+                            onChange={(e) =>
+                              setProfile({
+                                ...profile,
+                                firstName: e.target.value,
+                              })
+                            }
                             disabled={!isEditing}
                             className="bg-background border-border disabled:opacity-70"
                           />
@@ -204,7 +221,12 @@ function ProfileContent() {
                           <Input
                             id="lastName"
                             value={profile.lastName}
-                            onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
+                            onChange={(e) =>
+                              setProfile({
+                                ...profile,
+                                lastName: e.target.value,
+                              })
+                            }
                             disabled={!isEditing}
                             className="bg-background border-border disabled:opacity-70"
                           />
@@ -228,7 +250,9 @@ function ProfileContent() {
                           id="phone"
                           type="tel"
                           value={profile.phone}
-                          onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                          onChange={(e) =>
+                            setProfile({ ...profile, phone: e.target.value })
+                          }
                           disabled={!isEditing}
                           className="bg-background border-border disabled:opacity-70"
                         />
@@ -239,7 +263,11 @@ function ProfileContent() {
                           <Button type="submit" variant="luxury">
                             Save Changes
                           </Button>
-                          <Button type="button" variant="outline" onClick={() => setIsEditing(false)}>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setIsEditing(false)}
+                          >
                             Cancel
                           </Button>
                         </div>
@@ -251,7 +279,9 @@ function ProfileContent() {
 
               <TabsContent value="orders">
                 <div className="space-y-4">
-                  <h2 className="font-display text-xl font-medium">Order History</h2>
+                  <h2 className="font-display text-xl font-medium">
+                    Order History
+                  </h2>
 
                   {orders.length === 0 ? (
                     <div className="bg-card border border-border p-8 text-center">
@@ -272,14 +302,19 @@ function ProfileContent() {
                         >
                           <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
                             <div>
-                              <p className="font-display font-medium">Order #{order.orderNumber}</p>
+                              <p className="font-display font-medium">
+                                Order #{order.orderNumber}
+                              </p>
                               <p className="text-sm text-muted-foreground">
                                 Placed on{" "}
-                                {new Date(order.createdAt).toLocaleDateString("en-US", {
-                                  year: "numeric",
-                                  month: "long",
-                                  day: "numeric",
-                                })}
+                                {new Date(order.createdAt).toLocaleDateString(
+                                  "en-US",
+                                  {
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric",
+                                  }
+                                )}
                               </p>
                             </div>
                             <span className="inline-block px-3 py-1 bg-accent text-accent-foreground text-xs uppercase tracking-wider">
@@ -289,12 +324,17 @@ function ProfileContent() {
                           <div className="border-t border-border pt-4 flex justify-between items-center">
                             <div>
                               {order.items.map((item, i) => (
-                                <p key={i} className="text-sm text-muted-foreground">
+                                <p
+                                  key={i}
+                                  className="text-sm text-muted-foreground"
+                                >
                                   {item.name} × {item.quantity}
                                 </p>
                               ))}
                             </div>
-                            <p className="font-display font-medium">{formatBDT(order.total)}</p>
+                            <p className="font-display font-medium">
+                              {formatBDT(order.total)}
+                            </p>
                           </div>
                         </Link>
                       ))}
@@ -306,20 +346,29 @@ function ProfileContent() {
               <TabsContent value="addresses">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-xl font-medium">Saved Addresses</h2>
+                    <h2 className="font-display text-xl font-medium">
+                      Saved Addresses
+                    </h2>
                   </div>
 
                   {addresses.length === 0 ? (
                     <div className="bg-card border border-border p-8 text-center">
-                      <p className="text-muted-foreground">No saved addresses yet.</p>
+                      <p className="text-muted-foreground">
+                        No saved addresses yet.
+                      </p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {addresses.map((address) => (
-                        <div key={address.id} className="bg-card border border-border p-6">
+                        <div
+                          key={address.id}
+                          className="bg-card border border-border p-6"
+                        >
                           <div className="flex items-start justify-between mb-4">
                             <div className="flex items-center gap-2">
-                              <h3 className="font-medium">{address.label || "Saved Address"}</h3>
+                              <h3 className="font-medium">
+                                {address.label || "Saved Address"}
+                              </h3>
                               {address.isDefaultShipping && (
                                 <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5">
                                   Default
@@ -331,7 +380,8 @@ function ProfileContent() {
                             {address.addressLine1}
                             <br />
                             {address.city}
-                            {address.state ? `, ${address.state}` : ""} {address.postalCode}
+                            {address.state ? `, ${address.state}` : ""}{" "}
+                            {address.postalCode}
                             <br />
                             {address.country}
                           </address>
@@ -346,7 +396,9 @@ function ProfileContent() {
                 {wishlist.length === 0 ? (
                   <div className="bg-card border border-border p-8 text-center">
                     <Heart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <h2 className="font-display text-xl font-medium mb-2">Your Wishlist is Empty</h2>
+                    <h2 className="font-display text-xl font-medium mb-2">
+                      Your Wishlist is Empty
+                    </h2>
                     <p className="text-muted-foreground mb-6">
                       Save your favorite fragrances for later
                     </p>
@@ -357,16 +409,27 @@ function ProfileContent() {
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {wishlist.map((item) => (
-                      <div key={item.id} className="bg-card border border-border p-4">
-                        <Link href={`/product/${item.slug}`} className="block aspect-[3/4] mb-4">
+                      <div
+                        key={item.id}
+                        className="bg-card border border-border p-4"
+                      >
+                        <Link
+                          href={`/product/${item.slug}`}
+                          className="block aspect-[3/4] mb-4"
+                        >
                           <img
                             src={item.image}
                             alt={item.name}
+                            width={600}
+                            height={800}
+                            loading="lazy"
                             className="w-full h-full object-cover"
                           />
                         </Link>
                         <h3 className="font-display text-lg">{item.name}</h3>
-                        <p className="text-bronze mt-1">{formatBDT(item.price)}</p>
+                        <p className="text-bronze mt-1">
+                          {formatBDT(item.price)}
+                        </p>
                       </div>
                     ))}
                   </div>
@@ -376,9 +439,12 @@ function ProfileContent() {
               <TabsContent value="settings">
                 <div className="max-w-2xl space-y-6">
                   <div className="bg-card border border-border p-6">
-                    <h3 className="font-display text-lg font-medium mb-4">Security</h3>
+                    <h3 className="font-display text-lg font-medium mb-4">
+                      Security
+                    </h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Sessions are protected by httpOnly cookies and server-verified JWT tokens.
+                      Sessions are protected by httpOnly cookies and
+                      server-verified JWT tokens.
                     </p>
                     <Button variant="outline" onClick={handleLogout}>
                       Sign Out All Devices

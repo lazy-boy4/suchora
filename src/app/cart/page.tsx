@@ -74,7 +74,13 @@ export default function CartPage() {
               </div>
             ) : (
               <div className="lg:grid lg:grid-cols-12 lg:gap-12 lg:items-start animate-reveal">
-                <section className="lg:col-span-7">
+                <section
+                  className="lg:col-span-7"
+                  aria-labelledby="cart-items-heading"
+                >
+                  <h2 id="cart-items-heading" className="sr-only">
+                    Cart Items
+                  </h2>
                   <div className="border-t border-bronze/20 divide-y divide-bronze/10">
                     {items.map((item) => (
                       <div key={item.id} className="flex py-10">
@@ -82,6 +88,8 @@ export default function CartPage() {
                           <img
                             src={item.image}
                             alt={item.name}
+                            width={96}
+                            height={128}
                             className="h-full w-full object-cover"
                           />
                         </div>

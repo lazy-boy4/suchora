@@ -87,7 +87,9 @@ export default async function OrderConfirmationPage({
               <div className="w-16 h-16 mx-auto mb-6 rounded-full border-2 border-primary flex items-center justify-center">
                 <Check className="w-8 h-8 text-primary" />
               </div>
-              <h1 className="font-display text-4xl md:text-5xl font-medium mb-4">Order Confirmed</h1>
+              <h1 className="font-display text-4xl md:text-5xl font-medium mb-4">
+                Order Confirmed
+              </h1>
               <p className="text-muted-foreground">
                 Thank you for choosing ZAVIRA. Your essence is being prepared.
               </p>
@@ -98,7 +100,9 @@ export default async function OrderConfirmationPage({
 
             <div className="bg-card border border-border p-6 lg:p-8 mt-12">
               <div className="pb-6 border-b border-border">
-                <h2 className="font-display text-lg font-medium tracking-wide">Shipment Details</h2>
+                <h2 className="font-display text-lg font-medium tracking-wide">
+                  Shipment Details
+                </h2>
               </div>
 
               {order.items.map((item) => (
@@ -108,6 +112,8 @@ export default async function OrderConfirmationPage({
                       <img
                         src={item.imageUrl || "/images/product-essence.jpg"}
                         alt={item.productName}
+                        width={96}
+                        height={112}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -117,9 +123,13 @@ export default async function OrderConfirmationPage({
                           {item.productName.toUpperCase()}
                         </h3>
                         {item.variantName && (
-                          <p className="text-sm text-muted-foreground mt-1">{item.variantName}</p>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {item.variantName}
+                          </p>
                         )}
-                        <p className="text-sm text-muted-foreground mt-3">Qty: {item.quantity}</p>
+                        <p className="text-sm text-muted-foreground mt-3">
+                          Qty: {item.quantity}
+                        </p>
                       </div>
                       <p className="text-lg font-medium tabular-nums">
                         {formatBDT(item.totalPrice)}
@@ -137,7 +147,9 @@ export default async function OrderConfirmationPage({
                 {order.discountAmount > 0 && (
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Discount</span>
-                    <span className="text-primary">-{formatBDT(order.discountAmount)}</span>
+                    <span className="text-primary">
+                      -{formatBDT(order.discountAmount)}
+                    </span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm">
@@ -153,7 +165,9 @@ export default async function OrderConfirmationPage({
                   <span>{formatBDT(order.taxAmount)}</span>
                 </div>
                 <div className="flex justify-between pt-4 border-t border-border">
-                  <span className="font-display text-lg font-medium">Total</span>
+                  <span className="font-display text-lg font-medium">
+                    Total
+                  </span>
                   <span className="text-xl font-display font-medium">
                     {formatBDT(order.total)}
                   </span>
@@ -174,7 +188,9 @@ export default async function OrderConfirmationPage({
                       {[s.city, s.zipCode].filter(Boolean).join(" ")}
                     </p>
                     <p className="text-muted-foreground">{s.country}</p>
-                    {s.phone && <p className="text-muted-foreground">{s.phone}</p>}
+                    {s.phone && (
+                      <p className="text-muted-foreground">{s.phone}</p>
+                    )}
                   </div>
                 </div>
                 <div>
@@ -191,7 +207,11 @@ export default async function OrderConfirmationPage({
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
               <Link href="/shop">
-                <Button variant="luxury-outline" size="lg" className="min-w-[200px]">
+                <Button
+                  variant="luxury-outline"
+                  size="lg"
+                  className="min-w-[200px]"
+                >
                   CONTINUE SHOPPING
                 </Button>
               </Link>
@@ -204,7 +224,9 @@ export default async function OrderConfirmationPage({
 
             <div className="text-center mt-8 text-sm text-muted-foreground">
               {order.customerEmail && (
-                <p>A confirmation email has been sent to {order.customerEmail}.</p>
+                <p>
+                  A confirmation email has been sent to {order.customerEmail}.
+                </p>
               )}
               <p className="mt-2">
                 Need help?{" "}
