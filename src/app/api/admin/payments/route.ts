@@ -145,11 +145,12 @@ export async function PUT(request: NextRequest) {
 
     if (parsed.providers) {
       for (const p of parsed.providers) {
-        if (p.id === "bkash") nextPaymentMethods.bkash = p.enabled;
-        if (p.id === "nagad") nextPaymentMethods.nagad = p.enabled;
-        if (p.id === "rocket") nextPaymentMethods.rocket = p.enabled;
-        if (p.id === "upay") nextPaymentMethods.upay = p.enabled;
-        if (p.id === "uddoktapay") nextPaymentMethods.uddoktaPay = p.enabled;
+        const active = p.enabled && p.configured;
+        if (p.id === "bkash") nextPaymentMethods.bkash = active;
+        if (p.id === "nagad") nextPaymentMethods.nagad = active;
+        if (p.id === "rocket") nextPaymentMethods.rocket = active;
+        if (p.id === "upay") nextPaymentMethods.upay = active;
+        if (p.id === "uddoktapay") nextPaymentMethods.uddoktaPay = active;
       }
     }
 

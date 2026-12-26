@@ -41,9 +41,11 @@ export function roundBDT(amount: number): number {
 export function findShippingZone(
   siteConfig: SiteConfig,
   zoneId?: string | null,
-  region?: string | null,
+  region?: string | null
 ) {
-  const enabledZones = siteConfig.commerce.shipping.zones.filter((z) => z.enabled);
+  const enabledZones = siteConfig.commerce.shipping.zones.filter(
+    (z) => z.enabled
+  );
   if (zoneId) {
     const byId = enabledZones.find((z) => z.id === zoneId);
     if (byId) return byId;
@@ -53,7 +55,7 @@ export function findShippingZone(
     const byRegion = enabledZones.find(
       (z) =>
         z.name.toLowerCase() === needle ||
-        z.regions.some((r) => r.toLowerCase() === needle),
+        z.regions.some((r) => r.toLowerCase() === needle)
     );
     if (byRegion) return byRegion;
   }
@@ -63,11 +65,14 @@ export function findShippingZone(
 export function validateCodEligibility(
   siteConfig: SiteConfig,
   subtotal: number,
-  area?: string | null,
+  area?: string | null
 ): { allowed: boolean; reason?: string } {
   const cod = siteConfig.commerce.paymentMethods.cashOnDelivery;
   if (!cod.enabled) {
-    return { allowed: false, reason: "Cash on delivery is currently disabled." };
+    return {
+      allowed: false,
+      reason: "Cash on delivery is currently disabled.",
+    };
   }
   if (cod.minimumOrder !== null && subtotal < cod.minimumOrder) {
     return {
@@ -83,11 +88,74 @@ export function validateCodEligibility(
   }
   if (area) {
     const needle = area.trim().toLowerCase();
-    const restricted = cod.restrictedAreas.some((r) => r.trim().toLowerCase() === needle);
+    const restricted = cod.restrictedAreas.some(
+      (r) => r.trim().toLowerCase() === needle
+    );
     if (restricted) {
-      return { allowed: false, reason: `Cash on delivery is not available in ${area}.` };
+      return {
+        allowed: false,
+        reason: `Cash on delivery is not available in ${area}.`,
+      };
     }
   }
+  return { allowed: true };
+}
+
+const WALLET_KEY_MAP: Record<
+  string,
+  keyof SiteConfig["commerce"]["paymentMethods"]
+> = {
+  bkash: "bkash",
+  nagad: "nagad",
+  rocket: "rocket",
+  upay: "upay",
+  uddoktaPay: "uddoktaPay",
+};
+
+export function validatePaymentMethodAvailability(
+  siteConfig: SiteConfig,
+  method: string,
+  subtotal: number,
+  area?: string | null,
+  configuredProviders?: ReadonlySet<string>
+): {
+  allowed: boolean;
+  code?: "COD_UNAVAILABLE" | "PAYMENT_METHOD_UNAVAILABLE";
+  reason?: string;
+} {
+  if (method === "cod") {
+    const cod = validateCodEligibility(siteConfig, subtotal, area);
+    return cod.allowed
+      ? { allowed: true }
+      : { allowed: false, code: "COD_UNAVAILABLE", reason: cod.reason };
+  }
+
+  const configKey = WALLET_KEY_MAP[method];
+  if (!configKey || configKey === "cashOnDelivery") {
+    return {
+      allowed: false,
+      code: "PAYMENT_METHOD_UNAVAILABLE",
+      reason: "Selected payment method is not currently available.",
+    };
+  }
+
+  if (!siteConfig.commerce.paymentMethods[configKey]) {
+    return {
+      allowed: false,
+      code: "PAYMENT_METHOD_UNAVAILABLE",
+      reason: "Selected payment method is not enabled.",
+    };
+  }
+
+  const providerId = method === "uddoktaPay" ? "uddoktapay" : method;
+  if (configuredProviders && !configuredProviders.has(providerId)) {
+    return {
+      allowed: false,
+      code: "PAYMENT_METHOD_UNAVAILABLE",
+      reason: "Selected payment method is not configured yet.",
+    };
+  }
+
   return { allowed: true };
 }
 
@@ -95,35 +163,50 @@ export function validateCodEligibility(
  * Authoritative BDT order totals calculator shared by client summary and server checkout.
  * Never fabricates unknown rates: null tax/shipping/COD values evaluate to 0 until configured.
  */
-export function calculateOrderTotals(input: OrderTotalsInput): OrderTotalsResult {
+export function calculateOrderTotals(
+  input: OrderTotalsInput
+): OrderTotalsResult {
   const subtotal = roundBDT(
     input.items.reduce(
-      (sum, item) => sum + Math.max(0, item.unitPrice) * Math.max(0, Math.floor(item.quantity)),
-      0,
-    ),
+      (sum, item) =>
+        sum +
+        Math.max(0, item.unitPrice) * Math.max(0, Math.floor(item.quantity)),
+      0
+    )
   );
 
-  const zone = findShippingZone(input.siteConfig, input.shippingZoneId, input.shippingRegion);
-  const storeFreeThreshold = input.siteConfig.commerce.shipping.freeShippingThreshold;
+  const zone = findShippingZone(
+    input.siteConfig,
+    input.shippingZoneId,
+    input.shippingRegion
+  );
+  const storeFreeThreshold =
+    input.siteConfig.commerce.shipping.freeShippingThreshold;
   const zoneFreeThreshold = zone?.freeShippingThreshold ?? storeFreeThreshold;
   const zoneFee = zone?.deliveryFee ?? null;
 
   const shippingConfigured = zoneFee !== null;
   let shippingCost = 0;
   if (subtotal > 0 && zoneFee !== null) {
-    const qualifiesFree = zoneFreeThreshold !== null && subtotal >= zoneFreeThreshold;
+    const qualifiesFree =
+      zoneFreeThreshold !== null && subtotal >= zoneFreeThreshold;
     shippingCost = qualifiesFree ? 0 : roundBDT(zoneFee);
   }
 
   let discountAmount = 0;
   if (input.discount && subtotal > 0) {
     const meetsMin =
-      input.discount.minimumPurchase === null || subtotal >= input.discount.minimumPurchase;
+      input.discount.minimumPurchase === null ||
+      subtotal >= input.discount.minimumPurchase;
     if (meetsMin) {
       if (input.discount.type === "percentage") {
-        discountAmount = roundBDT((subtotal * Math.min(100, Math.max(0, input.discount.value))) / 100);
+        discountAmount = roundBDT(
+          (subtotal * Math.min(100, Math.max(0, input.discount.value))) / 100
+        );
       } else if (input.discount.type === "fixed_amount") {
-        discountAmount = roundBDT(Math.min(subtotal, Math.max(0, input.discount.value)));
+        discountAmount = roundBDT(
+          Math.min(subtotal, Math.max(0, input.discount.value))
+        );
       } else if (input.discount.type === "free_shipping") {
         shippingCost = 0;
       }
@@ -142,7 +225,9 @@ export function calculateOrderTotals(input: OrderTotalsInput): OrderTotalsResult
   const taxRate = input.siteConfig.commerce.taxRatePercent;
   const taxConfigured = taxRate !== null;
   const taxAmount =
-    taxRate !== null && taxableBase > 0 ? roundBDT((taxableBase * taxRate) / 100) : 0;
+    taxRate !== null && taxableBase > 0
+      ? roundBDT((taxableBase * taxRate) / 100)
+      : 0;
 
   const total = roundBDT(taxableBase + shippingCost + codFee + taxAmount);
 

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CreditCard, Smartphone, Truck } from "lucide-react";
+import { Smartphone, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -44,13 +44,14 @@ export function CheckoutPaymentClient({
     } => Boolean(x)
   );
 
-  const defaultMethod: PaymentFormData["paymentMethod"] = pm.cashOnDelivery
-    .enabled
+  const defaultMethod: PaymentFormData["paymentMethod"] | null = pm
+    .cashOnDelivery.enabled
     ? "cod"
-    : (availableMobileMethods[0]?.id ?? "mobile");
+    : (availableMobileMethods[0]?.id ?? null);
 
-  const [paymentMethod, setPaymentMethod] =
-    useState<PaymentFormData["paymentMethod"]>(defaultMethod);
+  const [paymentMethod, setPaymentMethod] = useState<
+    PaymentFormData["paymentMethod"] | null
+  >(defaultMethod);
   const [discountInput, setDiscountInput] = useState(
     shippingDraft.discountCode ?? ""
   );
@@ -58,7 +59,7 @@ export function CheckoutPaymentClient({
   const form = useForm<PaymentFormData>({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
-      paymentMethod: defaultMethod,
+      paymentMethod: defaultMethod ?? "cod",
       cardNumber: "",
       cardExpiry: "",
       cardCvc: "",
@@ -75,7 +76,7 @@ export function CheckoutPaymentClient({
     siteConfig: config,
     shippingZoneId: shippingDraft.shippingZoneId,
     shippingRegion: shippingDraft.city,
-    paymentMethod,
+    paymentMethod: paymentMethod ?? undefined,
   });
 
   const codCheck = validateCodEligibility(
@@ -91,6 +92,15 @@ export function CheckoutPaymentClient({
         title: "No orderable catalog items",
         description:
           "Your bag must contain active catalog items before placing an order.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!paymentMethod) {
+      toast({
+        title: "No payment method available",
+        description: "Please contact support to complete your order.",
         variant: "destructive",
       });
       return;
@@ -243,113 +253,78 @@ export function CheckoutPaymentClient({
             </h1>
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <RadioGroup
-                value={paymentMethod}
-                onValueChange={(value) => {
-                  const method = value as PaymentFormData["paymentMethod"];
-                  setPaymentMethod(method);
-                  form.setValue("paymentMethod", method);
-                }}
-                className="space-y-4"
-              >
-                {pm.cashOnDelivery.enabled && (
-                  <div
-                    className={`border rounded-sm p-6 transition-colors ${
-                      paymentMethod === "cod"
-                        ? "border-foreground"
-                        : "border-border"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <RadioGroupItem
-                          value="cod"
-                          id="cod"
-                          disabled={!codCheck.allowed}
-                        />
-                        <label
-                          htmlFor="cod"
-                          className="text-sm font-medium tracking-wide cursor-pointer"
-                        >
-                          CASH ON DELIVERY (BDT ৳)
-                        </label>
-                      </div>
-                      <Truck className="h-5 w-5 text-muted-foreground" />
-                    </div>
-                    {!codCheck.allowed && codCheck.reason && (
-                      <p className="text-xs text-destructive mt-2 pl-7">
-                        {codCheck.reason}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {availableMobileMethods.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`border rounded-sm p-6 transition-colors ${
-                      paymentMethod === m.id
-                        ? "border-foreground"
-                        : "border-border"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <RadioGroupItem value={m.id} id={m.id} />
-                        <label
-                          htmlFor={m.id}
-                          className="text-sm font-medium tracking-wide cursor-pointer"
-                        >
-                          {m.label}
-                        </label>
-                      </div>
-                      <Smartphone className="h-5 w-5 text-muted-foreground" />
-                    </div>
-                  </div>
-                ))}
-
-                <div
-                  className={`border rounded-sm p-6 transition-colors ${
-                    paymentMethod === "mobile"
-                      ? "border-foreground"
-                      : "border-border"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <RadioGroupItem value="mobile" id="mobile" />
-                      <label
-                        htmlFor="mobile"
-                        className="text-sm font-medium tracking-wide cursor-pointer"
-                      >
-                        MOBILE BANKING (BKASH / NAGAD)
-                      </label>
-                    </div>
-                    <Smartphone className="h-5 w-5 text-muted-foreground" />
-                  </div>
+              {paymentMethod === null ? (
+                <div className="border border-border rounded-sm p-6 text-sm text-muted-foreground">
+                  No payment methods are currently configured. Please contact
+                  support before placing an order.
                 </div>
-
-                <div
-                  className={`border rounded-sm p-6 transition-colors ${
-                    paymentMethod === "card"
-                      ? "border-foreground"
-                      : "border-border"
-                  }`}
+              ) : (
+                <RadioGroup
+                  value={paymentMethod}
+                  onValueChange={(value) => {
+                    const method = value as PaymentFormData["paymentMethod"];
+                    setPaymentMethod(method);
+                    form.setValue("paymentMethod", method);
+                  }}
+                  className="space-y-4"
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <RadioGroupItem value="card" id="card" />
-                      <label
-                        htmlFor="card"
-                        className="text-sm font-medium tracking-wide cursor-pointer"
-                      >
-                        CREDIT OR DEBIT CARD (GATEWAY)
-                      </label>
+                  {pm.cashOnDelivery.enabled && (
+                    <div
+                      className={`border rounded-sm p-6 transition-colors ${
+                        paymentMethod === "cod"
+                          ? "border-foreground"
+                          : "border-border"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <RadioGroupItem
+                            value="cod"
+                            id="cod"
+                            disabled={!codCheck.allowed}
+                          />
+                          <label
+                            htmlFor="cod"
+                            className="text-sm font-medium tracking-wide cursor-pointer"
+                          >
+                            CASH ON DELIVERY (BDT ৳)
+                          </label>
+                        </div>
+                        <Truck className="h-5 w-5 text-muted-foreground" />
+                      </div>
+                      {!codCheck.allowed && codCheck.reason && (
+                        <p className="text-xs text-destructive mt-2 pl-7">
+                          {codCheck.reason}
+                        </p>
+                      )}
                     </div>
-                    <CreditCard className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                </div>
-              </RadioGroup>
+                  )}
+
+                  {availableMobileMethods.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`border rounded-sm p-6 transition-colors ${
+                        paymentMethod === m.id
+                          ? "border-foreground"
+                          : "border-border"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <RadioGroupItem value={m.id} id={m.id} />
+                          <label
+                            htmlFor={m.id}
+                            className="text-sm font-medium tracking-wide cursor-pointer"
+                          >
+                            {m.label}
+                          </label>
+                        </div>
+                        <Smartphone className="h-5 w-5 text-muted-foreground" />
+                      </div>
+                    </div>
+                  ))}
+                </RadioGroup>
+              )}
 
               <div className="pt-6">
                 <Button
@@ -357,7 +332,11 @@ export function CheckoutPaymentClient({
                   variant="luxury"
                   size="xl"
                   className="w-full"
-                  disabled={form.formState.isSubmitting}
+                  disabled={
+                    form.formState.isSubmitting ||
+                    paymentMethod === null ||
+                    (paymentMethod === "cod" && !codCheck.allowed)
+                  }
                 >
                   {form.formState.isSubmitting
                     ? "PROCESSING..."

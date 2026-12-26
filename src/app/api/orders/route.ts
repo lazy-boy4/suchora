@@ -15,6 +15,7 @@ import {
   products,
   productVariants,
   requireDb,
+  storeSettings,
 } from "@/db";
 import {
   assertAllowedOrigin,
@@ -40,7 +41,7 @@ import {
 import {
   calculateOrderTotals,
   findShippingZone,
-  validateCodEligibility,
+  validatePaymentMethodAvailability,
   type DiscountRule,
 } from "@/lib/commerce";
 import { sendTransactionalEmail } from "@/lib/email";
@@ -187,6 +188,44 @@ export async function POST(request: NextRequest) {
     }
 
     const siteConfig = await getServerSiteConfig();
+    let configuredProviders: Set<string> | undefined;
+    if (parsed.paymentMethod !== "cod") {
+      const [stored] = await db
+        .select({ value: storeSettings.value })
+        .from(storeSettings)
+        .where(eq(storeSettings.key, "payment_providers"))
+        .limit(1);
+      configuredProviders = new Set(
+        Array.isArray(stored?.value)
+          ? (
+              stored.value as Array<{
+                id?: string;
+                enabled?: boolean;
+                configured?: boolean;
+              }>
+            )
+              .filter(
+                (p) => p.enabled && p.configured && typeof p.id === "string"
+              )
+              .map((p) => p.id!)
+          : []
+      );
+      const earlyCheck = validatePaymentMethodAvailability(
+        siteConfig,
+        parsed.paymentMethod,
+        0,
+        shippingData.city,
+        configuredProviders
+      );
+      if (!earlyCheck.allowed) {
+        return fail(
+          earlyCheck.code ?? "PAYMENT_METHOD_UNAVAILABLE",
+          earlyCheck.reason ??
+            "Selected payment method is not currently available.",
+          400
+        );
+      }
+    }
     const zoneId = parsed.shippingZoneId ?? cookieDraft?.shippingZoneId;
     const discountCodeInput = (parsed.discountCode ?? cookieDraft?.discountCode)
       ?.trim()
@@ -340,21 +379,22 @@ export async function POST(request: NextRequest) {
         0
       );
 
-      if (parsed.paymentMethod === "cod") {
-        const codCheck = validateCodEligibility(
-          siteConfig,
-          rawSubtotal,
-          shippingData.city
+      const paymentCheck = validatePaymentMethodAvailability(
+        siteConfig,
+        parsed.paymentMethod,
+        rawSubtotal,
+        shippingData.city,
+        configuredProviders
+      );
+      if (!paymentCheck.allowed) {
+        throw new OrderTxError(
+          fail(
+            paymentCheck.code ?? "PAYMENT_METHOD_UNAVAILABLE",
+            paymentCheck.reason ??
+              "Selected payment method is not currently available.",
+            400
+          )
         );
-        if (!codCheck.allowed) {
-          return {
-            error: fail(
-              "COD_UNAVAILABLE",
-              codCheck.reason ?? "COD unavailable.",
-              400
-            ),
-          };
-        }
       }
 
       let appliedDiscount: DiscountRule | null = null;

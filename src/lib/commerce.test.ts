@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { calculateOrderTotals, validateCodEligibility } from "@/lib/commerce";
+import {
+  calculateOrderTotals,
+  validateCodEligibility,
+  validatePaymentMethodAvailability,
+} from "@/lib/commerce";
 import { defaultSiteConfig, type SiteConfig } from "@/lib/siteConfig";
 
 function makeConfiguredSiteConfig(): SiteConfig {
@@ -118,5 +122,47 @@ describe("calculateOrderTotals", () => {
     expect(validateCodEligibility(cfg, 25000, "Dhaka").allowed).toBe(false);
     expect(validateCodEligibility(cfg, 2000, "Teknaf").allowed).toBe(false);
     expect(validateCodEligibility(cfg, 2000, "Dhaka").allowed).toBe(true);
+  });
+
+  it("allows only enabled and configured payment methods and rejects card/mobile", () => {
+    const cfg = makeConfiguredSiteConfig();
+    expect(
+      validatePaymentMethodAvailability(cfg, "cod", 2000, "Dhaka").allowed
+    ).toBe(true);
+    expect(
+      validatePaymentMethodAvailability(cfg, "card", 2000, "Dhaka").allowed
+    ).toBe(false);
+    expect(
+      validatePaymentMethodAvailability(cfg, "mobile", 2000, "Dhaka").allowed
+    ).toBe(false);
+    expect(
+      validatePaymentMethodAvailability(cfg, "bkash", 2000, "Dhaka").allowed
+    ).toBe(false);
+
+    const withBkash = {
+      ...cfg,
+      commerce: {
+        ...cfg.commerce,
+        paymentMethods: { ...cfg.commerce.paymentMethods, bkash: true },
+      },
+    };
+    expect(
+      validatePaymentMethodAvailability(
+        withBkash,
+        "bkash",
+        2000,
+        "Dhaka",
+        new Set()
+      ).allowed
+    ).toBe(false);
+    expect(
+      validatePaymentMethodAvailability(
+        withBkash,
+        "bkash",
+        2000,
+        "Dhaka",
+        new Set(["bkash"])
+      ).allowed
+    ).toBe(true);
   });
 });
