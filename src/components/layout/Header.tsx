@@ -99,7 +99,7 @@ export const Header = () => {
             >
               <Image
                 src={logoSrc}
-                alt={config.brand.logoAlt || "Suchora"}
+                alt=""
                 width={44}
                 height={44}
                 priority

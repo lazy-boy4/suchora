@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { NextRequest } from "next/server";
+import { and, desc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
   analyticsEvents,
@@ -75,6 +75,12 @@ const createOrderSchema = z.object({
   discountCode: z.string().trim().max(50).optional(),
   customerNotes: z.string().trim().max(1000).optional(),
 });
+
+class OrderTxError extends Error {
+  constructor(public response: NextResponse) {
+    super("Order transaction aborted");
+  }
+}
 
 function generateOrderNumber(): string {
   const year = new Date().getFullYear();
@@ -268,33 +274,42 @@ export async function POST(request: NextRequest) {
         }
 
         if (product.trackQuantity) {
-          const available = variantRow ? variantRow.quantity : product.quantity;
-          if (available < reqItem.quantity) {
-            return {
-              error: fail(
+          const decremented = variantRow
+            ? await tx
+                .update(productVariants)
+                .set({
+                  quantity: sql`${productVariants.quantity} - ${reqItem.quantity}`,
+                  updatedAt: new Date(),
+                })
+                .where(
+                  and(
+                    eq(productVariants.id, variantRow.id),
+                    gte(productVariants.quantity, reqItem.quantity)
+                  )
+                )
+                .returning({ id: productVariants.id })
+            : await tx
+                .update(products)
+                .set({
+                  quantity: sql`${products.quantity} - ${reqItem.quantity}`,
+                  updatedAt: new Date(),
+                })
+                .where(
+                  and(
+                    eq(products.id, product.id),
+                    gte(products.quantity, reqItem.quantity)
+                  )
+                )
+                .returning({ id: products.id });
+
+          if (decremented.length === 0) {
+            throw new OrderTxError(
+              fail(
                 "INSUFFICIENT_STOCK",
                 `Insufficient stock for ${product.name}.`,
                 409
-              ),
-            };
-          }
-
-          if (variantRow) {
-            await tx
-              .update(productVariants)
-              .set({
-                quantity: variantRow.quantity - reqItem.quantity,
-                updatedAt: new Date(),
-              })
-              .where(eq(productVariants.id, variantRow.id));
-          } else {
-            await tx
-              .update(products)
-              .set({
-                quantity: product.quantity - reqItem.quantity,
-                updatedAt: new Date(),
-              })
-              .where(eq(products.id, product.id));
+              )
+            );
           }
         }
 
@@ -452,13 +467,32 @@ export async function POST(request: NextRequest) {
       });
 
       if (discountIdToIncrement) {
-        await tx
+        const claimedDiscount = await tx
           .update(discounts)
           .set({
             currentUses: sql`${discounts.currentUses} + 1`,
             updatedAt: new Date(),
           })
-          .where(eq(discounts.id, discountIdToIncrement));
+          .where(
+            and(
+              eq(discounts.id, discountIdToIncrement),
+              or(
+                isNull(discounts.maximumUses),
+                lt(discounts.currentUses, discounts.maximumUses)
+              )
+            )
+          )
+          .returning({ id: discounts.id });
+
+        if (claimedDiscount.length === 0) {
+          throw new OrderTxError(
+            fail(
+              "INVALID_DISCOUNT",
+              "Discount code usage limit has been reached.",
+              400
+            )
+          );
+        }
       }
 
       if (userCartId) {
@@ -466,30 +500,21 @@ export async function POST(request: NextRequest) {
       }
 
       if (sessionUser) {
-        const [profile] = await tx
-          .select()
-          .from(customerProfiles)
-          .where(eq(customerProfiles.userId, sessionUser.id))
-          .limit(1);
-
-        const nextCount = (profile?.totalOrders ?? 0) + 1;
-        const nextSpent = Number(profile?.totalSpent ?? 0) + totals.total;
-        const nextAov = nextSpent / nextCount;
-
+        const totalDecimal = totals.total.toFixed(2);
         await tx
           .insert(customerProfiles)
           .values({
             userId: sessionUser.id,
-            totalOrders: nextCount,
-            totalSpent: nextSpent.toFixed(2),
-            averageOrderValue: nextAov.toFixed(2),
+            totalOrders: 1,
+            totalSpent: totalDecimal,
+            averageOrderValue: totalDecimal,
           })
           .onConflictDoUpdate({
             target: customerProfiles.userId,
             set: {
-              totalOrders: nextCount,
-              totalSpent: nextSpent.toFixed(2),
-              averageOrderValue: nextAov.toFixed(2),
+              totalOrders: sql`${customerProfiles.totalOrders} + 1`,
+              totalSpent: sql`${customerProfiles.totalSpent} + ${totalDecimal}::numeric`,
+              averageOrderValue: sql`(${customerProfiles.totalSpent} + ${totalDecimal}::numeric) / (${customerProfiles.totalOrders} + 1)`,
               updatedAt: new Date(),
             },
           });
@@ -548,6 +573,9 @@ export async function POST(request: NextRequest) {
     });
     return response;
   } catch (error) {
+    if (error instanceof OrderTxError) {
+      return error.response;
+    }
     return handleApiError(error);
   }
 }

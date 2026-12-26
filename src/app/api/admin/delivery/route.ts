@@ -4,6 +4,10 @@ import { z } from "zod";
 import { orders, requireDb, storeSettings } from "@/db";
 import { assertAllowedOrigin, fail, handleApiError, ok } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
+import {
+  encryptCredentialRecord,
+  maskCredentialRecord,
+} from "@/lib/secretCrypto";
 
 const DELIVERY_PROVIDERS_KEY = "delivery_providers";
 
@@ -14,13 +18,16 @@ const updateDeliverySchema = z.object({
       enabled: z.boolean(),
       configured: z.boolean(),
       credentials: z.record(z.string()).optional(),
-    }),
+    })
   ),
 });
 
 export async function GET(request: NextRequest) {
   try {
-    const { errorResponse } = await requireRole(request, ["owner", "manager"]);
+    const { user, errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+    ]);
     if (errorResponse) return errorResponse;
 
     const db = requireDb();
@@ -60,12 +67,9 @@ export async function GET(request: NextRequest) {
       id: p.id,
       enabled: p.enabled,
       configured: p.configured,
-      credentials: Object.fromEntries(
-        Object.entries(p.credentials ?? {}).map(([k, v]) => [
-          k,
-          /key|secret|password/i.test(k) && v ? `••••${v.slice(-4)}` : v,
-        ]),
-      ),
+      ...(user.role === "owner"
+        ? { credentials: maskCredentialRecord(p.credentials) }
+        : {}),
     }));
 
     const shipments = shipmentRows.map((o) => {
@@ -84,7 +88,9 @@ export async function GET(request: NextRequest) {
         trackingNumber: o.trackingNumber ?? "",
         provider: o.deliveryProvider ?? "steadfast",
         status,
-        customerName: [addr.firstName, addr.lastName].filter(Boolean).join(" ") || "Customer",
+        customerName:
+          [addr.firstName, addr.lastName].filter(Boolean).join(" ") ||
+          "Customer",
         destination: [addr.city, addr.country].filter(Boolean).join(", "),
         createdAt: o.createdAt.toISOString(),
         updatedAt: o.updatedAt.toISOString(),
@@ -118,15 +124,21 @@ export async function PUT(request: NextRequest) {
       .where(eq(storeSettings.key, DELIVERY_PROVIDERS_KEY))
       .limit(1);
     const existingList = Array.isArray(existingRow?.value)
-      ? (existingRow.value as Array<{ id: string; credentials?: Record<string, string> }>)
+      ? (existingRow.value as Array<{
+          id: string;
+          credentials?: Record<string, string>;
+        }>)
       : [];
     const mergedProviders = parsed.providers.map((provider) => {
       const prior = existingList.find((item) => item.id === provider.id);
       const mergedCreds: Record<string, string> = {};
       for (const [k, v] of Object.entries(provider.credentials ?? {})) {
-        mergedCreds[k] = v.startsWith("••••") && prior?.credentials?.[k] ? prior.credentials[k] : v;
+        mergedCreds[k] =
+          v.startsWith("••••") && prior?.credentials?.[k]
+            ? prior.credentials[k]
+            : v;
       }
-      return { ...provider, credentials: mergedCreds };
+      return { ...provider, credentials: encryptCredentialRecord(mergedCreds) };
     });
 
     await db
@@ -139,7 +151,11 @@ export async function PUT(request: NextRequest) {
       })
       .onConflictDoUpdate({
         target: storeSettings.key,
-        set: { value: mergedProviders, updatedBy: user.id, updatedAt: new Date() },
+        set: {
+          value: mergedProviders,
+          updatedBy: user.id,
+          updatedAt: new Date(),
+        },
       });
 
     return ok({ saved: true });

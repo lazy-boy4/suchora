@@ -6,6 +6,10 @@ import { requireDb, storeSettings } from "@/db";
 import { assertAllowedOrigin, fail, handleApiError, ok } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
 import {
+  encryptCredentialRecord,
+  maskCredentialRecord,
+} from "@/lib/secretCrypto";
+import {
   getServerSiteConfig,
   saveServerSiteConfig,
 } from "@/lib/siteConfigServer";
@@ -35,23 +39,6 @@ const updatePaymentsSchema = z.object({
     .optional(),
 });
 
-function maskSecretRecord(
-  creds: Record<string, string> | undefined
-): Record<string, string> {
-  if (!creds) return {};
-  const masked: Record<string, string> = {};
-  for (const [k, v] of Object.entries(creds)) {
-    if (!v) {
-      masked[k] = "";
-    } else if (/secret|password|key/i.test(k)) {
-      masked[k] = v.length > 4 ? `••••${v.slice(-4)}` : "••••";
-    } else {
-      masked[k] = v;
-    }
-  }
-  return masked;
-}
-
 export async function GET(request: NextRequest) {
   try {
     const { errorResponse } = await requireRole(request, ["owner"]);
@@ -79,7 +66,7 @@ export async function GET(request: NextRequest) {
 
     const maskedProviders = rawProviders.map((p) => ({
       ...p,
-      credentials: maskSecretRecord(p.credentials),
+      credentials: maskCredentialRecord(p.credentials),
     }));
 
     return ok({
@@ -129,7 +116,10 @@ export async function PUT(request: NextRequest) {
               ? prior.credentials[k]
               : v;
         }
-        return { ...provider, credentials: mergedCreds };
+        return {
+          ...provider,
+          credentials: encryptCredentialRecord(mergedCreds),
+        };
       });
 
       await db

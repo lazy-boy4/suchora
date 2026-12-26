@@ -19,7 +19,7 @@ export const Footer = () => {
             <Link href="/" className="inline-flex items-center gap-3 mb-6">
               <Image
                 src={logoSrc}
-                alt={config.brand.logoAlt || "Suchora"}
+                alt=""
                 width={56}
                 height={56}
                 className="h-14 w-14 shrink-0 object-contain"

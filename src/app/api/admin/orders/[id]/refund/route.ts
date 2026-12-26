@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { orderEvents, orders, requireDb } from "@/db";
@@ -12,13 +12,16 @@ const refundSchema = z.object({
 
 export async function POST(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   const originError = assertAllowedOrigin(request);
   if (originError) return originError;
 
   try {
-    const { user, errorResponse } = await requireRole(request, ["owner", "manager"]);
+    const { user, errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+    ]);
     if (errorResponse) return errorResponse;
 
     const { id } = await context.params;
@@ -26,14 +29,41 @@ export async function POST(
     const raw = await request.json().catch(() => ({}));
     const parsed = refundSchema.parse(raw ?? {});
 
-    const updated = await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
       const [existing] = await tx
         .select()
         .from(orders)
         .where(eq(orders.id, id))
         .limit(1);
 
-      if (!existing) return null;
+      if (!existing) {
+        return { error: fail("NOT_FOUND", "Order not found.", 404) };
+      }
+      if (
+        existing.status === "refunded" ||
+        existing.status === "cancelled" ||
+        existing.paymentStatus === "refunded"
+      ) {
+        return {
+          error: fail(
+            "INVALID_ORDER_STATE",
+            "Order is already refunded or cancelled.",
+            409
+          ),
+        };
+      }
+      if (
+        existing.paymentStatus === "pending" ||
+        existing.paymentStatus === "failed"
+      ) {
+        return {
+          error: fail(
+            "ORDER_NOT_PAID",
+            "Only paid or partially refunded orders can be refunded.",
+            409
+          ),
+        };
+      }
 
       const [row] = await tx
         .update(orders)
@@ -42,24 +72,42 @@ export async function POST(
           paymentStatus: parsed.partial ? "partially_refunded" : "refunded",
           updatedAt: new Date(),
         })
-        .where(eq(orders.id, id))
+        .where(
+          and(
+            eq(orders.id, id),
+            eq(orders.status, existing.status),
+            eq(orders.paymentStatus, existing.paymentStatus)
+          )
+        )
         .returning();
+
+      if (!row) {
+        return {
+          error: fail(
+            "CONFLICT",
+            "Order status changed concurrently. Please refresh.",
+            409
+          ),
+        };
+      }
 
       await tx.insert(orderEvents).values({
         orderId: id,
         eventType: "refunded",
-        description: parsed.reason ? `Refunded: ${parsed.reason}` : "Order refunded",
+        description: parsed.reason
+          ? `Refunded: ${parsed.reason}`
+          : "Order refunded",
         createdBy: user.id,
       });
 
-      return row;
+      return { order: row };
     });
 
-    if (!updated) {
-      return fail("NOT_FOUND", "Order not found.", 404);
+    if ("error" in result && result.error) {
+      return result.error;
     }
 
-    return ok({ order: updated });
+    return ok({ order: result.order });
   } catch (error) {
     return handleApiError(error);
   }

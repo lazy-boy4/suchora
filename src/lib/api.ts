@@ -25,7 +25,7 @@ export interface ApiEnvelope<T = unknown> {
 export function ok<T>(
   data: T,
   meta?: ApiMeta,
-  status = 200,
+  status = 200
 ): NextResponse<ApiEnvelope<T>> {
   const body: ApiEnvelope<T> = { success: true, data };
   if (meta) body.meta = meta;
@@ -36,14 +36,24 @@ export function fail(
   code: string,
   message: string,
   status = 400,
-  details?: unknown,
+  details?: unknown
 ): NextResponse<ApiEnvelope<never>> {
   const error: ApiErrorPayload = { code, message };
   if (details !== undefined) error.details = details;
   return NextResponse.json({ success: false, error }, { status });
 }
 
-export function handleApiError(error: unknown): NextResponse<ApiEnvelope<never>> {
+export function handleApiError(
+  error: unknown
+): NextResponse<ApiEnvelope<never>> {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    (error as { digest?: unknown }).digest === "NEXT_PRERENDER_INTERRUPTED"
+  ) {
+    throw error;
+  }
   if (error instanceof DatabaseUnavailableError) {
     return fail("DATABASE_UNAVAILABLE", error.message, 503);
   }
@@ -52,7 +62,7 @@ export function handleApiError(error: unknown): NextResponse<ApiEnvelope<never>>
       "VALIDATION_ERROR",
       error.issues[0]?.message ?? "Invalid request payload.",
       400,
-      error.issues,
+      error.issues
     );
   }
 
@@ -62,10 +72,18 @@ export function handleApiError(error: unknown): NextResponse<ApiEnvelope<never>>
       : undefined;
 
   if (pgCode === "23505") {
-    return fail("CONFLICT", "A record with this unique value already exists.", 409);
+    return fail(
+      "CONFLICT",
+      "A record with this unique value already exists.",
+      409
+    );
   }
   if (pgCode === "23503") {
-    return fail("INVALID_REFERENCE", "Referenced resource does not exist.", 400);
+    return fail(
+      "INVALID_REFERENCE",
+      "Referenced resource does not exist.",
+      400
+    );
   }
   if (pgCode === "22P02") {
     return fail("INVALID_ID", "Invalid identifier format.", 400);
@@ -75,10 +93,18 @@ export function handleApiError(error: unknown): NextResponse<ApiEnvelope<never>>
   return fail("INTERNAL_ERROR", "An unexpected error occurred.", 500);
 }
 
-export function parsePagination(searchParams: URLSearchParams, defaultPerPage = 20) {
+export function parsePagination(
+  searchParams: URLSearchParams,
+  defaultPerPage = 20
+) {
   const rawPage = Number(searchParams.get("page") ?? "1");
-  const rawPerPage = Number(searchParams.get("per_page") ?? searchParams.get("limit") ?? String(defaultPerPage));
-  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const rawPerPage = Number(
+    searchParams.get("per_page") ??
+      searchParams.get("limit") ??
+      String(defaultPerPage)
+  );
+  const page =
+    Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
   const perPage =
     Number.isFinite(rawPerPage) && rawPerPage >= 1
       ? Math.min(100, Math.floor(rawPerPage))
@@ -90,7 +116,11 @@ export function parsePagination(searchParams: URLSearchParams, defaultPerPage = 
   };
 }
 
-export function buildMeta(page: number, perPage: number, total: number): ApiMeta {
+export function buildMeta(
+  page: number,
+  perPage: number,
+  total: number
+): ApiMeta {
   return {
     page,
     per_page: perPage,
@@ -100,36 +130,64 @@ export function buildMeta(page: number, perPage: number, total: number): ApiMeta
 }
 
 export function getClientIp(request: NextRequest | Request): string {
+  const platformIp =
+    request.headers.get("x-vercel-forwarded-for") ||
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-real-ip");
+  if (platformIp) {
+    const trimmed = platformIp.split(",")[0]?.trim();
+    if (trimmed) return trimmed;
+  }
+
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    // Use rightmost proxy-appended IP so client-prepended headers cannot bypass rate limits.
+    const parts = forwarded
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
   }
-  return request.headers.get("x-real-ip")?.trim() || "127.0.0.1";
+
+  return "127.0.0.1";
 }
 
 /**
  * Verifies same-origin or explicitly configured CORS_ORIGIN on mutating requests
  * to protect cookie-authenticated endpoints against cross-site request forgery.
  */
-export function assertAllowedOrigin(request: NextRequest): NextResponse<ApiEnvelope<never>> | null {
+export function assertAllowedOrigin(
+  request: NextRequest
+): NextResponse<ApiEnvelope<never>> | null {
   const origin = request.headers.get("origin");
   if (!origin) return null;
 
   const allowed = new Set<string>();
-  const requestHost = request.headers.get("host");
-  if (requestHost) {
-    const proto = request.nextUrl.protocol || "https:";
-    allowed.add(`${proto}//${requestHost}`);
-    allowed.add(`http://${requestHost}`);
-    allowed.add(`https://${requestHost}`);
-  }
-  for (const envUrl of [process.env.CORS_ORIGIN, process.env.NEXT_PUBLIC_SITE_URL]) {
+  const isProd = process.env.NODE_ENV === "production";
+
+  for (const envUrl of [
+    process.env.CORS_ORIGIN,
+    process.env.NEXT_PUBLIC_SITE_URL,
+  ]) {
     if (envUrl?.trim()) {
       for (const part of envUrl.split(",")) {
         const trimmed = part.trim().replace(/\/$/, "");
         if (trimmed) allowed.add(trimmed);
       }
+    }
+  }
+
+  const requestHost = request.headers.get("host");
+  if (requestHost) {
+    if (isProd) {
+      if (allowed.size === 0) {
+        allowed.add(`https://${requestHost}`);
+      }
+    } else {
+      const proto = request.nextUrl.protocol || "http:";
+      allowed.add(`${proto}//${requestHost}`);
+      allowed.add(`http://${requestHost}`);
+      allowed.add(`https://${requestHost}`);
     }
   }
 
