@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useReveal } from "@/hooks/useReveal";
 import type { SiteConfig } from "@/lib/siteConfig";
 
 interface NewsletterProps {
@@ -13,7 +12,6 @@ export const Newsletter = ({ config }: NewsletterProps) => {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  const { ref, cls } = useReveal(0.2);
 
   if (config && !config.enabled) return null;
 
@@ -61,7 +59,7 @@ export const Newsletter = ({ config }: NewsletterProps) => {
 
   return (
     <section className="relative bg-midnight text-ivory py-32 md:py-40 px-6 md:px-12 overflow-hidden">
-      <div ref={ref} className={`relative max-w-3xl mx-auto ${cls}`}>
+      <div className="relative max-w-3xl mx-auto">
         <div className="relative border border-bronze-deep/50 bg-midnight-surface/50 px-8 py-16 md:px-16 md:py-20">
           <div className="text-center">
             <span className="font-sans-luxury text-[10px] uppercase tracking-[0.4em] text-bronze mb-6 block">

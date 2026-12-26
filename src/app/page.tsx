@@ -7,8 +7,6 @@ import { Newsletter } from "@/components/home/Newsletter";
 import { getPublicProducts } from "@/lib/catalogServer";
 import { getServerSiteConfig } from "@/lib/siteConfigServer";
 
-export const dynamic = "force-dynamic";
-
 export default async function HomePage() {
   const config = await getServerSiteConfig();
   const { items: featuredProducts } = await getPublicProducts({
@@ -25,16 +23,18 @@ export default async function HomePage() {
         config={config.homepage.featuredProducts}
       />
     ),
-    brandStory: <BrandStory key="brandStory" config={config.homepage.brandStory} />,
-    newsletter: <Newsletter key="newsletter" config={config.homepage.newsletter} />,
+    brandStory: (
+      <BrandStory key="brandStory" config={config.homepage.brandStory} />
+    ),
+    newsletter: (
+      <Newsletter key="newsletter" config={config.homepage.newsletter} />
+    ),
   };
 
   return (
     <div className="min-h-screen dark">
       <Header />
-      <main>
-        {config.homepage.sectionOrder.map((key) => sections[key])}
-      </main>
+      <main>{config.homepage.sectionOrder.map((key) => sections[key])}</main>
       <Footer />
     </div>
   );

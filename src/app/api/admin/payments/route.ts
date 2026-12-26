@@ -1,10 +1,14 @@
 import { eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { requireDb, storeSettings } from "@/db";
 import { assertAllowedOrigin, fail, handleApiError, ok } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
-import { getServerSiteConfig, saveServerSiteConfig } from "@/lib/siteConfigServer";
+import {
+  getServerSiteConfig,
+  saveServerSiteConfig,
+} from "@/lib/siteConfigServer";
 
 const PAYMENT_PROVIDERS_KEY = "payment_providers";
 
@@ -17,7 +21,7 @@ const updatePaymentsSchema = z.object({
         configured: z.boolean(),
         testMode: z.boolean().default(false),
         credentials: z.record(z.string()).optional(),
-      }),
+      })
     )
     .optional(),
   cod: z
@@ -31,7 +35,9 @@ const updatePaymentsSchema = z.object({
     .optional(),
 });
 
-function maskSecretRecord(creds: Record<string, string> | undefined): Record<string, string> {
+function maskSecretRecord(
+  creds: Record<string, string> | undefined
+): Record<string, string> {
   if (!creds) return {};
   const masked: Record<string, string> = {};
   for (const [k, v] of Object.entries(creds)) {
@@ -109,13 +115,19 @@ export async function PUT(request: NextRequest) {
         .where(eq(storeSettings.key, PAYMENT_PROVIDERS_KEY))
         .limit(1);
       const existingList = Array.isArray(existingRow?.value)
-        ? (existingRow.value as Array<{ id: string; credentials?: Record<string, string> }>)
+        ? (existingRow.value as Array<{
+            id: string;
+            credentials?: Record<string, string>;
+          }>)
         : [];
       const mergedProviders = parsed.providers.map((provider) => {
         const prior = existingList.find((item) => item.id === provider.id);
         const mergedCreds: Record<string, string> = {};
         for (const [k, v] of Object.entries(provider.credentials ?? {})) {
-          mergedCreds[k] = v.startsWith("••••") && prior?.credentials?.[k] ? prior.credentials[k] : v;
+          mergedCreds[k] =
+            v.startsWith("••••") && prior?.credentials?.[k]
+              ? prior.credentials[k]
+              : v;
         }
         return { ...provider, credentials: mergedCreds };
       });
@@ -130,7 +142,11 @@ export async function PUT(request: NextRequest) {
         })
         .onConflictDoUpdate({
           target: storeSettings.key,
-          set: { value: mergedProviders, updatedBy: user.id, updatedAt: new Date() },
+          set: {
+            value: mergedProviders,
+            updatedBy: user.id,
+            updatedAt: new Date(),
+          },
         });
     }
 
@@ -160,11 +176,15 @@ export async function PUT(request: NextRequest) {
     await saveServerSiteConfig(
       {
         ...currentConfig,
-        commerce: { ...currentConfig.commerce, paymentMethods: nextPaymentMethods },
+        commerce: {
+          ...currentConfig.commerce,
+          paymentMethods: nextPaymentMethods,
+        },
       },
-      user.id,
+      user.id
     );
 
+    revalidateTag("site-config", { expire: 0 });
     return ok({ saved: true });
   } catch (error) {
     return handleApiError(error);

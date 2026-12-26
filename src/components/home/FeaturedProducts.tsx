@@ -1,7 +1,5 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import { useReveal } from "@/hooks/useReveal";
 import type { PublicProductSummary } from "@/lib/catalogServer";
 import type { SiteConfig } from "@/lib/siteConfig";
 import { formatBDT } from "@/lib/utils";
@@ -81,25 +79,20 @@ export const FeaturedProducts = ({
 };
 
 const BandCard = ({ band }: { band: Band }) => {
-  const { ref, cls } = useReveal(0.2);
   const imageLeft = band.imageSide === "left";
 
   return (
-    <article
-      ref={ref}
-      className={`grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 items-center ${cls}`}
-    >
+    <article className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 items-center">
       <div
         className={`md:col-span-7 relative group ${imageLeft ? "md:order-1" : "md:order-2"}`}
       >
         <div className="relative aspect-[4/5] overflow-hidden border border-bronze-deep/40 bg-midnight-surface">
-          <img
+          <Image
             src={band.image}
             alt={band.title}
-            width={800}
-            height={1000}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-[2200ms] ease-out group-hover:scale-105"
+            fill
+            sizes="(max-width: 768px) 100vw, 55vw"
+            className="object-cover transition-transform duration-[2200ms] ease-out group-hover:scale-105"
           />
           <div
             className="absolute inset-0"

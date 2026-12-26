@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { Header } from "@/components/layout/Header";
@@ -85,12 +86,12 @@ export default function CartPage() {
                     {items.map((item) => (
                       <div key={item.id} className="flex py-10">
                         <div className="relative h-32 w-24 flex-shrink-0 overflow-hidden bg-midnight-surface">
-                          <img
+                          <Image
                             src={item.image}
                             alt={item.name}
-                            width={96}
-                            height={128}
-                            className="h-full w-full object-cover"
+                            fill
+                            sizes="96px"
+                            className="object-cover"
                           />
                         </div>
                         <div className="ml-6 flex flex-1 flex-col justify-between">

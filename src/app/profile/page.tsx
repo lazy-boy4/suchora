@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Heart, LogOut, MapPin, Package, Settings, User } from "lucide-react";
@@ -415,15 +416,14 @@ function ProfileContent() {
                       >
                         <Link
                           href={`/product/${item.slug}`}
-                          className="block aspect-[3/4] mb-4"
+                          className="relative block aspect-[3/4] mb-4 overflow-hidden"
                         >
-                          <img
+                          <Image
                             src={item.image}
                             alt={item.name}
-                            width={600}
-                            height={800}
-                            loading="lazy"
-                            className="w-full h-full object-cover"
+                            fill
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            className="object-cover"
                           />
                         </Link>
                         <h3 className="font-display text-lg">{item.name}</h3>

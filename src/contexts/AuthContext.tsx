@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 export type UserRole = "owner" | "manager" | "staff" | "customer";
 
@@ -32,9 +38,11 @@ interface AuthContextType extends AuthState {
   login: (
     email: string,
     password: string,
-    remember?: boolean,
+    remember?: boolean
   ) => Promise<{ success: boolean; user?: User; error?: string }>;
-  signup: (data: SignupData) => Promise<{ success: boolean; user?: User; error?: string }>;
+  signup: (
+    data: SignupData
+  ) => Promise<{ success: boolean; user?: User; error?: string }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   hasRole: (roles: UserRole[]) => boolean;
@@ -59,7 +67,9 @@ async function parseApiJson<T>(res: Response): Promise<{
   }
 }
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [state, setState] = useState<AuthState>({
     user: null,
     isLoading: true,
@@ -68,16 +78,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const refreshUser = useCallback(async () => {
     try {
-      let res = await fetch("/api/auth/me", { credentials: "include" });
-      if (res.status === 401) {
-        const refreshed = await fetch("/api/auth/refresh", {
-          method: "POST",
-          credentials: "include",
-        });
-        if (refreshed.ok) {
-          res = refreshed;
-        }
-      }
+      // /api/auth/me already verifies the refresh cookie server-side if the access cookie expired.
+      const res = await fetch("/api/auth/me", { credentials: "include" });
 
       if (!res.ok) {
         setState({ user: null, isAuthenticated: false, isLoading: false });
@@ -104,7 +106,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     async (
       email: string,
       password: string,
-      remember = false,
+      remember = false
     ): Promise<{ success: boolean; user?: User; error?: string }> => {
       setState((prev) => ({ ...prev, isLoading: true }));
 
@@ -130,14 +132,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: true, user };
       } catch {
         setState((prev) => ({ ...prev, isLoading: false }));
-        return { success: false, error: "An error occurred. Please try again." };
+        return {
+          success: false,
+          error: "An error occurred. Please try again.",
+        };
       }
     },
-    [],
+    []
   );
 
   const signup = useCallback(
-    async (data: SignupData): Promise<{ success: boolean; user?: User; error?: string }> => {
+    async (
+      data: SignupData
+    ): Promise<{ success: boolean; user?: User; error?: string }> => {
       setState((prev) => ({ ...prev, isLoading: true }));
 
       try {
@@ -162,10 +169,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: true, user };
       } catch {
         setState((prev) => ({ ...prev, isLoading: false }));
-        return { success: false, error: "An error occurred. Please try again." };
+        return {
+          success: false,
+          error: "An error occurred. Please try again.",
+        };
       }
     },
-    [],
+    []
   );
 
   const logout = useCallback(async () => {
@@ -187,7 +197,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!state.user) return false;
       return roles.includes(state.user.role);
     },
-    [state.user],
+    [state.user]
   );
 
   const isAdmin = useCallback((): boolean => {

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -69,17 +70,16 @@ export default function CraftsmanshipPage() {
                     className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center"
                   >
                     <div
-                      className={`aspect-[4/3] bg-card border border-bronze/20 overflow-hidden ${
+                      className={`relative aspect-[4/3] bg-card border border-bronze/20 overflow-hidden ${
                         reverse ? "lg:order-2" : ""
                       }`}
                     >
-                      <img
+                      <Image
                         src={stage.image}
                         alt={stage.alt}
-                        width={800}
-                        height={600}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        className="object-cover"
                       />
                     </div>
                     <div className={reverse ? "lg:order-1 lg:pr-8" : "lg:pl-8"}>

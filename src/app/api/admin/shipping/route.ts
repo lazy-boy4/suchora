@@ -1,11 +1,15 @@
 import { eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { requireDb, storeSettings } from "@/db";
 import { assertAllowedOrigin, fail, handleApiError, ok } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
 import { siteConfigSchema } from "@/lib/siteConfig";
-import { getServerSiteConfig, saveServerSiteConfig } from "@/lib/siteConfigServer";
+import {
+  getServerSiteConfig,
+  saveServerSiteConfig,
+} from "@/lib/siteConfigServer";
 
 const SHIPPING_META_KEY = "shipping_meta";
 
@@ -67,7 +71,7 @@ export async function PUT(request: NextRequest) {
           shipping: parsed.shipping,
         },
       },
-      user.id,
+      user.id
     );
 
     if (parsed.defaultPackaging || parsed.processingTime) {
@@ -95,6 +99,7 @@ export async function PUT(request: NextRequest) {
         });
     }
 
+    revalidateTag("site-config", { expire: 0 });
     return ok({ saved: true });
   } catch (error) {
     return handleApiError(error);

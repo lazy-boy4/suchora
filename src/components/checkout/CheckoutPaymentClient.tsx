@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -162,15 +163,16 @@ export function CheckoutPaymentClient({
             href="/"
             className="inline-flex items-center gap-3 font-display text-2xl tracking-widest"
           >
-            <img
+            <Image
               src={
                 config.brand.logoDarkUrl ||
                 config.brand.logoUrl ||
-                "/images/suchora-logo.svg"
+                "/images/suchora-logo.webp"
               }
               alt={config.brand.logoAlt || "Suchora"}
               width={36}
               height={36}
+              priority
               className="h-9 w-9 shrink-0 object-contain"
             />
             <span>{(config.brand.name || "Suchora").toUpperCase()}</span>
@@ -391,13 +393,13 @@ export function CheckoutPaymentClient({
               <div className="space-y-4 pb-6 border-b border-border">
                 {items.map((item) => (
                   <div key={item.id} className="flex gap-4">
-                    <div className="w-16 h-20 bg-muted flex-shrink-0">
-                      <img
+                    <div className="relative w-16 h-20 bg-muted flex-shrink-0 overflow-hidden">
+                      <Image
                         src={item.image}
                         alt={item.name}
-                        width={64}
-                        height={80}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="64px"
+                        className="object-cover"
                       />
                     </div>
                     <div className="flex-1 flex justify-between">

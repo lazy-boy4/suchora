@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { collections, requireDb } from "@/db";
 import { assertAllowedOrigin, fail, handleApiError, ok } from "@/lib/api";
@@ -7,7 +8,7 @@ import { collectionBodySchema } from "@/lib/validations";
 
 export async function GET(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
     const { errorResponse } = await requireRole(request, ["owner", "manager"]);
@@ -46,7 +47,7 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   const originError = assertAllowedOrigin(request);
   if (originError) return originError;
@@ -69,11 +70,17 @@ export async function PUT(
       .set({
         ...(parsed.name !== undefined ? { name: parsed.name } : {}),
         ...(parsed.slug !== undefined ? { slug: parsed.slug } : {}),
-        ...(parsed.description !== undefined ? { description: parsed.description } : {}),
+        ...(parsed.description !== undefined
+          ? { description: parsed.description }
+          : {}),
         ...(parsed.imageUrl !== undefined ? { imageUrl: parsed.imageUrl } : {}),
         ...(parsed.status !== undefined ? { status: parsed.status } : {}),
-        ...(parsed.isFeatured !== undefined ? { isFeatured: parsed.isFeatured } : {}),
-        ...(parsed.seoTitle !== undefined ? { metaTitle: parsed.seoTitle } : {}),
+        ...(parsed.isFeatured !== undefined
+          ? { isFeatured: parsed.isFeatured }
+          : {}),
+        ...(parsed.seoTitle !== undefined
+          ? { metaTitle: parsed.seoTitle }
+          : {}),
         ...(parsed.seoDescription !== undefined
           ? { metaDescription: parsed.seoDescription }
           : {}),
@@ -86,6 +93,7 @@ export async function PUT(
       return fail("NOT_FOUND", "Collection not found.", 404);
     }
 
+    revalidateTag("catalog", { expire: 0 });
     return ok({ collection: updated });
   } catch (error) {
     return handleApiError(error);
@@ -94,7 +102,7 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   const originError = assertAllowedOrigin(request);
   if (originError) return originError;
@@ -115,6 +123,7 @@ export async function DELETE(
       return fail("NOT_FOUND", "Collection not found.", 404);
     }
 
+    revalidateTag("catalog", { expire: 0 });
     return ok({ deleted: true });
   } catch (error) {
     return handleApiError(error);

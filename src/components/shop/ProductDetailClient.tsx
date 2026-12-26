@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Heart, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -125,12 +126,13 @@ export function ProductDetailClient({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
           <div className="relative">
             <div className="relative aspect-square bg-midnight-surface overflow-hidden">
-              <img
+              <Image
                 src={product.image}
                 alt={product.name}
-                width={800}
-                height={800}
-                className="w-full h-full object-cover"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
               />
             </div>
             <div className="absolute top-0 left-0 border border-bronze/40 bg-midnight px-4 py-2">

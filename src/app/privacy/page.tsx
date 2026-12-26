@@ -3,8 +3,6 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { getServerSiteConfig } from "@/lib/siteConfigServer";
 
-export const dynamic = "force-dynamic";
-
 export default async function PrivacyPolicyPage() {
   const config = await getServerSiteConfig();
   const brandName = config.brand.name || "Suchora Parfums";

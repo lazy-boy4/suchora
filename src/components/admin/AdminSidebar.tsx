@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -189,8 +190,8 @@ export default function AdminSidebar({
             onClick={onNavigate}
             className="flex items-center gap-2.5"
           >
-            <img
-              src="/images/suchora-logo.svg"
+            <Image
+              src="/images/suchora-logo.webp"
               alt="Suchora"
               width={36}
               height={36}

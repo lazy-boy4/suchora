@@ -1,4 +1,5 @@
 import { asc, desc, eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import {
   collections,
@@ -14,10 +15,14 @@ import { adminProductSchema } from "@/lib/validations";
 
 export async function GET(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { errorResponse } = await requireRole(request, ["owner", "manager", "staff"]);
+    const { errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+      "staff",
+    ]);
     if (errorResponse) return errorResponse;
 
     const { id } = await context.params;
@@ -47,7 +52,10 @@ export async function GET(
       db
         .select({ slug: collections.slug })
         .from(productCollections)
-        .innerJoin(collections, eq(productCollections.collectionId, collections.id))
+        .innerJoin(
+          collections,
+          eq(productCollections.collectionId, collections.id)
+        )
         .where(eq(productCollections.productId, product.id))
         .limit(1),
     ]);
@@ -89,13 +97,17 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   const originError = assertAllowedOrigin(request);
   if (originError) return originError;
 
   try {
-    const { errorResponse } = await requireRole(request, ["owner", "manager", "staff"]);
+    const { errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+      "staff",
+    ]);
     if (errorResponse) return errorResponse;
 
     const { id } = await context.params;
@@ -128,27 +140,43 @@ export async function PUT(
         .set({
           ...(parsed.name !== undefined ? { name: parsed.name } : {}),
           ...(parsed.slug !== undefined ? { slug: parsed.slug } : {}),
-          ...(parsed.subtitle !== undefined ? { subtitle: parsed.subtitle } : {}),
-          ...(parsed.description !== undefined ? { description: parsed.description } : {}),
+          ...(parsed.subtitle !== undefined
+            ? { subtitle: parsed.subtitle }
+            : {}),
+          ...(parsed.description !== undefined
+            ? { description: parsed.description }
+            : {}),
           ...(parsed.shortDescription !== undefined
             ? { shortDescription: parsed.shortDescription }
             : {}),
-          ...(parsed.category !== undefined ? { category: parsed.category } : {}),
+          ...(parsed.category !== undefined
+            ? { category: parsed.category }
+            : {}),
           ...(parsed.fragranceFamily !== undefined
             ? { fragranceFamily: parsed.fragranceFamily }
             : {}),
           ...(parsed.status !== undefined ? { status: parsed.status } : {}),
-          ...(parsed.featured !== undefined ? { featured: parsed.featured } : {}),
-          ...(parsed.seoTitle !== undefined ? { metaTitle: parsed.seoTitle } : {}),
+          ...(parsed.featured !== undefined
+            ? { featured: parsed.featured }
+            : {}),
+          ...(parsed.seoTitle !== undefined
+            ? { metaTitle: parsed.seoTitle }
+            : {}),
           ...(parsed.seoDescription !== undefined
             ? { metaDescription: parsed.seoDescription }
             : {}),
           ...(parsed.notes !== undefined
             ? { topNotes: parsed.notes.filter(Boolean) }
             : {}),
-          ...(parsed.topNotes !== undefined ? { topNotes: parsed.topNotes } : {}),
-          ...(parsed.heartNotes !== undefined ? { heartNotes: parsed.heartNotes } : {}),
-          ...(parsed.baseNotes !== undefined ? { baseNotes: parsed.baseNotes } : {}),
+          ...(parsed.topNotes !== undefined
+            ? { topNotes: parsed.topNotes }
+            : {}),
+          ...(parsed.heartNotes !== undefined
+            ? { heartNotes: parsed.heartNotes }
+            : {}),
+          ...(parsed.baseNotes !== undefined
+            ? { baseNotes: parsed.baseNotes }
+            : {}),
           price: nextPrice.toFixed(2),
           quantity: nextQty,
           updatedAt: new Date(),
@@ -157,7 +185,9 @@ export async function PUT(
         .returning();
 
       if (parsed.variants) {
-        await tx.delete(productVariants).where(eq(productVariants.productId, id));
+        await tx
+          .delete(productVariants)
+          .where(eq(productVariants.productId, id));
         if (parsed.variants.length > 0) {
           await tx.insert(productVariants).values(
             parsed.variants.map((v) => ({
@@ -167,7 +197,7 @@ export async function PUT(
               price: v.price.toFixed(2),
               quantity: v.stock,
               volumeMl: v.volumeMl ?? null,
-            })),
+            }))
           );
         }
       }
@@ -181,13 +211,15 @@ export async function PUT(
               url,
               position: index,
               isPrimary: index === 0,
-            })),
+            }))
           );
         }
       }
 
       if (parsed.collectionSlug !== undefined) {
-        await tx.delete(productCollections).where(eq(productCollections.productId, id));
+        await tx
+          .delete(productCollections)
+          .where(eq(productCollections.productId, id));
         if (parsed.collectionSlug) {
           const [col] = await tx
             .select({ id: collections.id })
@@ -195,7 +227,9 @@ export async function PUT(
             .where(eq(collections.slug, parsed.collectionSlug))
             .limit(1);
           if (col) {
-            await tx.insert(productCollections).values({ productId: id, collectionId: col.id });
+            await tx
+              .insert(productCollections)
+              .values({ productId: id, collectionId: col.id });
           }
         }
       }
@@ -207,6 +241,7 @@ export async function PUT(
       return fail("NOT_FOUND", "Product not found.", 404);
     }
 
+    revalidateTag("catalog", { expire: 0 });
     return ok({ product: updated });
   } catch (error) {
     return handleApiError(error);
@@ -215,14 +250,14 @@ export async function PUT(
 
 export async function PATCH(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   return PUT(request, context);
 }
 
 export async function DELETE(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   const originError = assertAllowedOrigin(request);
   if (originError) return originError;
@@ -244,6 +279,7 @@ export async function DELETE(
       return fail("NOT_FOUND", "Product not found.", 404);
     }
 
+    revalidateTag("catalog", { expire: 0 });
     return ok({ deleted: true });
   } catch (error) {
     return handleApiError(error);

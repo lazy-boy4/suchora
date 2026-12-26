@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -67,14 +68,13 @@ export default function SustainabilityPage() {
         <section className="py-16 lg:py-24 bg-card">
           <div className="container mx-auto px-4 lg:px-8 max-w-4xl space-y-12">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-              <div className="aspect-[4/3] bg-muted border border-bronze/20 overflow-hidden">
-                <img
+              <div className="relative aspect-[4/3] bg-muted border border-bronze/20 overflow-hidden">
+                <Image
                   src="/images/product-velvet.jpg"
                   alt="Suchora Velvet flacon"
-                  width={800}
-                  height={600}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
                 />
               </div>
               <div>
@@ -94,14 +94,13 @@ export default function SustainabilityPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-              <div className="lg:order-2 aspect-[4/3] bg-muted border border-bronze/20 overflow-hidden">
-                <img
-                  src="/images/product-box.png"
+              <div className="relative lg:order-2 aspect-[4/3] bg-muted border border-bronze/20 overflow-hidden">
+                <Image
+                  src="/images/product-box.webp"
                   alt="Recyclable Suchora protective box"
-                  width={800}
-                  height={600}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
                 />
               </div>
               <div className="lg:order-1">

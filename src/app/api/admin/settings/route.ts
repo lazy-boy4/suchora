@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { assertAllowedOrigin, fail, handleApiError, ok } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
@@ -33,10 +34,12 @@ export async function PUT(request: NextRequest) {
       return fail("INVALID_BODY", "Request body must be valid JSON.", 400);
     }
 
-    const candidate = "config" in raw ? (raw as { config: unknown }).config : raw;
+    const candidate =
+      "config" in raw ? (raw as { config: unknown }).config : raw;
     const parsed = siteConfigSchema.parse(candidate);
     const saved = await saveServerSiteConfig(parsed, user.id);
 
+    revalidateTag("site-config", { expire: 0 });
     return ok({ config: saved });
   } catch (error) {
     return handleApiError(error);
@@ -52,6 +55,7 @@ export async function DELETE(request: NextRequest) {
     if (errorResponse) return errorResponse;
 
     const reset = await resetServerSiteConfig(user.id);
+    revalidateTag("site-config", { expire: 0 });
     return ok({ config: reset });
   } catch (error) {
     return handleApiError(error);

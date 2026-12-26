@@ -5,8 +5,6 @@ import { getServerSiteConfig } from "@/lib/siteConfigServer";
 import { formatBDT } from "@/lib/utils";
 import { Truck, RotateCcw, Package, Clock } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-
 export default async function ShippingReturnsPage() {
   const config = await getServerSiteConfig();
   const shipping = config.commerce.shipping;

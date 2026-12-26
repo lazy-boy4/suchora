@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -67,13 +68,12 @@ export function CollectionsClient({
                 href={`/shop?collection=${collection.slug}`}
                 className="group relative aspect-[4/5] overflow-hidden border border-bronze/15"
               >
-                <img
+                <Image
                   src={collection.image}
                   alt={collection.name}
-                  width={800}
-                  height={1000}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/40 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-8">

@@ -1,9 +1,8 @@
+import Image from "next/image";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Newsletter } from "@/components/home/Newsletter";
 import { getServerSiteConfig } from "@/lib/siteConfigServer";
-
-export const dynamic = "force-dynamic";
 
 const pillars = [
   {
@@ -36,12 +35,13 @@ export default async function StoryPage() {
       <main className="pt-20">
         <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden">
           <div className="absolute inset-0">
-            <img
+            <Image
               src="/images/hero-perfume.jpg"
               alt={`${brandName} flacon in shadow`}
-              width={1600}
-              height={1067}
-              className="w-full h-full object-cover"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
             />
             <div className="absolute inset-0 bg-background/80" />
           </div>
@@ -102,14 +102,13 @@ export default async function StoryPage() {
                 </div>
               </div>
               <div className="order-1 lg:order-2">
-                <div className="aspect-square overflow-hidden border border-bronze/20 bg-midnight-surface">
-                  <img
-                    src="/images/product-box.png"
+                <div className="relative aspect-square overflow-hidden border border-bronze/20 bg-midnight-surface">
+                  <Image
+                    src="/images/product-box.webp"
                     alt={`${brandName} presentation box`}
-                    width={800}
-                    height={800}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover"
                   />
                 </div>
               </div>

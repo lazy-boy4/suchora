@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import type { Metadata, Viewport } from "next";
 import {
   Cormorant_Garamond,
@@ -8,8 +9,6 @@ import {
 import "./globals.css";
 import { Providers } from "./providers";
 import { getServerSiteConfig } from "@/lib/siteConfigServer";
-
-export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
   colorScheme: "dark",
@@ -94,8 +93,10 @@ export default async function RootLayout({
       className={`dark ${inter.variable} ${playfair.variable} ${cormorant.variable} ${karla.variable}`}
       suppressHydrationWarning
     >
-      <body>
-        <Providers initialSiteConfig={siteConfig}>{children}</Providers>
+      <body suppressHydrationWarning>
+        <Providers initialSiteConfig={siteConfig}>
+          <ViewTransition>{children}</ViewTransition>
+        </Providers>
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { productImages, products, productVariants, requireDb } from "@/db";
 import { assertAllowedOrigin, fail, handleApiError, ok } from "@/lib/api";
@@ -6,13 +7,17 @@ import { requireRole } from "@/lib/auth";
 
 export async function POST(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> },
+  context: { params: Promise<{ id: string }> }
 ) {
   const originError = assertAllowedOrigin(request);
   if (originError) return originError;
 
   try {
-    const { user, errorResponse } = await requireRole(request, ["owner", "manager", "staff"]);
+    const { user, errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+      "staff",
+    ]);
     if (errorResponse) return errorResponse;
 
     const { id } = await context.params;
@@ -59,8 +64,14 @@ export async function POST(
         .returning();
 
       const [imgs, vars] = await Promise.all([
-        tx.select().from(productImages).where(eq(productImages.productId, source.id)),
-        tx.select().from(productVariants).where(eq(productVariants.productId, source.id)),
+        tx
+          .select()
+          .from(productImages)
+          .where(eq(productImages.productId, source.id)),
+        tx
+          .select()
+          .from(productVariants)
+          .where(eq(productVariants.productId, source.id)),
       ]);
 
       if (imgs.length > 0) {
@@ -71,7 +82,7 @@ export async function POST(
             altText: img.altText,
             position: img.position,
             isPrimary: img.isPrimary,
-          })),
+          }))
         );
       }
       if (vars.length > 0) {
@@ -84,7 +95,7 @@ export async function POST(
             compareAtPrice: v.compareAtPrice,
             quantity: v.quantity,
             volumeMl: v.volumeMl,
-          })),
+          }))
         );
       }
 
@@ -95,6 +106,7 @@ export async function POST(
       return fail("NOT_FOUND", "Product not found.", 404);
     }
 
+    revalidateTag("catalog", { expire: 0 });
     return ok({ product: duplicated }, undefined, 201);
   } catch (error) {
     return handleApiError(error);

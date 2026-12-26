@@ -188,13 +188,22 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
     isLoading: true,
   });
   const syncedAuthRef = useRef(false);
+  const guestHydratedRef = useRef(false);
+
+  useEffect(() => {
+    if (guestHydratedRef.current) return;
+    guestHydratedRef.current = true;
+    dispatch({ type: "SET_ITEMS", payload: loadGuestCart() });
+  }, []);
 
   useEffect(() => {
     if (authLoading) return;
 
     if (!isAuthenticated) {
-      syncedAuthRef.current = false;
-      dispatch({ type: "SET_ITEMS", payload: loadGuestCart() });
+      if (syncedAuthRef.current) {
+        syncedAuthRef.current = false;
+        dispatch({ type: "SET_ITEMS", payload: loadGuestCart() });
+      }
       return;
     }
 
@@ -240,7 +249,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [authLoading, isAuthenticated]);
 
   useEffect(() => {
-    if (!state.isLoading && !isAuthenticated) {
+    if (guestHydratedRef.current && !state.isLoading && !isAuthenticated) {
       saveGuestCart(state.items);
     }
   }, [state.items, state.isLoading, isAuthenticated]);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
@@ -158,14 +159,13 @@ export const SearchDialog = ({ open, onOpenChange }: SearchDialogProps) => {
                     onClick={() => handleProductClick(product.slug)}
                     className="w-full flex items-center gap-4 p-3 hover:bg-card transition-colors group text-left"
                   >
-                    <div className="w-16 h-20 bg-card flex-shrink-0 overflow-hidden">
-                      <img
+                    <div className="relative w-16 h-20 bg-card flex-shrink-0 overflow-hidden">
+                      <Image
                         src={product.image}
                         alt={product.name}
-                        width={64}
-                        height={80}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="64px"
+                        className="object-cover"
                       />
                     </div>
                     <div className="flex-1 min-w-0">

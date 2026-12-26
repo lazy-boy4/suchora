@@ -1,4 +1,5 @@
 import { asc, inArray, sql } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { collections, productCollections, requireDb } from "@/db";
 import { assertAllowedOrigin, fail, handleApiError, ok } from "@/lib/api";
@@ -24,7 +25,12 @@ export async function GET(request: NextRequest) {
               count: sql<number>`count(*)::int`,
             })
             .from(productCollections)
-            .where(inArray(productCollections.collectionId, rows.map((r) => r.id)))
+            .where(
+              inArray(
+                productCollections.collectionId,
+                rows.map((r) => r.id)
+              )
+            )
             .groupBy(productCollections.collectionId)
         : [];
     const countMap = new Map(counts.map((c) => [c.collectionId, c.count]));
@@ -77,6 +83,7 @@ export async function POST(request: NextRequest) {
       })
       .returning();
 
+    revalidateTag("catalog", { expire: 0 });
     return ok({ collection: created }, undefined, 201);
   } catch (error) {
     return handleApiError(error);

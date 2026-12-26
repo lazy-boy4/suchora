@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { contentPages, requireDb } from "@/db";
@@ -20,7 +21,10 @@ export async function GET(request: NextRequest) {
     if (errorResponse) return errorResponse;
 
     const db = requireDb();
-    const rows = await db.select().from(contentPages).orderBy(asc(contentPages.slug));
+    const rows = await db
+      .select()
+      .from(contentPages)
+      .orderBy(asc(contentPages.slug));
     return ok({ pages: rows });
   } catch (error) {
     return handleApiError(error);
@@ -32,7 +36,10 @@ export async function PUT(request: NextRequest) {
   if (originError) return originError;
 
   try {
-    const { user, errorResponse } = await requireRole(request, ["owner", "manager"]);
+    const { user, errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+    ]);
     if (errorResponse) return errorResponse;
 
     const db = requireDb();
@@ -76,6 +83,8 @@ export async function PUT(request: NextRequest) {
       .where(eq(contentPages.id, saved.id))
       .limit(1);
 
+    revalidateTag("catalog", { expire: 0 });
+    revalidateTag("site-config", { expire: 0 });
     return ok({ page: verified ?? saved });
   } catch (error) {
     return handleApiError(error);

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -116,14 +117,13 @@ export default function CareersPage() {
                   </div>
                 </div>
               </div>
-              <div className="aspect-[4/3] bg-muted border border-bronze/20 overflow-hidden">
-                <img
+              <div className="relative aspect-[4/3] bg-muted border border-bronze/20 overflow-hidden">
+                <Image
                   src="/images/product-midnight.jpg"
                   alt="Suchora Midnight fragrance display"
-                  width={800}
-                  height={600}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
                 />
               </div>
             </div>

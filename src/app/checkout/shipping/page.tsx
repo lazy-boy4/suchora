@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -180,15 +181,16 @@ export default function CheckoutShippingPage() {
             href="/"
             className="inline-flex items-center gap-3 font-display text-2xl tracking-widest"
           >
-            <img
+            <Image
               src={
                 config.brand.logoDarkUrl ||
                 config.brand.logoUrl ||
-                "/images/suchora-logo.svg"
+                "/images/suchora-logo.webp"
               }
               alt={config.brand.logoAlt || "Suchora"}
               width={36}
               height={36}
+              priority
               className="h-9 w-9 shrink-0 object-contain"
             />
             <span>{(config.brand.name || "Suchora").toUpperCase()}</span>
@@ -527,12 +529,12 @@ export default function CheckoutShippingPage() {
                 {items.map((item) => (
                   <div key={item.id} className="flex gap-4">
                     <div className="relative w-16 h-20 bg-muted flex-shrink-0">
-                      <img
+                      <Image
                         src={item.image}
                         alt={item.name}
-                        width={64}
-                        height={80}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="64px"
+                        className="object-cover"
                       />
                       <span className="absolute -top-2 -right-2 w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs">
                         {item.quantity}

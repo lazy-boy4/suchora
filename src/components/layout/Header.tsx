@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
@@ -25,7 +26,7 @@ export const Header = () => {
   const logoSrc =
     config.brand.logoDarkUrl ||
     config.brand.logoUrl ||
-    "/images/suchora-logo.svg";
+    "/images/suchora-logo.webp";
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -96,11 +97,12 @@ export const Header = () => {
               href="/"
               className="flex items-center justify-center flex-1 lg:flex-none gap-3"
             >
-              <img
+              <Image
                 src={logoSrc}
                 alt={config.brand.logoAlt || "Suchora"}
                 width={44}
                 height={44}
+                priority
                 className="h-11 w-11 shrink-0 object-contain"
               />
               <span className="font-display text-lg sm:text-xl tracking-[0.22em] uppercase text-ivory">

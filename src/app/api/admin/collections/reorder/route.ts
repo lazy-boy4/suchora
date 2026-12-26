@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { collections, requireDb } from "@/db";
@@ -34,6 +35,7 @@ export async function PATCH(request: NextRequest) {
       }
     });
 
+    revalidateTag("catalog", { expire: 0 });
     return ok({ reordered: true });
   } catch (error) {
     return handleApiError(error);

@@ -1,8 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import {
+  ArrowDown,
+  ArrowUp,
+  Plus,
+  RotateCcw,
+  Save,
+  Trash2,
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import { useSiteConfig } from "@/contexts/SiteConfigContext";
 import { siteConfigSchema, type SiteConfig } from "@/lib/siteConfig";
 import {
@@ -39,7 +46,10 @@ type NavLinkItem = SiteConfig["header"]["navigation"][number];
 
 type ConfigPrimitive = string | number | boolean | null | undefined;
 
-function valueAtPath(config: SiteConfig, path: SiteConfigPath): ConfigPrimitive {
+function valueAtPath(
+  config: SiteConfig,
+  path: SiteConfigPath
+): ConfigPrimitive {
   let current: unknown = config;
   for (const key of path) {
     if (current === null || typeof current !== "object") return undefined;
@@ -75,7 +85,8 @@ function Field({
 }) {
   const id = path.map(String).join("-");
   const value = valueAtPath(config, path);
-  const stringValue = value === null || value === undefined ? "" : String(value);
+  const stringValue =
+    value === null || value === undefined ? "" : String(value);
 
   return (
     <div className="space-y-2">
@@ -233,19 +244,23 @@ function LinksEditor({
           className="grid gap-3 border-b border-border/60 pb-3 sm:grid-cols-[1fr_1fr_1.2fr_auto_auto] sm:items-end"
         >
           <Field
-            config={{
-              ...({} as SiteConfig),
-              brand: { ...({} as SiteConfig["brand"]), name: link.label },
-            } as SiteConfig}
+            config={
+              {
+                ...({} as SiteConfig),
+                brand: { ...({} as SiteConfig["brand"]), name: link.label },
+              } as SiteConfig
+            }
             path={["brand", "name"]}
             label="Label"
             onChange={(_, value) => updateLink(index, { label: String(value) })}
           />
           <Field
-            config={{
-              ...({} as SiteConfig),
-              brand: { ...({} as SiteConfig["brand"]), name: link.id },
-            } as SiteConfig}
+            config={
+              {
+                ...({} as SiteConfig),
+                brand: { ...({} as SiteConfig["brand"]), name: link.id },
+              } as SiteConfig
+            }
             path={["brand", "name"]}
             label="Key"
             onChange={(_, value) => updateLink(index, { id: String(value) })}
@@ -255,7 +270,9 @@ function LinksEditor({
             <Input
               id={`${label}-${index}-href`}
               value={link.href}
-              onChange={(event) => updateLink(index, { href: event.target.value })}
+              onChange={(event) =>
+                updateLink(index, { href: event.target.value })
+              }
             />
           </div>
           <div className="flex items-center gap-2 pb-2">
@@ -285,6 +302,7 @@ function LinksEditor({
 
 export default function AdminSettingsPage() {
   const { config, isSaving, saveConfig, resetConfig } = useSiteConfig();
+  const { toast } = useToast();
   const [draft, setDraft] = useState(config);
   const [validationError, setValidationError] = useState("");
 
@@ -303,7 +321,11 @@ export default function AdminSettingsPage() {
       const message =
         result.error.issues[0]?.message ?? "Review the settings and try again.";
       setValidationError(message);
-      toast.error("Settings could not be saved", { description: message });
+      toast({
+        title: "Settings could not be saved",
+        description: message,
+        variant: "destructive",
+      });
       return;
     }
 
@@ -311,23 +333,29 @@ export default function AdminSettingsPage() {
     if (!saved.success) {
       const msg = saved.error || "Unable to persist store settings.";
       setValidationError(msg);
-      toast.error("Settings could not be saved", { description: msg });
+      toast({
+        title: "Settings could not be saved",
+        description: msg,
+        variant: "destructive",
+      });
       return;
     }
 
     setValidationError("");
-    toast.success("Store settings saved to server");
+    toast({ title: "Store settings saved to server" });
   };
 
   const reset = async () => {
     const result = await resetConfig();
     if (!result.success) {
-      toast.error("Defaults could not be restored", {
+      toast({
+        title: "Defaults could not be restored",
         description: result.error || "Unable to update store settings.",
+        variant: "destructive",
       });
       return;
     }
-    toast.success("Store settings restored to defaults");
+    toast({ title: "Store settings restored to defaults" });
   };
 
   const configField = (
@@ -354,7 +382,9 @@ export default function AdminSettingsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display tracking-wider">Store Settings</h1>
+          <h1 className="text-2xl font-display tracking-wider">
+            Store Settings
+          </h1>
           <p className="mt-1 text-muted-foreground">
             Manage the Zod-validated storefront configuration.
           </p>
@@ -370,12 +400,15 @@ export default function AdminSettingsPage() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Restore store defaults?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This replaces saved server settings with the original default configuration.
+                  This replaces saved server settings with the original default
+                  configuration.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={reset}>Restore defaults</AlertDialogAction>
+                <AlertDialogAction onClick={reset}>
+                  Restore defaults
+                </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -387,7 +420,8 @@ export default function AdminSettingsPage() {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        Changes are saved server-side with owner permissions and applied across the storefront.
+        Changes are saved server-side with owner permissions and applied across
+        the storefront.
       </p>
 
       <Tabs defaultValue="brand" className="space-y-5">
@@ -405,7 +439,9 @@ export default function AdminSettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Brand identity</CardTitle>
-              <CardDescription>Store name, logos, and contact details.</CardDescription>
+              <CardDescription>
+                Store name, logos, and contact details.
+              </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-5 sm:grid-cols-2">
               {configField(["brand", "name"], "Store name")}
@@ -419,7 +455,11 @@ export default function AdminSettingsPage() {
               {configField(["brand", "phone"], "Phone")}
               {configField(["brand", "address"], "Address")}
               <div className="sm:col-span-2">
-                {configField(["brand", "description"], "Brand description", "textarea")}
+                {configField(
+                  ["brand", "description"],
+                  "Brand description",
+                  "textarea"
+                )}
               </div>
               <div className="sm:col-span-2">
                 <StringListEditor
@@ -451,12 +491,28 @@ export default function AdminSettingsPage() {
             <CardContent className="grid gap-5 sm:grid-cols-2">
               {configField(["seo", "titleTemplate"], "Page title template")}
               {configField(["seo", "defaultTitle"], "Default page title")}
-              {configField(["seo", "defaultDescription"], "Default search description", "textarea")}
-              {configField(["theme", "colors", "background"], "Background color value")}
-              {configField(["theme", "colors", "foreground"], "Text color value")}
+              {configField(
+                ["seo", "defaultDescription"],
+                "Default search description",
+                "textarea"
+              )}
+              {configField(
+                ["theme", "colors", "background"],
+                "Background color value"
+              )}
+              {configField(
+                ["theme", "colors", "foreground"],
+                "Text color value"
+              )}
               {configField(["theme", "colors", "accent"], "Accent color value")}
-              {configField(["theme", "colors", "surface"], "Surface color value")}
-              {configField(["theme", "typography", "displayFont"], "Heading font")}
+              {configField(
+                ["theme", "colors", "surface"],
+                "Surface color value"
+              )}
+              {configField(
+                ["theme", "typography", "displayFont"],
+                "Heading font"
+              )}
               {configField(["theme", "typography", "bodyFont"], "Body font")}
               <div className="sm:col-span-2">
                 {toggle(["theme", "motionEnabled"], "Enable motion effects")}
@@ -471,7 +527,11 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-4">
               {toggle(["announcement", "enabled"], "Show announcement")}
               {configField(["announcement", "text"], "Announcement text")}
-              {configField(["announcement", "href"], "Announcement link", "url")}
+              {configField(
+                ["announcement", "href"],
+                "Announcement link",
+                "url"
+              )}
             </CardContent>
           </Card>
 
@@ -500,13 +560,36 @@ export default function AdminSettingsPage() {
                 {configField(["homepage", "hero", "tagline"], "Tagline")}
                 {configField(["homepage", "hero", "heading"], "Heading")}
                 {configField(["homepage", "hero", "subheading"], "Subheading")}
-                {configField(["homepage", "hero", "backgroundImage"], "Background image URL")}
-                {configField(["homepage", "hero", "primaryButtonText"], "Main button label")}
-                {configField(["homepage", "hero", "primaryButtonLink"], "Main button link", "url")}
-                {configField(["homepage", "hero", "secondaryButtonText"], "Second button label")}
-                {configField(["homepage", "hero", "secondaryButtonLink"], "Second button link", "url")}
+                {configField(
+                  ["homepage", "hero", "backgroundImage"],
+                  "Background image URL"
+                )}
+                {configField(
+                  ["homepage", "hero", "primaryButtonText"],
+                  "Main button label"
+                )}
+                {configField(
+                  ["homepage", "hero", "primaryButtonLink"],
+                  "Main button link",
+                  "url"
+                )}
+                {configField(
+                  ["homepage", "hero", "secondaryButtonText"],
+                  "Second button label"
+                )}
+                {configField(
+                  ["homepage", "hero", "secondaryButtonLink"],
+                  "Second button link",
+                  "url"
+                )}
               </div>
-              <div>{configField(["homepage", "hero", "description"], "Description", "textarea")}</div>
+              <div>
+                {configField(
+                  ["homepage", "hero", "description"],
+                  "Description",
+                  "textarea"
+                )}
+              </div>
             </CardContent>
           </Card>
 
@@ -515,22 +598,52 @@ export default function AdminSettingsPage() {
               <CardTitle>Featured products</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {toggle(["homepage", "featuredProducts", "enabled"], "Show featured products")}
+              {toggle(
+                ["homepage", "featuredProducts", "enabled"],
+                "Show featured products"
+              )}
               <div className="grid gap-5 sm:grid-cols-2">
-                {configField(["homepage", "featuredProducts", "tagline"], "Tagline")}
-                {configField(["homepage", "featuredProducts", "heading"], "Heading")}
-                {configField(["homepage", "featuredProducts", "ctaButtonText"], "Button label")}
-                {configField(["homepage", "featuredProducts", "ctaButtonLink"], "Button link", "url")}
-                {configField(["homepage", "featuredProducts", "productsToShow"], "Products to show", "number")}
+                {configField(
+                  ["homepage", "featuredProducts", "tagline"],
+                  "Tagline"
+                )}
+                {configField(
+                  ["homepage", "featuredProducts", "heading"],
+                  "Heading"
+                )}
+                {configField(
+                  ["homepage", "featuredProducts", "ctaButtonText"],
+                  "Button label"
+                )}
+                {configField(
+                  ["homepage", "featuredProducts", "ctaButtonLink"],
+                  "Button link",
+                  "url"
+                )}
+                {configField(
+                  ["homepage", "featuredProducts", "productsToShow"],
+                  "Products to show",
+                  "number"
+                )}
               </div>
-              {toggle(["homepage", "featuredProducts", "showPrices"], "Show product prices")}
-              {configField(["homepage", "featuredProducts", "description"], "Description", "textarea")}
+              {toggle(
+                ["homepage", "featuredProducts", "showPrices"],
+                "Show product prices"
+              )}
+              {configField(
+                ["homepage", "featuredProducts", "description"],
+                "Description",
+                "textarea"
+              )}
               <StringListEditor
                 label="Selected product IDs"
                 values={draft.homepage.featuredProducts.selectedProducts}
                 placeholder="Product ID"
                 onChange={(items) =>
-                  update(["homepage", "featuredProducts", "selectedProducts"], items)
+                  update(
+                    ["homepage", "featuredProducts", "selectedProducts"],
+                    items
+                  )
                 }
               />
             </CardContent>
@@ -541,14 +654,31 @@ export default function AdminSettingsPage() {
               <CardTitle>Brand story</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {toggle(["homepage", "brandStory", "enabled"], "Show brand story")}
+              {toggle(
+                ["homepage", "brandStory", "enabled"],
+                "Show brand story"
+              )}
               <div className="grid gap-5 sm:grid-cols-2">
                 {configField(["homepage", "brandStory", "tagline"], "Tagline")}
                 {configField(["homepage", "brandStory", "heading"], "Heading")}
-                {configField(["homepage", "brandStory", "quote"], "Quote", "textarea")}
-                {configField(["homepage", "brandStory", "signature"], "Signature")}
-                {configField(["homepage", "brandStory", "ctaButtonText"], "Button label")}
-                {configField(["homepage", "brandStory", "ctaButtonLink"], "Button link", "url")}
+                {configField(
+                  ["homepage", "brandStory", "quote"],
+                  "Quote",
+                  "textarea"
+                )}
+                {configField(
+                  ["homepage", "brandStory", "signature"],
+                  "Signature"
+                )}
+                {configField(
+                  ["homepage", "brandStory", "ctaButtonText"],
+                  "Button label"
+                )}
+                {configField(
+                  ["homepage", "brandStory", "ctaButtonLink"],
+                  "Button link",
+                  "url"
+                )}
                 {configField(["homepage", "brandStory", "image"], "Image URL")}
               </div>
               <StringListEditor
@@ -567,21 +697,36 @@ export default function AdminSettingsPage() {
               <CardTitle>Newsletter</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {toggle(["homepage", "newsletter", "enabled"], "Show newsletter section")}
+              {toggle(
+                ["homepage", "newsletter", "enabled"],
+                "Show newsletter section"
+              )}
               <div className="grid gap-5 sm:grid-cols-2">
                 {configField(["homepage", "newsletter", "tagline"], "Tagline")}
                 {configField(["homepage", "newsletter", "heading"], "Heading")}
-                {configField(["homepage", "newsletter", "buttonText"], "Button label")}
-                {configField(["homepage", "newsletter", "disclaimer"], "Disclaimer")}
+                {configField(
+                  ["homepage", "newsletter", "buttonText"],
+                  "Button label"
+                )}
+                {configField(
+                  ["homepage", "newsletter", "disclaimer"],
+                  "Disclaimer"
+                )}
               </div>
-              {configField(["homepage", "newsletter", "description"], "Description", "textarea")}
+              {configField(
+                ["homepage", "newsletter", "description"],
+                "Description",
+                "textarea"
+              )}
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
               <CardTitle>Section order</CardTitle>
-              <CardDescription>Choose the order of homepage sections.</CardDescription>
+              <CardDescription>
+                Choose the order of homepage sections.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
               {draft.homepage.sectionOrder.map((section, index) => (
@@ -593,8 +738,8 @@ export default function AdminSettingsPage() {
                     {section === "featuredProducts"
                       ? "Featured products"
                       : section === "brandStory"
-                      ? "Brand story"
-                      : section}
+                        ? "Brand story"
+                        : section}
                   </span>
                   <div className="flex gap-1">
                     <Button
@@ -605,7 +750,10 @@ export default function AdminSettingsPage() {
                       disabled={index === 0}
                       onClick={() => {
                         const next = [...draft.homepage.sectionOrder];
-                        [next[index - 1], next[index]] = [next[index]!, next[index - 1]!];
+                        [next[index - 1], next[index]] = [
+                          next[index]!,
+                          next[index - 1]!,
+                        ];
                         update(["homepage", "sectionOrder"], next);
                       }}
                     >
@@ -616,10 +764,15 @@ export default function AdminSettingsPage() {
                       variant="ghost"
                       size="icon"
                       aria-label={`Move ${section} down`}
-                      disabled={index === draft.homepage.sectionOrder.length - 1}
+                      disabled={
+                        index === draft.homepage.sectionOrder.length - 1
+                      }
                       onClick={() => {
                         const next = [...draft.homepage.sectionOrder];
-                        [next[index], next[index + 1]] = [next[index + 1]!, next[index]!];
+                        [next[index], next[index + 1]] = [
+                          next[index + 1]!,
+                          next[index]!,
+                        ];
                         update(["homepage", "sectionOrder"], next);
                       }}
                     >
@@ -642,7 +795,11 @@ export default function AdminSettingsPage() {
                 {configField(["footer", "copyright"], "Copyright text")}
                 {configField(["footer", "location"], "Store location")}
               </div>
-              {configField(["footer", "description"], "Footer description", "textarea")}
+              {configField(
+                ["footer", "description"],
+                "Footer description",
+                "textarea"
+              )}
               <LinksEditor
                 label="Legal links"
                 links={draft.footer.legalLinks}
@@ -668,7 +825,9 @@ export default function AdminSettingsPage() {
                       onClick={() =>
                         update(
                           ["footer", "linkGroups"],
-                          draft.footer.linkGroups.filter((_, index) => index !== groupIndex)
+                          draft.footer.linkGroups.filter(
+                            (_, index) => index !== groupIndex
+                          )
                         )
                       }
                     >
@@ -679,7 +838,10 @@ export default function AdminSettingsPage() {
                     label={`${group.title || "Footer"} links`}
                     links={group.links}
                     onChange={(links) =>
-                      update(["footer", "linkGroups", groupIndex, "links"], links)
+                      update(
+                        ["footer", "linkGroups", groupIndex, "links"],
+                        links
+                      )
                     }
                   />
                 </div>
@@ -688,10 +850,10 @@ export default function AdminSettingsPage() {
                 type="button"
                 variant="outline"
                 onClick={() =>
-                  update(["footer", "linkGroups"], [
-                    ...draft.footer.linkGroups,
-                    { title: "", links: [] },
-                  ])
+                  update(
+                    ["footer", "linkGroups"],
+                    [...draft.footer.linkGroups, { title: "", links: [] }]
+                  )
                 }
               >
                 <Plus className="mr-2 h-4 w-4" /> Add link group
@@ -703,7 +865,8 @@ export default function AdminSettingsPage() {
             <CardHeader>
               <CardTitle>Content pages</CardTitle>
               <CardDescription>
-                Manage the titles, page text, search details, and publishing status.
+                Manage the titles, page text, search details, and publishing
+                status.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -717,33 +880,49 @@ export default function AdminSettingsPage() {
                     {toggle(["contentPages", index, "published"], "Published")}
                   </div>
                   <div className="grid gap-5 sm:grid-cols-2">
-                    {configField(["contentPages", index, "slug"], "Page address")}
-                    {configField(["contentPages", index, "title"], "Page title")}
-                    {configField(["contentPages", index, "metaTitle"], "Search title")}
+                    {configField(
+                      ["contentPages", index, "slug"],
+                      "Page address"
+                    )}
+                    {configField(
+                      ["contentPages", index, "title"],
+                      "Page title"
+                    )}
+                    {configField(
+                      ["contentPages", index, "metaTitle"],
+                      "Search title"
+                    )}
                     {configField(
                       ["contentPages", index, "metaDescription"],
                       "Search description",
                       "textarea"
                     )}
                   </div>
-                  {configField(["contentPages", index, "content"], "Page content", "textarea")}
+                  {configField(
+                    ["contentPages", index, "content"],
+                    "Page content",
+                    "textarea"
+                  )}
                 </div>
               ))}
               <Button
                 type="button"
                 variant="outline"
                 onClick={() =>
-                  update(["contentPages"], [
-                    ...draft.contentPages,
-                    {
-                      slug: `page-${Date.now()}`,
-                      title: "New page",
-                      content: "",
-                      metaTitle: "",
-                      metaDescription: "",
-                      published: false,
-                    },
-                  ])
+                  update(
+                    ["contentPages"],
+                    [
+                      ...draft.contentPages,
+                      {
+                        slug: `page-${Date.now()}`,
+                        title: "New page",
+                        content: "",
+                        metaTitle: "",
+                        metaDescription: "",
+                        published: false,
+                      },
+                    ]
+                  )
                 }
               >
                 <Plus className="mr-2 h-4 w-4" /> Add page
@@ -793,7 +972,9 @@ export default function AdminSettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Delivery zones</CardTitle>
-              <CardDescription>Fees and thresholds are in Bangladeshi taka.</CardDescription>
+              <CardDescription>
+                Fees and thresholds are in Bangladeshi taka.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               {draft.commerce.shipping.zones.map((zone, index) => (
@@ -803,10 +984,16 @@ export default function AdminSettingsPage() {
                 >
                   <div className="flex items-center justify-between gap-4">
                     <h3 className="font-medium">{zone.name}</h3>
-                    {toggle(["commerce", "shipping", "zones", index, "enabled"], "Zone available")}
+                    {toggle(
+                      ["commerce", "shipping", "zones", index, "enabled"],
+                      "Zone available"
+                    )}
                   </div>
                   <div className="grid gap-5 sm:grid-cols-2">
-                    {configField(["commerce", "shipping", "zones", index, "name"], "Zone name")}
+                    {configField(
+                      ["commerce", "shipping", "zones", index, "name"],
+                      "Zone name"
+                    )}
                     {configField(
                       ["commerce", "shipping", "zones", index, "deliveryFee"],
                       "Delivery fee (৳)",
@@ -814,7 +1001,13 @@ export default function AdminSettingsPage() {
                       "Blank means not set."
                     )}
                     {configField(
-                      ["commerce", "shipping", "zones", index, "freeShippingThreshold"],
+                      [
+                        "commerce",
+                        "shipping",
+                        "zones",
+                        index,
+                        "freeShippingThreshold",
+                      ],
                       "Free-delivery threshold (৳)",
                       "number",
                       "Blank means not set."
@@ -829,7 +1022,10 @@ export default function AdminSettingsPage() {
                     values={zone.regions}
                     placeholder="Area or region"
                     onChange={(items) =>
-                      update(["commerce", "shipping", "zones", index, "regions"], items)
+                      update(
+                        ["commerce", "shipping", "zones", index, "regions"],
+                        items
+                      )
                     }
                   />
                 </div>
@@ -838,7 +1034,9 @@ export default function AdminSettingsPage() {
                 label="Delivery partners"
                 values={draft.commerce.shipping.carriers}
                 placeholder="Courier name"
-                onChange={(items) => update(["commerce", "shipping", "carriers"], items)}
+                onChange={(items) =>
+                  update(["commerce", "shipping", "carriers"], items)
+                }
               />
             </CardContent>
           </Card>
@@ -848,7 +1046,10 @@ export default function AdminSettingsPage() {
               <CardTitle>Cash on delivery</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {toggle(["commerce", "paymentMethods", "cashOnDelivery", "enabled"], "Accept cash on delivery")}
+              {toggle(
+                ["commerce", "paymentMethods", "cashOnDelivery", "enabled"],
+                "Accept cash on delivery"
+              )}
               <div className="grid gap-5 sm:grid-cols-2">
                 {configField(
                   ["commerce", "paymentMethods", "cashOnDelivery", "fee"],
@@ -857,23 +1058,40 @@ export default function AdminSettingsPage() {
                   "Leave empty if no confirmed fee applies."
                 )}
                 {configField(
-                  ["commerce", "paymentMethods", "cashOnDelivery", "minimumOrder"],
+                  [
+                    "commerce",
+                    "paymentMethods",
+                    "cashOnDelivery",
+                    "minimumOrder",
+                  ],
                   "Minimum order (৳)",
                   "number"
                 )}
                 {configField(
-                  ["commerce", "paymentMethods", "cashOnDelivery", "maximumOrder"],
+                  [
+                    "commerce",
+                    "paymentMethods",
+                    "cashOnDelivery",
+                    "maximumOrder",
+                  ],
                   "Maximum order (৳)",
                   "number"
                 )}
               </div>
               <StringListEditor
                 label="COD restricted areas"
-                values={draft.commerce.paymentMethods.cashOnDelivery.restrictedAreas}
+                values={
+                  draft.commerce.paymentMethods.cashOnDelivery.restrictedAreas
+                }
                 placeholder="Area"
                 onChange={(items) =>
                   update(
-                    ["commerce", "paymentMethods", "cashOnDelivery", "restrictedAreas"],
+                    [
+                      "commerce",
+                      "paymentMethods",
+                      "cashOnDelivery",
+                      "restrictedAreas",
+                    ],
                     items
                   )
                 }
@@ -884,7 +1102,9 @@ export default function AdminSettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Payment options</CardTitle>
-              <CardDescription>Choose which payment methods the storefront accepts.</CardDescription>
+              <CardDescription>
+                Choose which payment methods the storefront accepts.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-1">
@@ -892,7 +1112,10 @@ export default function AdminSettingsPage() {
                 {toggle(["commerce", "paymentMethods", "nagad"], "Nagad")}
                 {toggle(["commerce", "paymentMethods", "rocket"], "Rocket")}
                 {toggle(["commerce", "paymentMethods", "upay"], "Upay")}
-                {toggle(["commerce", "paymentMethods", "uddoktaPay"], "Uddokta Pay")}
+                {toggle(
+                  ["commerce", "paymentMethods", "uddoktaPay"],
+                  "Uddokta Pay"
+                )}
               </div>
             </CardContent>
           </Card>

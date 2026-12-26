@@ -1,4 +1,5 @@
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import {
   collections,
@@ -237,6 +238,7 @@ export async function POST(request: NextRequest) {
       return inserted;
     });
 
+    revalidateTag("catalog", { expire: 0 });
     return ok({ product: created }, undefined, 201);
   } catch (error) {
     return handleApiError(error);

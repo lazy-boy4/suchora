@@ -10,8 +10,6 @@ import {
 import { getServerSiteConfig } from "@/lib/siteConfigServer";
 import { formatBDT } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
-
 export default async function FAQPage() {
   const config = await getServerSiteConfig();
   const shipping = config.commerce.shipping;

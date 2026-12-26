@@ -1,8 +1,12 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { assertAllowedOrigin, fail, handleApiError, ok } from "@/lib/api";
 import { requireRole } from "@/lib/auth";
 import { siteConfigSchema } from "@/lib/siteConfig";
-import { getServerSiteConfig, saveServerSiteConfig } from "@/lib/siteConfigServer";
+import {
+  getServerSiteConfig,
+  saveServerSiteConfig,
+} from "@/lib/siteConfigServer";
 
 const homepageSchema = siteConfigSchema.shape.homepage;
 
@@ -23,7 +27,10 @@ export async function PUT(request: NextRequest) {
   if (originError) return originError;
 
   try {
-    const { user, errorResponse } = await requireRole(request, ["owner", "manager"]);
+    const { user, errorResponse } = await requireRole(request, [
+      "owner",
+      "manager",
+    ]);
     if (errorResponse) return errorResponse;
 
     const raw = await request.json().catch(() => null);
@@ -31,14 +38,16 @@ export async function PUT(request: NextRequest) {
       return fail("INVALID_BODY", "Request body must be valid JSON.", 400);
     }
 
-    const candidate = "homepage" in raw ? (raw as { homepage: unknown }).homepage : raw;
+    const candidate =
+      "homepage" in raw ? (raw as { homepage: unknown }).homepage : raw;
     const validatedHomepage = homepageSchema.parse(candidate);
     const current = await getServerSiteConfig();
     const saved = await saveServerSiteConfig(
       { ...current, homepage: validatedHomepage },
-      user.id,
+      user.id
     );
 
+    revalidateTag("site-config", { expire: 0 });
     return ok({ homepage: saved.homepage });
   } catch (error) {
     return handleApiError(error);

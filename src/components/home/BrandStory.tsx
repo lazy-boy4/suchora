@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useReveal } from "@/hooks/useReveal";
 import type { SiteConfig } from "@/lib/siteConfig";
 
 interface BrandStoryProps {
@@ -9,16 +6,11 @@ interface BrandStoryProps {
 }
 
 export const BrandStory = ({ config }: BrandStoryProps) => {
-  const { ref, cls } = useReveal(0.25);
-
   if (config && !config.enabled) return null;
 
   return (
     <section className="relative bg-midnight text-ivory py-24 md:py-32 px-6 md:px-12 overflow-hidden">
-      <div
-        ref={ref}
-        className={`relative max-w-4xl mx-auto text-center flex flex-col items-center ${cls}`}
-      >
+      <div className="relative max-w-4xl mx-auto text-center flex flex-col items-center">
         <div className="w-px h-24 bg-gradient-to-b from-bronze to-transparent mb-12" />
 
         <span className="font-sans-luxury text-[10px] uppercase tracking-[0.4em] text-bronze mb-10 block">

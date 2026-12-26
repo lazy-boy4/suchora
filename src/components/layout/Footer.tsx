@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useSiteConfig } from "@/contexts/SiteConfigContext";
 
@@ -8,7 +9,7 @@ export const Footer = () => {
   const logoSrc =
     config.brand.logoDarkUrl ||
     config.brand.logoUrl ||
-    "/images/suchora-logo.svg";
+    "/images/suchora-logo.webp";
 
   return (
     <footer className="bg-midnight-surface border-t border-bronze/20">
@@ -16,12 +17,11 @@ export const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
           <div className="lg:col-span-2">
             <Link href="/" className="inline-flex items-center gap-3 mb-6">
-              <img
+              <Image
                 src={logoSrc}
                 alt={config.brand.logoAlt || "Suchora"}
                 width={56}
                 height={56}
-                loading="lazy"
                 className="h-14 w-14 shrink-0 object-contain"
               />
               <span className="font-display text-xl tracking-[0.22em] uppercase text-ivory">

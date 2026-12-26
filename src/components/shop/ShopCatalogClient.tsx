@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -43,6 +44,8 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
   const [products, setProducts] =
     useState<PublicProductSummary[]>(initialProducts);
   const [isLoading, setIsLoading] = useState(false);
+  const queryKey = `${activeCategory}|${activeCollection}|${sort}|${min}|${max}`;
+  const lastFetchedKeyRef = useRef(queryKey);
 
   const updateParams = useCallback(
     (patch: Record<string, string | null>) => {
@@ -61,6 +64,8 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
   );
 
   useEffect(() => {
+    if (lastFetchedKeyRef.current === queryKey) return;
+    lastFetchedKeyRef.current = queryKey;
     const controller = new AbortController();
     const fetchFiltered = async () => {
       setIsLoading(true);
@@ -91,7 +96,7 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
 
     void fetchFiltered();
     return () => controller.abort();
-  }, [activeCategory, activeCollection, sort, min, max]);
+  }, [activeCategory, activeCollection, sort, min, max, queryKey]);
 
   const resetFilters = () => router.replace(pathname, { scroll: false });
 
@@ -215,13 +220,12 @@ export function ShopCatalogClient({ initialProducts }: ShopCatalogClientProps) {
                 className="group"
               >
                 <div className="relative aspect-[3/4] mb-6 overflow-hidden bg-midnight-surface">
-                  <img
+                  <Image
                     src={product.image}
                     alt={product.name}
-                    width={600}
-                    height={800}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-midnight/0 group-hover:bg-midnight/20 transition-colors duration-500" />
                 </div>

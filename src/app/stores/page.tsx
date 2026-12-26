@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -108,14 +109,13 @@ export default function StoreLocatorPage() {
                     key={store.id}
                     className="bg-card border border-border overflow-hidden"
                   >
-                    <div className="aspect-[16/9] overflow-hidden">
-                      <img
+                    <div className="relative aspect-[16/9] overflow-hidden">
+                      <Image
                         src={store.image}
                         alt={store.name}
-                        width={800}
-                        height={450}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        className="object-cover"
                       />
                     </div>
                     <div className="p-6">
